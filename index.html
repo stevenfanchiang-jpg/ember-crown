@@ -12,7 +12,7 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
 <script>
-window.EC_VERSION="cfc04f6d44";window.EC_BUILT="Dec 3, 5:35 pm";
+window.EC_VERSION="9e92ed918b";window.EC_BUILT="Dec 3, 8:00 pm";
 if("serviceWorker" in navigator){addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})})}
 (function(){var shown=false;function check(){if(shown||!navigator.onLine)return;
 fetch("version.txt?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(v){v=(v||"").trim();
@@ -5214,7 +5214,7 @@ function spriteFor(u){
  if(u.hero){const h=SPR['hero_'+u.hero];if(h&&h.cls===u.cls&&imgOK(h.map))return h;
   const p=SPR['hero_'+u.hero+'_'+u.cls];if(p&&imgOK(p.map))return p;
   const k=typeof t3Back==='function'&&t3Back(u,true);if(k)return SPR[k];}   // promoted: the hero's own art for that class; T-100: tier 3 without it -> the hero's tier-2 form
- if(u.tag&&u.side!=='B'){const b=SPR[bossKey(u.tag)];if(b&&b.cls===u.cls&&imgOK(b.map))return b;}   // T-035: named enemies (Morrow, Skarn, Mother Raven)
+ if(u.tag){const b=SPR[bossKey(u.tag)];if(b&&b.cls===u.cls&&imgOK(b.map))return b;}   // T-035: named enemies (Morrow, Skarn, Mother Raven); T-127: side-B tagged units too (Egg Clutch = boss_clutch)
  const c=SPR['cls_'+u.cls]||(CLS[u.cls]&&CLS[u.cls].spr&&SPR['cls_'+CLS[u.cls].spr]);if(c&&imgOK(c.map))return c;   // T-021c: spr = borrowed body
  const k=typeof t3Back==='function'&&t3Back(u,false);return k?SPR[k]:null;}
 // T-100: a tier-3 class with no art of its own borrows the art of the tier-2 class it came from instead of the code stand-in.
