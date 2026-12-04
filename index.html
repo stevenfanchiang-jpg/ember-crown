@@ -12,7 +12,7 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
 <script>
-window.EC_VERSION="9e92ed918b";window.EC_BUILT="Dec 3, 8:00 pm";
+window.EC_VERSION="4e36f94e74";window.EC_BUILT="Dec 3, 10:52 pm";
 if("serviceWorker" in navigator){addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})})}
 (function(){var shown=false;function check(){if(shown||!navigator.onLine)return;
 fetch("version.txt?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(v){v=(v||"").trim();
@@ -544,7 +544,7 @@ const CLS={
  apprentice:C({n:'Apprentice',tier:1,fam:'mage',mt:'foot',mv:4,rng:[1,2],wt:['tome'],b:[15,1,2,6,5,6],g:[60,10,20,60,45,45],sk:[],look:{armor:'robe',head:'wizard',weapon:'staffOrb'},promo:[{to:'pyromancer',lv:10},{to:'frostcaller',lv:10},{to:'enchanter',lv:10},{to:'gravecaller',lv:10,item:'grimoire',hidden:1}]}),
  acolyte:C({n:'Acolyte',tier:1,fam:'healer',mt:'foot',mv:4,rng:[1,1],wt:['staff'],b:[16,2,3,5,6,5],g:[65,15,25,50,55,40],sk:['heal'],look:{armor:'whiterobe',head:'cap',weapon:'staffRing'},promo:[{to:'priest',lv:10},{to:'battlecleric',lv:10},{to:'druid',lv:10}]}),
  scout:C({n:'Scout',tier:1,fam:'stealth',mt:'foot',mv:6,rng:[1,1],wt:['dagger'],b:[16,4,3,1,2,10],g:[65,40,25,10,30,70],sk:['lockpick'],look:{armor:'leather',head:'hood',weapon:'dagger',scarf:1},promo:[{to:'thief',lv:10},{to:'assassin',lv:10},{to:'trapper',lv:10}]}),
- hauler:C({n:'Hauler',tier:1,fam:'heavy',mt:'heavy',mv:4,rng:[1,1],wt:['club'],b:[28,8,6,0,0,3],g:[110,55,45,0,15,25],sk:['haul'],look:{body:'halfogre',armor:'cloth',head:'none',weapon:'club',scale:1.25},promo:[{to:'porter',lv:10},{to:'brawler',lv:10}]}),
+ hauler:C({n:'Hauler',tier:1,fam:'heavy',mt:'heavy',mv:4,rng:[1,1],wt:['club'],b:[28,8,6,0,0,3],g:[110,55,45,0,15,25],sk:['haul'],look:{body:'halfogre',armor:'cloth',head:'none',weapon:'club',scale:1.12},promo:[{to:'porter',lv:10},{to:'brawler',lv:10}]}),
  greywarden:C({n:'Greywarden',tier:2,fam:'mage',mt:'foot',mv:4,rng:[1,2],wt:['tome'],b:[22,2,4,11,10,7],g:[60,10,20,65,55,45],sk:['fireball','timefold'],look:{armor:'greyrobe',head:'wizardgrey',weapon:'staffOrb',cape:1},promo:[]}),
  cart:C({n:'Ore Cart',tier:0,fam:'civ',mt:'foot',mv:0,rng:[0,0],wt:[],b:[30,0,8,0,4,0],g:[0,0,0,0,0,0],sk:[],look:{body:'cart'},promo:[]}),   // R-083 a still unit pushed along rails
  ram:C({n:'Battering Ram',tier:0,fam:'civ',mt:'foot',mv:0,rng:[0,0],wt:[],b:[40,0,10,0,6,0],g:[0,0,0,0,0,0],sk:[],look:{body:'cart'},promo:[]}),   // R-126 a still unit pushed along roads; batters a barred gate next to it
@@ -573,9 +573,9 @@ const CLS={
  thief:C({n:'Thief',tier:2,fam:'stealth',mt:'foot',mv:7,rng:[1,1],wt:['dagger'],pb:[2,2,1,0,2,4],g:[65,45,25,10,30,75],sk:['lockpick','pilfer','vanish'],look:{armor:'leather',head:'hood',weapon:'dagger',scarf:1},promo:[{to:'shadowdancer',lv:20,item:'sigil_s'}]}),
  assassin:C({n:'Assassin',tier:2,fam:'stealth',mt:'foot',mv:6,rng:[1,1],wt:['dagger'],pb:[2,4,1,0,1,3],g:[65,60,25,5,25,65],sk:['lockpick','vanish','backstab'],look:{armor:'black',head:'mask',weapon:'dagger2'},promo:[{to:'nightblade',lv:20,item:'sigil_s'}]}),
  trapper:C({n:'Trapper',tier:2,fam:'stealth',mt:'foot',mv:6,rng:[1,2],wt:['dagger','bow'],pb:[3,2,2,1,1,2],g:[70,45,35,10,30,60],sk:['lockpick','snare'],look:{armor:'leather',head:'feathercap',weapon:'dagger'},promo:[{to:'saboteur',lv:20,item:'sigil_s'}]}),
- porter:C({n:'Porter',tier:2,fam:'heavy',mt:'heavy',mv:5,rng:[1,1],wt:['club'],pb:[8,1,3,0,1,1],g:[120,45,55,0,15,30],sk:['haul'],look:{body:'halfogre',armor:'leather',head:'none',weapon:'club',scale:1.05,pack:1},promo:[{to:'titanporter',lv:20,item:'crest'}]}),
+ porter:C({n:'Porter',tier:2,fam:'heavy',mt:'heavy',mv:5,rng:[1,1],wt:['club'],pb:[8,1,3,0,1,1],g:[120,45,55,0,15,30],sk:['haul'],look:{body:'halfogre',armor:'leather',head:'none',weapon:'club',scale:0.92,pack:1},promo:[{to:'titanporter',lv:20,item:'crest'}]}),
  // T-A01 A0 (2026-12-02): Porter/Brawler scale 1.3 -> 1.05; their bodies are already Gorm-sized, 1.3 made them 27% taller than Gorm
- brawler:C({n:'Brawler',tier:2,fam:'heavy',mt:'heavy',mv:4,rng:[1,1],wt:['club'],pb:[6,4,2,0,0,1],g:[110,65,40,0,10,30],sk:['haul','knockback'],look:{body:'halfogre',armor:'cloth',head:'none',weapon:'bigclub',scale:1.05},promo:[{to:'juggernaut',lv:20,item:'crest'}]})
+ brawler:C({n:'Brawler',tier:2,fam:'heavy',mt:'heavy',mv:4,rng:[1,1],wt:['club'],pb:[6,4,2,0,0,1],g:[110,65,40,0,10,30],sk:['haul','knockback'],look:{body:'halfogre',armor:'cloth',head:'none',weapon:'bigclub',scale:0.92},promo:[{to:'juggernaut',lv:20,item:'crest'}]})
 };
 // tier 3 (stubs used later in the campaign; full art/skills arrive with Acts II+)
 for(const [id,n,from,fam,mt,mv,rng,wt,sk] of [
@@ -3301,7 +3301,7 @@ async function useSkill(u,k,t){
 async function useItem(u,k,t){
  const it=IT[k];BAG.take(k);sfx('heal');
  if(it.heal){const a=t||u;const amt=Math.min(it.heal,a.s.hp-a.hp);a.hp+=amt;ftext(a.x,a.y-48,'+'+amt,'#c9f5b0',true);ring(a.x,a.y,'#bff59e');logm(`${u.name} uses ${it.n}.`,'B');}
- const b=t||u;if(it.cure){if(!b.deep)b.poison=0;b.antidote=RULES.antidote.turns;ring(b.x,b.y,'#c9f5b0');ftext(b.x,b.y-48,b.deep?'Eased':'Cured','#c9f5b0',true);logm(b.deep?`${u.name} gives ${b.name} an Antidote. The deep poison eases for a while.`:`${u.name} cures ${b.name}’s poison.`,'B');}   // R-130
+ const b=t||u;if(it.cure){if(!b.deep)b.poison=0;b.antidote=RULES.antidote.turns;stillFx('fx_antidote',b.x,b.y+4,58,860);stillFx('fx_antidote_ring',b.x,b.y+6,22,860,.5);if(!(typeof fxImg==='function'&&fxImg('fx_antidote')))ring(b.x,b.y,'#c9f5b0');ftext(b.x,b.y-48,b.deep?'Eased':'Cured','#c9f5b0',true);logm(b.deep?`${u.name} gives ${b.name} an Antidote. The deep poison eases for a while.`:`${u.name} cures ${b.name}’s poison.`,'B');}   // R-130
  if(it.buff==='holy'){b.buffs.holy=1;ring(b.x,b.y,'#fff3c4');logm(`${b.name}’s weapon is blessed.`,'B');}
  if(it.buff==='torch'){b.buffs.torch=1;ring(b.x,b.y,'#ffcf6a');logm(`${b.name} lights a torch.`,'B');}
  await wait(300);
@@ -3510,7 +3510,7 @@ async function startSide(side){trackHp();
   const T=TER[tile(u.r,u.c)];if(T.heal&&u.hp<u.s.hp){const a=Math.min(T.heal,u.s.hp-u.hp);u.hp+=a;ftext(u.x,u.y-48,'+'+a,'#c9f5b0');}
   if(has(u,'regen')&&!u.burned&&u.hp<u.s.hp){const a=Math.min(5,u.s.hp-u.hp);u.hp+=a;ftext(u.x,u.y-48,'+'+a,'#c9f5b0');if(!u.hidden)stillFx('fx_regen',u.x,u.y+4,58,1000);}   // T-040b2 leaf spiral
   u.burned=0;
-  {const cb=crownTick(u);if(cb){ftext(u.x,u.y-48,'−'+cb,'#ffb347');parts(u.x,u.y-40,8,['#ffcf6a','#ff7a2e'],{spd:40,grav:-30,life:600});logm(`The Crown burns ${u.name} (−${cb}).`,'R');}}   // R-139
+  {const cb=crownTick(u);if(cb){ftext(u.x,u.y-48,'−'+cb,'#ffb347');stillFx('fx_crownburn',u.x,u.y-34,30,760,.6);stillFx('fx_crown_embers',u.x,u.y-40,28,640);if(!(typeof fxImg==='function'&&fxImg('fx_crownburn')))parts(u.x,u.y-40,8,['#ffcf6a','#ff7a2e'],{spd:40,grav:-30,life:600});logm(`The Crown burns ${u.name} (−${cb}).`,'R');}}   // R-139
   {const P=poisonTick(u);if(P){if(P.n){ftext(u.x,u.y-48,'−'+P.n,'#c9a6ff');if(!u.hidden)stillFx('fx_poison',u.x,u.y+4,30,700);}if(P.left){ring(u.x,u.y,'#ff9a8a');logm(P.left.m,'B');}}}   // R-077
   for(const a of alliesOf(u))if(has(a,'aegis')&&dist(a.r,a.c,u.r,u.c)===1&&u.hp<u.s.hp){u.hp=Math.min(u.s.hp,u.hp+2);}
  }
@@ -3546,7 +3546,7 @@ async function startSide(side){trackHp();
     for(const e of ER.events){if(e.t==='hit'){place(e.u);hitFx(e.u,e.n);logm(`${e.u.name} is caught by the lava.`,e.u.side==='R'?'R':'B');}}
     for(const e of ER.events){if(e.t==='leave')await leaveFx(e.u,e.m,true);else if(e.t==='kill'&&!e.u.dead)await kill(e.u,null,'fire');}if(G.over)return;}
    const nx=eruptNext();if(nx&&nx.turn===G.turn+1){logm(`Next turn ${nx.tiles.length} tiles of ash crust melt into lava.`,'N');toast('The crust will melt next turn');}}}
- {const RH=ramHits(side);if(RH.length){let broke=false;for(const e of RH){ftext(e.c*TS+24,e.r*TS+TS*.78-48,'−'+e.n,'#ffd9cf',true);logm(`The battering ram hits the barred gate for ${e.n}`+(e.broke?' and it bursts open!':'.'),'B');if(e.broke)broke=true;}sfx('boom');shake=6;if(broke){bakeTerrain();toast('The gate is open!');}}await gateCheck();if(G.over)return;}   // R-126, R-127
+ {const RH=ramHits(side);if(RH.length){let broke=false;for(const e of RH){ftext(e.c*TS+24,e.r*TS+TS*.78-48,'−'+e.n,'#ffd9cf',true);stillFx('fx_ramhit',e.c*TS+24,e.r*TS+TS*.85,64,720,.8);stillFx('fx_ram_dust',e.c*TS+24,e.r*TS+TS*.95,30,720);logm(`The battering ram hits the barred gate for ${e.n}`+(e.broke?' and it bursts open!':'.'),'B');if(e.broke)broke=true;}sfx('boom');shake=6;if(broke){bakeTerrain();toast('The gate is open!');}}await gateCheck();if(G.over)return;}   // R-126, R-127
  if(side==='B'){sfx('turn');banner(G.m.win&&G.m.win.type==='survive'?`Turn ${G.turn} of ${G.m.win.turns}`:`Turn ${G.turn}`,'Your move','B');await runEvents({turn:G.turn,side:'B'});const r=alive('B').find(u=>u.hero==='rowan')||alive('B')[0];if(r)focus(r.x,r.y);saveBattle();}
  else if(side==='R'){banner(`Turn ${G.turn}`,'The enemy moves','R');await runEvents({turn:G.turn,side:'R'});}
  else banner(`Turn ${G.turn}`,'Allies move','B');
@@ -10612,19 +10612,19 @@ if(typeof buildBattle==='function'){const bb4=buildBattle;buildBattle=function(m
 if(typeof joinsOf==='function'){const jo4=joinsOf;joinsOf=function(m){const ok=j=>!j.done||!!(CAMP&&CAMP.done&&CAMP.done[j.done]);
  const keep=(m.joins||[]).filter(j=>typeof j==='string'||ok(j));return jo4(Object.assign({},m,{joins:keep}));};}
 // Act IV world map: the same painted realm map as Act III (owner pick for Act III: "Reuse the realm map"), with Act IV flags
-// (Claude's placement, move freely). act:3 keeps the Act III picture; the label and flags are Act IV's.
+// (Claude's placement, move freely; T-129 moved them onto the painted places they name). act:3 keeps the Act III picture; the label and flags are Act IV's.
 const WORLD4=(()=>{const N={
-  m33:{x:330,y:330,lab:'Highcrest Walls'},m34:{x:345,y:285,lab:"The Regent's Throne"},m35:{x:375,y:300,lab:'The Coronation Hall'},
-  m36:{x:300,y:300,lab:'Highcrest Burning'},m37:{x:270,y:150,lab:'The Northern Pass'},m38:{x:150,y:380,lab:'The Silverwood'},
-  m39:{x:210,y:470,lab:"Maris's Tower"},m40:{x:420,y:420,lab:'The Barrow of Kings'},m41:{x:500,y:540,lab:'The Ember Caves'},
-  m42:{x:590,y:330,lab:'The Saltreach Sea'},m43:{x:420,y:240,lab:'The Blackwater Ford'}};
+  m33:{x:300,y:335,lab:'Highcrest Walls'},m34:{x:335,y:195,lab:"The Regent's Throne"},m35:{x:385,y:250,lab:'The Coronation Hall'},
+  m36:{x:255,y:270,lab:'Highcrest Burning'},m37:{x:322,y:105,lab:'The Northern Pass'},m38:{x:95,y:190,lab:'The Silverwood'},
+  m39:{x:215,y:145,lab:"Maris's Tower"},m40:{x:185,y:390,lab:'The Barrow of Kings'},m41:{x:470,y:520,lab:'The Ember Caves'},
+  m42:{x:600,y:300,lab:'The Saltreach Sea'},m43:{x:440,y:190,lab:'The Blackwater Ford'}};
  const seg=(a,b)=>{const p=N[a],q=N[b],dx=q.x-p.x,dy=q.y-p.y;return {from:a,to:b,opt:false,c:[{x:p.x,y:p.y},{x:p.x+dx/3-dy*.12,y:p.y+dy/3+dx*.12},{x:p.x+dx*2/3-dy*.12,y:p.y+dy*2/3+dx*.12},{x:q.x,y:q.y}]};};
  const main=['m33','m34','m35','m36','m37','m38','m39','m40','m41','m42','m43'];
  return {w:640,h:820,act:3,label:'Act IV — The Crown',nodes:N,camp:{x:300,y:420,lab:'Camp'},segs:main.slice(1).map((m,i)=>seg(main[i],m))};})();
 if(typeof curWorld==='function'){const cw4=curWorld;curWorld=function(){const nm=typeof nextMain==='function'?nextMain():null;const last=MISSIONS.filter(m=>CAMP&&CAMP.done&&CAMP.done[m.id]).pop();const a=nm?nm.act:(last?last.act:1);return a>=4?WORLD4:cw4();};}
-// Hidden until finished: only ?act4=1 in the address (with Act III on), or ACT4_ON in a test, adds Act IV to the campaign.
-function act4On(){try{if(globalThis.ACT4_ON)return true;if(typeof location!=='undefined'&&/[?&]act4=1(&|$)/.test(location.search||''))return true;}catch(e){}return false;}
-if(act4On()&&MISSIONS.some(m=>m.act===3))for(const m of ACT4)MISSIONS.push(m);
+// On by default since T-129 (2026-12-03, Steven: "Do them all, unhide, ..."); ?act4=0 in the address, or ACT4_ON=false in a test, hides it.
+function act4On(){try{if(globalThis.ACT4_ON===false)return false;if(typeof location!=='undefined'&&/[?&]act4=0(&|$)/.test(location.search||''))return false;}catch(e){}return true;}
+if(act4On()&&typeof MISSIONS!=='undefined'&&MISSIONS.some(m=>m.act===3))for(const m of ACT4)MISSIONS.push(m);   // (some rule tests load this file alone)
 
 
 /* ================= ACT 4 STORY TEXT (generated from story/act4_script.txt by tools/apply_script.py --act 4; edit the .txt) ================= */
