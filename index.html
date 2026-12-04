@@ -12,7 +12,7 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
 <script>
-window.EC_VERSION="c1b0ab036d";window.EC_BUILT="Dec 3, 11:42 am";
+window.EC_VERSION="cfc04f6d44";window.EC_BUILT="Dec 3, 5:35 pm";
 if("serviceWorker" in navigator){addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})})}
 (function(){var shown=false;function check(){if(shown||!navigator.onLine)return;
 fetch("version.txt?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(v){v=(v||"").trim();
@@ -1358,6 +1358,13 @@ function drawRail(t,x,y,up,dn,lf,rt){if(!(up||dn||lf||rt))lf=rt=true;const cx=x+
  if(up||dn){const y0=up?y:cy-8,y1=dn?y+TS:cy+8;for(const o of [-7,7]){t.moveTo(cx+o,y0);t.lineTo(cx+o,y1);}}
  t.stroke();}
 let terr=null,DECOR=[],WATER=[];
+// T-128c: does the painted after-tile at r,c show? Yes when the tile changed since the start (chg), when it is in the always
+// list PT.a (m40 seal 1 stands open at the start, R-136), or when it is a listed brazier that is now lit (R-135, lit);
+// a spill tile shows when one of its neighbouring rule tiles shows.
+function patchOn(PT,r,c,chg,lit){const A=PT.a||[],on=(a,b)=>chg(a,b)||lit(a,b)||A.includes(a+'_'+b);
+ if(on(r,c))return true;const sp=PT.s&&PT.s[r+'_'+c];return !!(sp&&sp.some(n=>{const [a,b]=n.split('_');return on(+a,+b);}));}
+// R-135: a brazier on the mission's unlit list that has since been lit
+function litBrazier(r,c){const U=G&&G.m&&G.m.unlit;return !!(U&&U.some(([a,b])=>a===r&&b===c)&&G.lit&&G.lit[r+','+c]);}
 // R-092 siege ladder over the painting: two rails and rungs, warm wood with a dark edge
 function drawLadder(t,x,y){t.save();t.fillStyle='rgba(0,0,0,.28)';t.fillRect(x+12,y+2,26,46);
  t.strokeStyle='#3a2616';t.lineWidth=5;t.beginPath();t.moveTo(x+15,y);t.lineTo(x+15,y+TS);t.moveTo(x+33,y);t.lineTo(x+33,y+TS);t.stroke();
@@ -1376,8 +1383,8 @@ function bakeTerrain(){
   // T-033: a tile that changed in battle (burnt forest, fallen wall, tide in) shows its painted after-tile; spill tiles
   // (paint reaching into a neighbour cell) show when a neighbouring rule tile has changed. No patch: old rubble mark.
   const PT=typeof PATCHIMG!=='undefined'&&PATCHIMG[G.mid],CHG=(r,c)=>T(r,c)!==WAS(r,c);
-  const PI=(r,c)=>{if(!PT)return null;const k=r+'_'+c,im=PT[k];if(!im||!imgOK(im))return null;
-   if(CHG(r,c))return im;const sp=PT.s[k];return sp&&sp.some(n=>{const [a,b]=n.split('_');return CHG(+a,+b);})?im:null;};
+  const PI=(r,c)=>{if(!PT)return null;const im=PT[r+'_'+c];if(!im||!imgOK(im))return null;
+   return patchOn(PT,r,c,CHG,litBrazier)?im:null;};
   for(let r=0;r<rows;r++)for(let c=0;c<cols;c++){const ch=T(r,c),x=c*TS,y=r*TS,pi=PI(r,c);
    if(pi)t.drawImage(pi,x,y,TS,TS);
    else if(ch==='u'&&WAS(r,c)==='Z')drawRubble(t,x,y,r,c);
@@ -5338,7 +5345,7 @@ const MAP_RAW={},MAP_REQ={};
 const PATCH_RAW={},PATCHIMG={};
 function PATCH_IN(k,d){PATCH_RAW[k]=d;}
 function patchLoad(k){for(const o of Object.keys(PATCHIMG))if(o!==k)delete PATCHIMG[o];
- const d=PATCH_RAW[k];if(!d||PATCHIMG[k])return;const P={s:d.s||{}};PATCHIMG[k]=P;
+ const d=PATCH_RAW[k];if(!d||PATCHIMG[k])return;const P={s:d.s||{},a:d.a||[]};PATCHIMG[k]=P;
  const ps=Object.entries(d.t||{}).map(([rc,s])=>{const im=new Image();im.decoding='async';im.src=s;P[rc]=im;return (im.decode?im.decode():new Promise(r=>{im.onload=r;})).catch(()=>{});});
  Promise.all(ps).then(()=>{if(typeof G!=='undefined'&&G&&G.mid===k&&PATCHIMG[k]===P&&typeof bakeTerrain==='function')bakeTerrain();});}
 function MAP_IN(k,s){MAP_RAW[k]=s;const r=MAP_REQ[k];if(r&&r.res){r.res();r.res=null;}}
