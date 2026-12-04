@@ -12,7 +12,7 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
 <script>
-window.EC_VERSION="6ef32cbf0e";window.EC_BUILT="Dec 3, 11:52 pm";
+window.EC_VERSION="93ad30e261";window.EC_BUILT="Dec 4, 10:43 am";
 if("serviceWorker" in navigator){addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})})}
 (function(){var shown=false;function check(){if(shown||!navigator.onLine)return;
 fetch("version.txt?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(v){v=(v||"").trim();
@@ -141,7 +141,9 @@ button:focus-visible{outline:2px solid var(--gold-2);outline-offset:2px}
 #screen{display:grid;place-items:center;background:radial-gradient(ellipse at 50% 30%,rgba(10,16,13,.35),rgba(7,10,9,.9) 75%)}
 /* T-A03 painted town rooms (src/54c_rooms.js) */
 #room{z-index:21;padding:0;overflow:hidden;background:#0b120f;opacity:0;transition:opacity .35s}#room.in{opacity:1}
-#room .rstage{position:absolute;left:50%;top:50%;width:max(100vw,calc(100vh*1.75));aspect-ratio:1792/1024;transform:translate(-50%,-50%)}#room .rbg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#room .rstage{position:absolute;left:50%;top:50%;width:max(var(--rw,100vw),calc(var(--rh,100vh)*1.75));aspect-ratio:1792/1024;transform:translate(-50%,-50%)}#room .rbg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+/* Steven 2026-12-04: a small raven on the town-bar button of the room where Hollis stands */
+#tbar .rvn{display:inline-block;width:16px;height:14px;margin-left:6px;vertical-align:-2px;background:no-repeat center/contain url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 20'%3E%3Cpath fill='%23e8b84a' d='M2 9c2-1 4-1 6 0l3-4c1-2 4-3 6-2l2 1 3 0-3 2c0 3-1 5-4 7l1 4h-2l-1-3-3 1 1 3H9l-1-4C5 13 3 11 2 9z'/%3E%3Ccircle cx='17' cy='5' r='.9' fill='%23131b18'/%3E%3C/svg%3E")}
 /* T-A03b: keepers and Hollis are painted into the rooms; .rho is Hollis's tap area (% of the painting, ROOMS[k].hol) */
 #room .rho{position:absolute;background:none;border:0;padding:0;cursor:pointer;border-radius:40%}#room .rho:hover,#room .rho:focus-visible{background:radial-gradient(rgba(232,184,74,.18),transparent 70%)}
 #room .rho span{position:absolute;left:50%;bottom:-4px;transform:translateX(-50%);white-space:nowrap;font-size:12px;color:#f1e6c8;background:rgba(19,27,24,.82);border:1px solid var(--line);border-radius:10px;padding:2px 9px}#room.up .rho{pointer-events:none}#room.up .rho span{display:none}
@@ -152,10 +154,12 @@ button:focus-visible{outline:2px solid var(--gold-2);outline-offset:2px}
 #room .rbtns{position:absolute;left:0;right:0;bottom:max(16px,env(safe-area-inset-bottom,0px));display:flex;justify-content:center;gap:14px}#room .rbtns .b{min-width:120px;font-size:17px;padding:12px 18px}
 #room.up .rbtns{opacity:0;pointer-events:none}#room.up .rsay{top:46px;bottom:auto;left:max(16px,env(safe-area-inset-left,0px));transform:none;text-align:left;font-size:13px;padding:5px 10px;flex-direction:row;gap:8px}
 #screen.inroom{z-index:22;background:linear-gradient(180deg,rgba(7,10,9,0) 0 22%,rgba(7,10,9,.55) 30%);align-items:end}
-#screen.inroom .sc{max-height:74vh;overflow:auto}
+#screen.inroom .sc{max-height:calc(var(--rh,100vh)*.74);overflow:auto}
+/* T-168 (Steven 2026-12-04, phone): held upright the game turns sideways, so 100vw/100vh are the phone's sides; rooms use the game's (--rw/--rh) */
+html.rot #room .rtop{padding-left:max(14px,env(safe-area-inset-top,0px));padding-right:max(14px,env(safe-area-inset-bottom,0px))}
 #screen.titlebg{background:linear-gradient(90deg,rgba(7,10,9,.10),rgba(7,10,9,.38) 50%,rgba(7,10,9,.10)),var(--titleimg) center/cover no-repeat}
 #screen.titlebg .sc{background:linear-gradient(180deg,rgba(24,34,30,.82),rgba(15,22,19,.88));max-width:440px;position:relative;left:6vw}
-@media (max-height:500px){#screen.titlebg .sc{max-width:370px;left:5vw}#screen.titlebg .logo canvas{height:48px;width:auto}#screen.titlebg .logo .l1{font-size:38px;line-height:1.05}#screen.titlebg .logo .l0{font-size:13px}#screen.titlebg .sc>p{font-size:12px;margin:0}#screen.titlebg .sc{gap:8px;padding:12px 16px}}
+@media (max-height:500px){#screen.titlebg .sc{max-width:370px;left:5vw}#screen.titlebg .logo canvas{display:none}#screen.titlebg .sc .col{display:grid;grid-template-columns:1fr 1fr;gap:8px}#screen.titlebg .sc .col .b{padding:9px 6px}#screen.titlebg .logo .l1{font-size:38px;line-height:1.05}#screen.titlebg .logo .l0{font-size:13px}#screen.titlebg .sc>p{font-size:12px;margin:0}#screen.titlebg .sc{gap:8px;padding:12px 16px}}
 .sc{width:100%;max-width:520px;display:flex;flex-direction:column;gap:14px;background:linear-gradient(180deg,rgba(31,43,38,.97),rgba(19,27,24,.98));border:1px solid var(--line);border-radius:14px;padding:22px 20px;box-shadow:0 24px 60px rgba(0,0,0,.6)}
 .sc.wide{max-width:860px}
 .sc h2{font-family:var(--font-display);font-weight:400;font-size:30px;margin:0;line-height:1.05;text-wrap:balance}
@@ -619,7 +623,10 @@ for(const [id,n,from,fam,mt,mv,rng,wt,sk] of [
  ['saboteur','Saboteur','trapper','stealth','foot',6,[1,2],['dagger','bow'],['lockpick','snare']],
  ['titanporter','Titan Porter','porter','heavy','heavy',5,[1,1],['club'],['haul']],
  ['juggernaut','Juggernaut','brawler','heavy','heavy',4,[1,1],['club'],['haul','knockback']],
- ['knightcommander','Knight-Commander','knight','cav','cav',7,[1,1],['sword','lance'],['rally','charge','command']]   // R-120 Rowan's story class after m32 (no yard, no item)
+ ['knightcommander','Knight-Commander','knight','cav','cav',7,[1,1],['sword','lance'],['rally','charge','command']],   // R-120 Rowan's story class after m32 (no yard, no item)
+ ['palesaint','Pale Saint','saint','healer','foot',5,[1,1],['staff'],['heal','mend','sanctuary']],   // T-156 (2026-12-04) Elowen's story class after m46 (painted body hero_elowen_palesaint)
+ ['ashwing','Ashwing','skymarshal','flyer','fly',8,[1,1],['lance'],['flight']],   // T-156 Seren's story class after m48 (painted body hero_seren_ashwing)
+ ['embersovereign','Ember Sovereign','knightcommander','cav','cav',7,[1,1],['sword','lance'],['rally','charge','command','embersov']]   // T-164 R-155 Rowan's story class after m52 (painted body hero_rowan_embersovereign)
 ]){const f=CLS[from];CLS[id]={n,tier:3,fam,mt,mv,rng,wt,sk,pb:[5,3,3,3,3,2],g:f.g.map(v=>v+5),look:Object.assign({},f.look,{tier3:1}),promo:[],from};}
 // ---- Act II hero classes (T-021a, 2026-11-24; numbers drafted by Claude, owner: "draft and build", tune in play) ----
 // Unique classes (wardwood, crowshinobi) and story classes (shieldbearer, ronin) have no promotion yet: Bastion / Runesmith
@@ -682,7 +689,7 @@ Object.assign(CLS,{
  vaultguard:C({n:'Vault Guard',tier:2,fam:'heavy',mt:'heavy',mv:4,rng:[1,1],wt:['lance'],b:[25,8,10,0,3,3],g:[90,45,60,0,20,20],sk:['guard'],spr:'pikeman',look:{armor:'plate',head:'sallet',weapon:'spear',off:'tower'},enemy:1}),
  lesseroni:C({n:'Lesser Oni',tier:2,fam:'heavy',mt:'foot',mv:5,rng:[1,1],wt:['club'],b:[30,11,6,2,4,6],g:[100,60,40,10,25,30],sk:['knockback'],spr:'ogre',look:{body:'ogre',weapon:'bigclub',scale:1.3},enemy:1}),
  shura:C({n:'Red Oni',tier:3,fam:'heavy',mt:'foot',mv:5,rng:[1,1],wt:['sword'],spr:'ogre',b:[38,14,9,3,6,11],g:[100,60,45,10,30,40],sk:[],look:{body:'ogre',weapon:'bigclub',scale:1.6},enemy:1}),
- ogrechampion:C({n:'Ogre Champion',tier:3,fam:'heavy',mt:'heavy',mv:4,rng:[1,1],wt:['club'],b:[38,13,8,0,3,5],g:[110,60,45,0,15,25],sk:['knockback'],spr:'ogre',look:{body:'ogre',weapon:'bigclub',scale:1.55},enemy:1}),
+ ogrechampion:C({n:'Ogre Champion',tier:3,fam:'heavy',mt:'heavy',mv:4,rng:[1,1],wt:['club'],b:[38,13,8,0,3,5],g:[110,60,45,0,15,25],sk:['knockback'],spr:'ogrewarlord',look:{body:'ogre',weapon:'bigclub',scale:1.55},enemy:1}),
  lich:C({n:'Lich',tier:2,fam:'undead',mt:'foot',mv:4,rng:[1,2],wt:['tome'],b:[22,2,4,11,9,6],g:[60,10,25,60,50,35],sk:['rime'],look:{body:'wraith'},enemy:1,undead:1,magic:1}),
  lichgeneral:C({n:'Lich-General',tier:3,fam:'undead',mt:'foot',mv:4,rng:[1,2],wt:['tome'],spr:'lich',b:[36,4,7,14,12,8],g:[80,15,35,60,50,35],sk:['rime','drain'],look:{body:'wraith',scale:1.3},enemy:1,undead:1,magic:1}),
   steamgolem:C({n:'Steam Golem',tier:2,fam:'heavy',mt:'heavy',mv:4,rng:[1,1],wt:['club'],b:[40,12,12,0,4,3],g:[100,50,55,0,20,15],sk:['guard'],look:{body:'ogre',weapon:'bigclub',scale:1.4},shape:'beast',nat:{def:4,res:8}}),   // R-140   // T-061c Fizzwick's golem (player ally from m29)
@@ -698,7 +705,13 @@ Object.assign(CLS,{
  dragonhunter:C({n:'Dragon Hunter',tier:2,fam:'spear',mt:'foot',mv:5,rng:[1,1],wt:['lance'],b:[24,10,7,0,3,6],g:[85,55,45,0,20,40],sk:[],spr:'halberdier',look:{armor:'chain',head:'kettle',weapon:'spear'},enemy:1}),
  heronsamurai:C({n:'Heron Samurai',tier:2,fam:'inf',mt:'foot',mv:5,rng:[1,1],wt:['sword'],b:[26,11,7,0,4,9],g:[90,55,40,0,25,50],sk:['iaido'],spr:'blademaster',look:{armor:'mail',weapon:'sword'}}),
  lordvoss:C({n:'Lord Regent',tier:3,fam:'inf',mt:'foot',mv:5,rng:[1,1],wt:['sword'],b:[40,13,11,3,7,8],g:[100,60,50,10,35,35],sk:['rally'],spr:'regentmarshal',look:{armor:'plate',head:'crestedhelm',weapon:'sword',off:'shield',cape:1,scale:1.15},enemy:1}),
- kaelcrown:C({n:'Crowned Kael',tier:3,fam:'inf',mt:'foot',mv:6,rng:[1,1],wt:['sword'],b:[38,14,9,6,8,12],g:[100,60,45,20,35,55],sk:['twinfang'],spr:'duelist',look:{armor:'leather',weapon:'sword',cape:1},enemy:1})
+ kaelcrown:C({n:'Crowned Kael',tier:3,fam:'inf',mt:'foot',mv:6,rng:[1,1],wt:['sword'],b:[38,14,9,6,8,12],g:[100,60,45,20,35,55],sk:['twinfang'],spr:'duelist',look:{armor:'leather',weapon:'sword',cape:1},enemy:1}),
+ // T-154 (2026-12-04) Act V units; stats are Claude's draft (DECISIONS 2026-12-04), bodies from the art sprint (units.json)
+ bonedragon:C({n:'Bone Dragon',tier:3,fam:'flyer',mt:'fly',mv:6,rng:[1,1],wt:['fist'],b:[40,13,9,4,6,8],g:[105,60,45,15,30,30],sk:['flight'],spr:'wyvern',look:{armor:'mail',head:'wingedhelm',weapon:'lance',mount:'gryphon',scale:1.3},enemy:1,undead:1}),
+ emberspirit:C({n:'Ember Spirit',tier:2,fam:'mage',mt:'foot',mv:5,rng:[1,2],wt:['tome'],b:[22,3,5,11,8,9],g:[60,10,25,60,40,45],sk:[],spr:'wraith',look:{body:'wraith'},enemy:1,magic:1}),
+ hollowqueen:C({n:'The Hollow Queen',tier:3,fam:'undead',mt:'foot',mv:5,rng:[1,2],wt:['tome'],b:[46,6,10,15,14,10],g:[110,20,45,70,60,45],sk:['rime','drain'],spr:'lich',look:{body:'wraith',scale:1.2},enemy:1,undead:1,magic:1}),
+ barrel:C({n:'Bomb Barrel',tier:0,fam:'civ',mt:'foot',mv:0,rng:[0,0],wt:[],b:[20,0,6,0,4,0],g:[0,0,0,0,0,0],sk:[],look:{body:'cart'},promo:[]}),   // R-144 a still object, carried
+ chain:C({n:'The Last Chain',tier:0,fam:'civ',mt:'foot',mv:0,rng:[0,0],wt:[],b:[40,0,12,0,12,0],g:[0,0,0,0,0,0],sk:[],look:{body:'cart'},promo:[]})   // R-150 a still object to break
 });
 // ---- R-121 hero-only tier-3 classes (T-093, 2026-12-03): the story bible's hero capstones that are not generic classes.
 // Stubs like the generic tier 3 above (look = from-class look + tier3 trim). Their own signature skills (Stormcaller lightning,
@@ -779,6 +792,7 @@ const SK={
  thief:{n:'Raider',kind:'passive',d:'Rushes for treasure chests, then carries the loot back to where it came from. Defeat it on the way to get the loot.'},
  rise:{n:'Rising Dead',kind:'passive',d:'Rises again 2 turns after falling, unless burned, blessed, or its grave is stood on.'},
  drain:{n:'Life Drain',kind:'passive',d:'Heals for half the damage it deals.'},
+ embersov:{n:'Ember Sovereign',kind:'active',uses:1,tgt:'tile',rng:[1,3],area:'sq3',dmg:'atk',mult:1,el:'fire',heal:.3,d:'A 3×3 burst of dragonfire 1–3 tiles away: ATK against DEF to every enemy in it, and they burn. Allies in it are not hurt: they heal 30% of their max HP. Once a battle.'},   // T-164 R-155 Rowan (Ember Sovereign)
  dragonfire:{n:'Dragonfire',kind:'active',uses:2,tgt:'tile',rng:[1,1],area:'cone',dmg:'atk',mult:.9,el:'fire',d:'A cone of fire 3 tiles long in the chosen direction: 90% of ATK against DEF, burns, and stops the dead from rising. Hurts allies too. Granted by The Broken Link.'},   // R-141
  overdrive:{n:'Overdrive',kind:'active',uses:1,tgt:'self',d:'Opens every valve: +1 Move this turn, and after his next action he may move and act once more. Using it costs nothing. Granted by the Brass Governor.'},   // R-141
  regen:{n:'Regenerate',kind:'passive',d:'Recovers 5 HP at the start of each turn unless burned.'},
@@ -914,7 +928,7 @@ const WDEF={hollowknight:'steelsword',hollowarcher:'longbow',spiritknight:'steel
 goblin:'knife',goblinthief:'knife',goblinarcher:'shortbow',ogre:'logclub',bandit:'ironsword',banditarcher:'shortbow',pikeman:'ironlance',soldier:'ironsword',xbowman:'lightxbow',blackrider:'ironlance',warpriest:'healstaff',skeleton:'rustysword',skelarcher:'shortbow',ghoul:'fang',wraith:'shade',wolf:'fang',frosttroll:'icicle',shinobi:'kris',regentcap:'steelsword',
  swordsman:'ironsword',spearman:'ironlance',rider:'ironlance',archer:'shortbow',apprentice:'embertome',acolyte:'healstaff',scout:'knife',hauler:'logclub',squire:'ironsword',civ:null,militia:'pitchfork',wardwood:'roots',shieldbearer:'ironmace',ronin:'ironsword',crowshinobi:'kris',bombardier:'firebomb',
  kunoichi:'kris',shadowarcher:'shortbow',blightwood:'thorns',catapult:'lightxbow',sapper:'knife',seaghoul:'fang',wyvern:'fang',wyvernrider:'ironlance',regentgeneral:'steelsword',wyrm:'fang',dwarfshield:'ironmace',
- regentmarshal:'steelsword',arbalest:'lightxbow',ogrewarlord:'ironmace',vaultguard:'steellance',lesseroni:'ironmace',shura:'steelsword',ogrechampion:'ironmace',lich:'frosttome',lichgeneral:'frosttome',drownedprior:'shade'};   // T-021c; T-061a Act III
+ regentmarshal:'steelsword',arbalest:'lightxbow',ogrewarlord:'ironmace',vaultguard:'steellance',lesseroni:'ironmace',shura:'steelsword',ogrechampion:'ironmace',lich:'frosttome',lichgeneral:'frosttome',drownedprior:'shade',bonedragon:'fang',emberspirit:'embertome',hollowqueen:'frosttome',barrel:null,chain:null};   // T-154 Act V   // T-021c; T-061a Act III
 // BUG-standin-weapons (owner OK 2026-11-20): a class with no default weapon (promoted classes used as Act II stand-ins and guests)
 // gets the iron weapon of its first weapon type, else the first weapon of that type. Units with a hero record keep their own gear.
 for(const k in CLS){const t=(CLS[k].wt||[])[0];if(WDEF[k]||!t)continue;const ks=Object.keys(IT).filter(i=>IT[i].type==='weapon'&&IT[i].wt===t);WDEF[k]=ks.find(i=>/^iron/.test(i))||ks[0]||null;}
@@ -2212,20 +2226,30 @@ function TOWN_IN(k,s){if(TOWNIMG[k])return;const im=new Image();im.decoding='asy
 // today's panel. Hollis (T-079/T-A02) stands in one room's dark corner per visit. Keepers' names checked against STORY_BIBLE.
 // keeper: the figure picture (kp_<id>); hello: greeting lines (one picked per visit); buy/sell: one-line reactions.
 const ROOMS={
- hollowmere_shop:{n:'General Store',keeper:'marla',who:'Marla Penn',hello:['Welcome, welcome! Mind the flour sacks.','Back from the road? Sit a moment, then shop.'],kind:'shop',hol:[10,10,13,60]},
+ hollowmere_shop:{n:'General Store',keeper:'marla',who:'Marla Penn',hello:['Welcome, welcome! Mind the flour sacks.','Back from the road? Sit a moment, then shop.'],kind:'shop'},
  hollowmere_smith:{n:'Smithy',keeper:'tobin',who:'Tobin Hardgrave',hello:['Steel for the road? I\u2019ve a little left.','Don\u2019t touch the anvil. It\u2019s hot. It\u2019s always hot.'],kind:'smith'},
- brackenford_shop:{n:'Market Stalls',keeper:'fenna',who:'Fenna Coil',hello:['Fresh from the river barges, all of it!','City prices, country smiles. Have a look.'],kind:'shop',hol:[8,10,14,72]},
+ brackenford_shop:{n:'Market Stalls',keeper:'fenna',who:'Fenna Coil',hello:['Fresh from the river barges, all of it!','City prices, country smiles. Have a look.'],kind:'shop'},
  brackenford_smith:{n:'Smithy',keeper:'dorrit',who:'Dorrit Dunmore',hello:['The Regent\u2019s men buy here. So can you.','Armour fitted while you wait. Mostly.'],kind:'smith'},
  camp_shop:{n:'Supply Cart',keeper:'mabbin',who:'Mabbin the Carter',hello:['Cart\u2019s open, fire\u2019s warm. What do you need?','I follow the army. The army pays. Usually.'],kind:'shop',hol:[22,8,14,82]},
- tower_shop:{n:'Supply Cart',keeper:'mabbin',who:'Mabbin the Carter',hello:['Fen\u2019s damp, but the goods are dry.','Still alive? Good. I\u2019d hate to lose a customer.'],kind:'shop',hol:[7,8,13,74]},
- silverwood_shop:{n:'Market Stalls',keeper:'ilwen',who:'Ilwen Thistledown',hello:['Moon-silk and silver, for friends of the wood.','Walk softly, choose slowly. The trees are listening.'],kind:'shop',hol:[7,10,15,66]},
- deepforge_shop:{n:'Stonemarket',keeper:'gunna',who:'Gunna Stonepurse',hello:['Coin on the counter, stone-honest prices.','Surface folk! Mind your heads on the arches.'],kind:'shop',hol:[10,8,15,78]},
- deepforge_smith:{n:'Great Forge',keeper:'haldor',who:'Master Haldor Emberfist',hello:['The mountain\u2019s fire made this steel. Respect it.','Speak up! Forty years at the anvil.'],kind:'smith'},
+ tower_shop:{n:'Supply Cart',keeper:'mabbin',who:'Mabbin the Carter',hello:['Fen\u2019s damp, but the goods are dry.','Still alive? Good. I\u2019d hate to lose a customer.'],kind:'shop'},
+ silverwood_shop:{n:'Market Stalls',keeper:'ilwen',who:'Ilwen Thistledown',hello:['Moon-silk and silver, for friends of the wood.','Walk softly, choose slowly. The trees are listening.'],kind:'shop'},
+ deepforge_shop:{n:'Stonemarket',keeper:'gunna',who:'Gunna Stonepurse',hello:['Coin on the counter, stone-honest prices.','Surface folk! Mind your heads on the arches.'],kind:'shop'},
+ deepforge_smith:{n:'Great Forge',keeper:'haldor',who:'Master Haldor Emberfist',hello:['The mountain\u2019s fire made this steel. Respect it.','Speak up! Forty years at the anvil.'],kind:'smith',hol:[4,18,13,54]},
  skyreach_shop:{n:'Windward Market',keeper:'wren',who:'Wren Altabright',hello:['Hold on to your purse. The wind takes anything loose.','Feathers, rope and gryphon tack. Welcome up!'],kind:'shop',hol:[7,8,16,74]},
- cinderhold_shop:{n:'Market',keeper:'ross',who:'Quartermaster Ross Hale',hello:['Sign here, take what you need, bring it back alive.','Fort stores. No haggling, no credit.'],kind:'shop',hol:[9,8,18,84]},
- cinderhold_smith:{n:'Smithy',keeper:'bryn',who:'Bryn Calder',hello:['Siege steel. It holds when walls don\u2019t.','Ash in the bellows again. Give me a moment.'],kind:'smith'}
+ cinderhold_shop:{n:'Market',keeper:'ross',who:'Quartermaster Ross Hale',hello:['Sign here, take what you need, bring it back alive.','Fort stores. No haggling, no credit.'],kind:'shop'},
+ cinderhold_smith:{n:'Smithy',keeper:'bryn',who:'Bryn Calder',hello:['Siege steel. It holds when walls don\u2019t.','Ash in the bellows again. Give me a moment.'],kind:'smith',hol:[6,18,14,58]},
+ // T-A03c (2026-12-04, Steven approved all art): batch 2, healers and the tavern, greeter painted into each room (no Hollis here)
+ hollowmere_chapel:{n:'Healer’s Cottage',keeper:'wenna',who:'Old Wenna Bramble',hello:['Sit, sit. Show me where it hurts.','Nettle tea first. Then we talk about that arm.'],kind:'chapel',hol:[17,16,12,50]},
+ brackenford_chapel:{n:'Chapel of the Dawn',keeper:'maude',who:'Sister Maude Calloway',hello:['The dawn turns no one away. Neither do we.','Bring your wounded in out of the cold.'],kind:'chapel'},
+ brackenford_tavern:{n:'The Drowsy Gryphon',keeper:'barnaby',who:'Barnaby Thatch',hello:['Swords for hire in the back. Ale up front.','Wipe your boots! The gryphon’s sleeping.'],kind:'tavern',hol:[3,20,12,42]},
+ camp_chapel:{n:'Field Hospital',keeper:'tamsin',who:'Tamsin Reed',hello:['Lay them down gently. I’ve seen worse. Mostly.','Clean bandages, hot water, steady hands. Next!'],kind:'chapel'},
+ tower_chapel:{n:'Field Hospital',keeper:'tamsin',who:'Tamsin Reed',hello:['The fen gets into wounds. Let me see them quickly.','Damp tent, dry bandages. Who’s first?'],kind:'chapel',hol:[2,8,14,62]},
+ silverwood_chapel:{n:'Moon Shrine',keeper:'ithiel',who:'Ithiel Moonwell',hello:['The moonwater remembers how a body should be.','Rest here, friends of the wood.'],kind:'chapel',hol:[6,20,12,45]},
+ deepforge_chapel:{n:'Shrine of the Anvil',keeper:'orsk',who:'Father Orsk Coalbrow',hello:['Broken things can be mended. Ask any smith.','The mountain’s fire heals as well as it burns.'],kind:'chapel'},
+ skyreach_chapel:{n:'Chapel',keeper:'aveline',who:'Mother Aveline Skye',hello:['The wind brought you here. Let it carry the pain away.','Mind the edge. We’ve lost cots to the sky before.'],kind:'chapel'},
+ cinderhold_chapel:{n:'Chapel',keeper:'edda',who:'Chaplain Edda Varne',hello:['Wounded to the left, prayers to the right.','The fort holds because its people do. Come in.'],kind:'chapel'}
 };
-const ROOM_SAY={buy:['A fine choice.','That one\u2019s served others well.','Use it in good health.'],sell:['I\u2019ll find it a new home.','Fair trade.','Hm. It\u2019s seen some use.']};
+const ROOM_SAY={heal:['There. Rest now, and walk carefully.','Good as new, or near enough.','Go gently with that one.'],hire:['A good blade. Treat them fair.','They’ll fight for you now. Pay them on time.'],buy:['A fine choice.','That one\u2019s served others well.','Use it in good health.'],sell:['I\u2019ll find it a new home.','Fair trade.','Hm. It\u2019s seen some use.']};
 const ROOMIMG={};function ROOM_IN(k,s){if(ROOMIMG[k])return;const im=new Image();im.decoding='async';im.src=s;ROOMIMG[k]=im;}
 
 // healers and drill grounds for towns whose painted scene didn't include them (2026-11-15)
@@ -3316,19 +3340,28 @@ async function useSkill(u,k,t){
    for(const e of ev){if(e.t==='hit'){hitFx(e.u,e.n);FX.push({k:'slash',x:e.u.x,y:e.u.y-18,d:u.face>0?0:Math.PI,age:0,life:240});}}shake=5;await wait(250);
    for(const e of ev){if(e.t==='leave')await leaveFx(e.u,e.m,true);else if(e.t==='kill'&&!e.u.dead)await kill(e.u,e.by,e.how);}
    logm(`${u.name} dives through the line.`,u.side==='R'?'R':'B');break;}
-  case 'overdrive':{u.buffs.mov=(u.buffs.mov||0)+1;u.od=2;sfx('rank');ring(u.x,u.y,'#ffb35a',700);ftext(u.x,u.y-62,'Overdrive!','#ffcf8a',true);logm(`${u.name} opens every valve.`,'B');break;}   // R-141 (stand-in effect)
+  case 'overdrive':{u.buffs.mov=(u.buffs.mov||0)+1;u.od=2;sfx('rank');if(typeof fxImg==='function'&&fxImg('fx_overdrive')){stillFx('fx_overdrive',u.x,u.y-26,78,820,.5);stillFx('fx_overdrive_puff',u.x+8,u.y-40,46,700,.95,-160);}else ring(u.x,u.y,'#ffb35a',700);ftext(u.x,u.y-62,'Overdrive!','#ffcf8a',true);logm(`${u.name} opens every valve.`,'B');break;}   // R-141; T-136 painted steam burst (code ring only while the picture loads)
   case 'fireball':case 'rime':case 'meteor':case 'bigbang':case 'dragonfire':{sfx(SK[k].el==='frost'?'frost':'fire');u.cast=1;const ps2=poseSet(u);if(t.c*TS+24!==u.x)u.face=t.c*TS+24>u.x?1:-1;if(ps2)u.pose=ps2.wind;await wait(ps2?200:160);if(ps2)u.pose=ps2.hit;const tiles=k==='dragonfire'?skillPreview(u,k,t):areaTiles(d.area,t.r,t.c);
    const tx=t.c*TS+24,ty=t.r*TS+20,st=(ps2&&ps2.hit&&poseTipMap(u,ps2.hit))||[u.x+u.face*10,u.y-44];
    if(k==='bigbang'){await shoot('bomb',st[0],st[1],tx,ty+6,620,55);sfx('tick');FX.push({k:'glowcast',x:tx,y:ty+6,age:0,life:220});await wait(170);sfx('boom');sfx('fire');bombBlast(tx,ty+4,1,tiles);FX.push({k:'boom',pic:'fx_bigbang',still:1,pico:1,x:tx,y:ty+4,h:150,ay:.55,age:0,life:700});}   // T-040a painted blast   // T-021d: lob, a fizz, then the whole 3x3 goes up
    else if(k==='meteor'){FX.push({k:'glowcast',x:st[0],y:st[1],age:0,life:500});await wait(260);sfx('fire');await shoot('meteor',tx-70,ty-300,tx,ty,520,0);}   // a burning rock falls from the sky
+   else if(k==='dragonfire'){FX.push({k:'glowcast',x:st[0],y:st[1],age:0,life:400});await wait(160);const L=Math.hypot(tx-st[0],ty-st[1])*1.6+40;FX.push({k:'boom',pic:'fx_dragon_stream',still:1,pico:1,x:st[0],y:st[1],ang:Math.atan2(ty-st[1],tx-st[0]),h:L*.3,ax:.01,ay:.5,age:0,life:760});
+    tiles.forEach(([r,c],i)=>FX.push({k:'boom',pic:'fx_dragon_engulf',still:1,pico:1,x:c*TS+24,y:r*TS+TS*.92,h:30,ax:.5,ay:.95,age:-90-i*40,life:820}));await wait(260);}   // T-136 painted Dragonfire (Tala): golden breath cone, a blaze on every tile
    else await shoot(d.el==='frost'?'frost':'fire',st[0],st[1],tx,ty,420,30);
    u.cast=0;if(ps2&&ps2.back)u.pose=ps2.back;setTimeout(()=>{u.pose=null;},200);shake=k==='meteor'?12:k==='bigbang'?11:5;
    if(d.el==='frost'){for(const [r,c] of tiles)FX.push({k:'icespike',x:c*TS+24,y:r*TS+34,age:0,life:900,n:3+((r*7+c)%3)});}
-   else if(k!=='bigbang'){FX.push({k:'boom',pic:k==='meteor'?'fx_meteor_impact':'fx_fireball_burst',flat:k==='meteor'?1:0,x:tx,y:k==='meteor'?ty+26:ty+4,s:k==='meteor'?62:40,age:0,life:k==='meteor'?650:480});FX.push({k:'shock',x:tx,y:ty+14,s:k==='meteor'?90:50,age:0,life:600});for(let i=0;i<(k==='meteor'?10:6);i++)FX.push({k:'smoke',x:tx+(Math.random()-.5)*40,y:ty+(Math.random()-.5)*20,vx:(Math.random()-.5)*30,vy:-20-Math.random()*30,s:10+Math.random()*10,age:0,life:900+Math.random()*600});}
+   else if(k!=='bigbang'&&k!=='dragonfire'){FX.push({k:'boom',pic:k==='meteor'?'fx_meteor_impact':'fx_fireball_burst',flat:k==='meteor'?1:0,x:tx,y:k==='meteor'?ty+26:ty+4,s:k==='meteor'?62:40,age:0,life:k==='meteor'?650:480});FX.push({k:'shock',x:tx,y:ty+14,s:k==='meteor'?90:50,age:0,life:600});for(let i=0;i<(k==='meteor'?10:6);i++)FX.push({k:'smoke',x:tx+(Math.random()-.5)*40,y:ty+(Math.random()-.5)*20,vx:(Math.random()-.5)*30,vy:-20-Math.random()*30,s:10+Math.random()*10,age:0,life:900+Math.random()*600});}
    if(k!=='bigbang')for(const [r,c] of tiles)parts(c*TS+24,r*TS+26,8,d.el==='frost'?['#e8f6ff','#9fd3ff']:['#ffcf6a','#ff7a2e','#d9451f'],{spd:90,grav:-10,life:500});
    {let broke=false;for(const [r,c] of tiles){if(!inMap(r,c)||!isWallT(tile(r,c)))continue;const n=wallAoe(u,k),R=hitWall(r,c,n);if(!R)continue;ftext(c*TS+24,r*TS+TS*.78-48,'−'+n,'#ffd9cf',true);if(R.broke){broke=true;logm(TER[tile(r,c)]&&tile(r,c)==='G'?'The barred gate bursts open.':'The cracked wall crumbles into rubble.','B');}}if(broke){bakeTerrain();await gateCheck();}}   // R-073: blasts hit cracked walls
    for(const [r,c] of tiles){const v=unitAt(r,c);if(!v||v===u||!hurtOK(u,v))continue;const dmg=aoeDamage(u,k,v);   /* R-107 */v.hp-=dmg;hitFx(v,dmg);if(d.el==='frost')v.frozen=2;if(d.el==='fire'){v.burned=1;if(burnAt(r,c))burnFx(r,c);}if(!friendly(v.side,u.side))gainXP(u,6);}
    await wait(300);for(const [r,c] of tiles){const v=unitAt(r,c);if(v&&leaveCheck(v,friendly(v.side,u.side)?null:u)){const Lv=resolveLeave(v,friendly(v.side,u.side)?null:u);await leaveFx(v,Lv.m,true);}else if(v&&v.hp<=0)await kill(v,friendly(v.side,u.side)?null:u,d.el==='fire'?'fire':'hit');}break;}
+  case 'embersov':{sfx('fire');const ps4=poseSet(u);if(t.c*TS+24!==u.x)u.face=t.c*TS+24>u.x?1:-1;if(ps4)u.pose=ps4.wind;await wait(180);if(ps4)u.pose=ps4.hit;   // T-164 R-155: painted dragonfire bloom on the 3x3, golden heal on allies
+   const tiles=areaTiles('sq3',t.r,t.c);FX.push({k:'glowcast',x:u.x,y:u.y-40,age:0,life:400});await wait(160);
+   tiles.forEach(([r,c],i)=>FX.push({k:'boom',pic:'fx_dragon_engulf',still:1,pico:1,x:c*TS+24,y:r*TS+TS*.92,h:30,ax:.5,ay:.95,age:-i*35,life:820}));shake=7;await wait(240);
+   const E=resolveEmberSov(u,t);for(const h of E.hits){hitFx(h.v,h.dmg);gainXP(u,6);if(burnAt(h.v.r,h.v.c))burnFx(h.v.r,h.v.c);}
+   for(const h of E.heals){ftext(h.v.x,h.v.y-48,'+'+h.n,'#c9f5b0');stillFx('fx_heal',h.v.x,h.v.y+4,60,900);}
+   logm(`${u.name} calls the Ember Sovereign: ${E.hits.length} foe${E.hits.length===1?'':'s'} burn${E.heals.length?`, ${E.heals.length} all${E.heals.length===1?'y':'ies'} healed`:''}.`,'B');
+   u.pose=null;await wait(300);for(const h of E.hits){const v=h.v;if(leaveCheck(v,u)){const Lv=resolveLeave(v,u);await leaveFx(v,Lv.m,true);}else if(v.hp<=0)await kill(v,u,'fire');}break;}
   case 'vines':{sfx('heal');const ps3=poseSet(u);if(ps3){u.pose=ps3.wind;await wait(150);u.pose=ps3.hit;}let vi=0;for(const [r,c] of areaTiles('cross',t.r,t.c))if(!unitAt(r,c)&&tcost('foot',tile(r,c))<99){G.vines.push({r,c,turns:2});FX.push({k:'vine',x:c*TS+24,y:r*TS+38,age:-vi*90,life:900,seed:r*13+c});vi++;}setTimeout(()=>{u.pose=null;},300);gainXP(u,10);await wait(300);break;}
   case 'ballista':{const v=t.u;if(!v||v.dead)break;if(v.x!==u.x)u.face=v.x>u.x?1:-1;sfx('clang');await shoot('bolt',u.x,u.y-30,v.x,v.y-24,360,10);   // R-088
    const R=resolveBallista(u,v);hitFx(v,R.n);shake=6;logm(`${u.name} fires the ballista at ${v.name} for ${R.n}${isFlyer(v)?' (triple against flyers)':''}.`,u.side==='R'?'R':'B');await wait(250);
@@ -3386,7 +3419,7 @@ async function runEvents(trig){
   if(ev.defect){for(const d of ev.defect){const u=live().find(x=>!x.dead&&!x.gone&&(x.tag===d.tag||x.hero===d.tag));if(u)await defectUnit(u,d);}}   // R-091
   if(ev.flee){const F=ev.flee;for(const u of live())if(u.side==='R'&&(F.tags||[]).includes(u.tag)&&u.loot){u.ai='thief';u.hr=F.to[0];u.hc=F.to[1];ftext(u.x,u.y-60,'Fleeing!','#ff9a8a',true);}logm(F.msg||'The loot carriers make a run for it!','R');}   // R-111
   if(ev.remove){for(const tag of ev.remove){const u=live().find(x=>x.tag===tag||x.hero===tag);if(u){u.gone=true;ring(u.x,u.y,'#ffffff');}}}
-  if(ev.heal){for(const u of alive('B')){u.hp=u.s.hp;ring(u.x,u.y,'#bff59e');}}
+  if(ev.heal){for(const u of alive('B')){u.hp=u.s.hp;ring(u.x,u.y,'#bff59e');}if(typeof act5DawnFx==='function')act5DawnFx(alive('B'));}   // T-163 painted dawn beam
   if(ev.hurt)for(const h of ev.hurt){const u=live().find(x=>!x.dead&&!x.gone&&(x.tag===h.tag||x.hero===h.tag));const n=u?resolveHurt(u,h):0;if(n){ring(u.x,u.y,'#ff9a8a');ftext(u.x,u.y-62,'Wounded!','#ff9a8a',true);logm(`${u.name} is badly wounded.`,'B');}}   // R-116
   if(ev.act&&EVENT_ACTS[ev.act])await EVENT_ACTS[ev.act](ev);
   G.busy=wasBusy;ui();
@@ -3748,6 +3781,184 @@ function statusTips(units){if(typeof CAMP==='undefined'||!CAMP)return [];CAMP.se
  for(const u of units)for(const s of statusOf(u)){const d=STATUS_DEF.find(x=>x.k===s.k);if(!d.tip||CAMP.seen['st_'+s.k])continue;
   CAMP.seen['st_'+s.k]=1;stTipAt=now;toast(d.tip,4200);return [s.k];}   // kept by the battle save and the camp save after the battle (no mid-battle camp save)
  return [];}
+
+/* ================= ACT V RULES (R-142..R-154), cards T-141..T-153, 2026-12-04 =================
+   Steven (overnight 2026-12-04): "Keep building as much as possible until game is complete". Rules only: no drawing here
+   beyond the small log/float-text calls other rule files use. Each rule hooks in by wrapping an existing function, so the
+   Act I-IV code paths are unchanged when a mission has none of these fields. Tests: tests/rules/act5_*.test.js. */
+Object.assign(RULES,{barricade:15,freeze:{dmg:4},fuse:{turns:2,dmg:10},phaseFall:{dmg:10}});
+
+/* ---------- R-142 barricades and trenches (m46) ---------- */
+// Letters: P and t were already taken (Wet Stone R-106, Goat Track R-133), so Barricade is z and Trench is e (DECISIONS 2026-12-04).
+TER.z={n:'Barricade',c:99,d:0,block:1,tip:'Carts and timber across the way. 15 HP: hit it and it collapses into rubble you can cross.'};
+TER.e={n:'Trench',c:2,d:1,cav:3,tip:'A dug trench: costs 2 move, +1 defense.'};
+TER.C={n:'Crumbling Floor',c:1,d:0,tip:'Cracked flagstones over the dark. They will fall when the Queen weakens.'};   // R-153
+WALLT.z={hp:()=>RULES.barricade,to:'u',n:'barricade',gone:' and it collapses into rubble.'};
+
+/* ---------- R-143 units that depend on earlier choices ---------- */
+// A guest or enemy entry may carry if:'flag' / unless:'flag' (story flags), done:'mNN' (a won mission) and needHero:'key'
+// (only when that hero is deployed: m51's Last Chain needs Tala).
+function act5Keep(o,heroes){if(!o)return true;const C=typeof CAMP!=='undefined'&&CAMP?CAMP:{flags:{},done:{}},F=C.flags||{};
+ if(o.if&&!F[o.if])return false;if(o.unless&&F[o.unless])return false;if(o.done&&!(C.done&&C.done[o.done]))return false;
+ if(o.needHero&&heroes&&!heroes.includes(o.needHero))return false;return true;}
+function act5Enemies(m,heroes){return (m.enemies||[]).filter(e=>act5Keep(e[4],heroes));}
+if(typeof spawnGuest==='function'){const sg5=spawnGuest;spawnGuest=function(g){
+ if(g&&(g.if||g.unless||g.needHero||(g.done&&!g.hero)))if(!act5Keep(g,G.units.filter(u=>u.side==='B'&&u.hero).map(u=>u.hero)))return null;
+ return sg5.apply(this,arguments);};}
+// mission-only unit options the core mkUnit doesn't copy
+if(typeof mkUnit==='function'){const mk5=mkUnit;mkUnit=function(o){const u=mk5.apply(this,arguments);
+ for(const k of ['tether','phaseBoss','fuseTag','barrel'])if(o&&o[k]!=null)u[k]=o[k];return u;};}
+// A hero who left the company (CAMP.gone, T-122) and returns (m44 Lyra, m47 Brom, m52 Kael) comes back as he left, with his
+// own levels and skills, not as a new level-1 record. The gone record is removed only once the battle is won (resolveOnWin).
+if(typeof heroRec==='function'){const hr5=heroRec;heroRec=function(key){const C=typeof CAMP!=='undefined'?CAMP:null;
+ if(C&&C.gone&&C.gone[key]){const r=JSON.parse(JSON.stringify(C.gone[key]));r.wounded=0;return r;}return hr5.apply(this,arguments);};}
+if(typeof resolveOnWin==='function'){const ow5=resolveOnWin;resolveOnWin=function(m){const out=ow5.apply(this,arguments);
+ try{if(CAMP&&CAMP.gone)for(const k of Object.keys(CAMP.gone))if(heroBy(k))delete CAMP.gone[k];}catch(e){}return out;};}
+
+/* ---------- R-144 bomb barrels, the fuse and the crossing (m45) ---------- */
+// win {type:'bombs',sites:[[r,c],..],tag:'barrel',by:'fizzwick'}: a barrel (carryable still guest, tag starting with `tag`)
+// set down on or beside a site plants it (G.planted[i]); when every site is planted (or blown), Fizzwick ending a turn
+// beside a planted site lights them all: win. Event act 'fuse' {tag}: that barrel's fuse is lit; it blows at the start of
+// the player's turn RULES.fuse.turns later: RULES.fuse.dmg to everyone next to it. Blown on or beside a site, that site
+// counts as done; anywhere else the barrel is lost and Fizzwick's spare appears at its start tile.
+// lose {cross:{maxCol:N,n:K}}: K enemies that started east of column N have stood on column N or west of it.
+function barrelsOf(){const w=G.m&&G.m.win;if(!w||w.type!=='bombs')return [];return G.units.filter(u=>u.tag&&u.tag.indexOf(w.tag)===0&&!u.dead&&!u.gone);}
+function barrelPos(b){if(b.carried){const c=byId(b.carried);if(c)return [c.r,c.c];}return [b.r,b.c];}
+function plantCheck(){const w=G.m&&G.m.win;if(!w||w.type!=='bombs')return [];G.planted=G.planted||{};G.blown=G.blown||{};const out=[];
+ w.sites.forEach(([r,c],i)=>{if(G.planted[i]!=null||G.blown[i])return;const b=barrelsOf().find(x=>!x.carried&&x.planted==null&&dist(x.r,x.c,r,c)<=1);
+  if(b){G.planted[i]=b.id;b.planted=i;b.carryable=0;out.push({i,b});}});return out;}
+function sitesReady(){const w=G.m.win;return w.sites.every((s,i)=>G.blown[i]||G.planted[i]!=null);}
+function lightCheck(){const w=G.m&&G.m.win;if(!w||w.type!=='bombs'||!sitesReady())return false;if(w.sites.every((s,i)=>G.blown[i]))return true;
+ const f=G.units.find(u=>(u.hero===w.by||u.tag===w.by)&&!u.dead&&!u.gone&&u.side==='B'&&u.done);if(!f)return false;
+ return w.sites.some(([r,c],i)=>G.planted[i]!=null&&dist(f.r,f.c,r,c)<=1)||w.sites.every((s,i)=>G.blown[i]);}
+function fuseTick(){const out=[];G.blown=G.blown||{};G.planted=G.planted||{};for(const b of barrelsOf()){if(!b.fuse)continue;b.fuse--;if(b.fuse>0){out.push({t:'tick',b,n:b.fuse});continue;}
+  const [r,c]=barrelPos(b),w=G.m.win,ev={t:'blow',b,r,c,hits:[],site:null,spare:null};
+  if(b.carried){const cu=byId(b.carried);if(cu){cu.carrying=null;}b.carried=null;b.r=r;b.c=c;}
+  for(const v of live())if(v!==b&&dist(v.r,v.c,r,c)<=1&&!isStill(v)){v.hp-=RULES.fuse.dmg;ev.hits.push(v);if(v.hp<=0&&!leaveCheck(v))v.hp=Math.min(v.hp,0);}
+  const i=w.sites.findIndex(([sr,sc])=>dist(sr,sc,r,c)<=1);b.gone=true;b.blown=1;
+  if(i>=0&&!G.blown[i]){G.blown[i]=1;if(G.planted[i]!=null)delete G.planted[i];ev.site=i;}
+  else if(b.hr!=null){const t=unitAt(b.hr,b.hc)?freeNear(b.hr,b.hc):[b.hr,b.hc];if(t){const s=mkUnit({cls:b.cls,lv:1,side:'B',r:t[0],c:t[1],name:b.name,still:true});s.tag=b.tag+'s';s.carryable=1;s.guest=true;s.s=Object.assign({},b.s);s.hp=s.s.hp;G.units.push(s);ev.spare=s;}}
+  out.push(ev);}
+ return out;}
+function crossCount(){const L=G.m&&G.m.lose&&G.m.lose.cross;if(!L)return 0;G.crossed=G.crossed||{};
+ for(const u of G.units)if(u.side==='R'&&!u.dead&&!u.gone&&u.c<=L.maxCol&&(u.hc==null||u.hc>L.maxCol))G.crossed[u.id]=1;return Object.keys(G.crossed).length;}
+
+/* ---------- R-145 the endless dead, capped (m46) ---------- */
+// mission graveCap:N: the grave risings (R-110 graves list) of a turn stop once N enemies are alive.
+if(typeof graveRise==='function'){const gr5=graveRise;graveRise=function(turn){const cap=G.m&&G.m.graveCap;if(!cap)return gr5.apply(this,arguments);
+ const room=Math.max(0,cap-alive('R').length),due=((G.m.graves)||[]).filter(g=>(Array.isArray(g.turn)?g.turn:[g.turn]).includes(turn));
+ const m0=G.m;G.m=Object.assign({},m0,{graves:due.slice(0,room)});try{return gr5.call(this,turn);}finally{G.m=m0;}};}
+
+/* ---------- R-146 the cage (m47) and R-151 the yield, as event acts ---------- */
+// act 'free' {free:[tags]}: those still units wake (can move and act from now on). Used with ev.tiles (the pit gate opens)
+// when the Pitkeeper falls (when:{dead:'pitkeeper'}) or the barred gate breaks (when:{gate:1}).
+function resolveFree(tags){const out=[];for(const u of G.units)if(!u.dead&&!u.gone&&tags.some(t=>u.tag===t||u.hero===t)&&u.still){u.still=0;u.woke=1;out.push(u);}return out;}
+// act 'yield' {tag}: the unit leaves the field (counts as beaten for a boss win, R-076) instead of fighting on.
+function resolveYield(tag){const u=G.units.find(x=>!x.dead&&!x.gone&&(x.tag===tag||x.hero===tag));if(!u)return null;u.hp=Math.max(1,u.hp);u.gone=true;u.left=1;u.hidden=false;return u;}
+
+/* ---------- R-147 air battle squads (m48) ---------- */
+// mission deployOnly:'air': only flyers and bow or crossbow users may be picked (forced heroes always come).
+function deployOK(m,rec){if(!m||m.deployOnly!=='air')return true;if((m.forced||[]).includes(rec.hero))return true;const C=CLS[rec.cls];if(!C)return false;
+ if(C.mt==='fly')return true;const w=rec.eq&&rec.eq.w&&IT[rec.eq.w];if(w&&(w.wt==='bow'||w.wt==='xbow'))return true;return (C.wt||[]).some(t=>t==='bow'||t==='xbow');}
+
+/* ---------- R-149 freezing (m50) ---------- */
+// mission freeze:true: a unit of the player's side that ends its turn on the tile where the turn started loses
+// RULES.freeze.dmg (never its last HP) unless it stands in a waystation (h) or next to a fire (j).
+// R-149b a unit wearing the Warm Cloak (an Act III armour) never freezes
+function wearsWarm(u){try{const r=u.rec&&typeof recBy==='function'?recBy(u.rec):null;return !!(r&&r.eq&&Object.values(r.eq).includes('warmcloak'));}catch(e){return false;}}
+function warmAt(r,c){if(tile(r,c)==='h')return true;return areaTiles('adj',r,c).some(([a,b])=>inMap(a,b)&&tile(a,b)==='j');}
+function freezeMark(){if(!G.m||!G.m.freeze)return;for(const u of live())if(u.side==='B')u.f0=[u.r,u.c];}
+function freezeTick(){if(!G.m||!G.m.freeze)return [];const out=[];
+ for(const u of live()){if(u.side!=='B'||!u.f0||isStill(u)||famOf(u)==='civ'||u.hp<=1)continue;
+  if(u.r===u.f0[0]&&u.c===u.f0[1]&&!warmAt(u.r,u.c)&&!wearsWarm(u)){const n=Math.min(RULES.freeze.dmg,u.hp-1);u.hp-=n;out.push({u,n});}}
+ return out;}
+
+/* ---------- R-150 the chained wyrm (m51) ---------- */
+// unit option tether:{at:[r,c],rad:N}: while the chain holds it can only end a move within N tiles of the post.
+// The Last Chain is a still enemy (tag 'chain', needHero:'tala'); event when:{dead:'chain'} with act 'unchain' frees the
+// tethered unit: it leaves the field (a boss win, R-076) and sets the flag the event names.
+if(typeof reachOf==='function'){const rf5=reachOf;reachOf=function(u){const R=rf5.apply(this,arguments);const T=u&&u.tether;
+ if(T&&!G.unchained){for(const k of [...R.ends]){const [r,c]=k.split(',').map(Number);if(dist(r,c,T.at[0],T.at[1])>T.rad)R.ends.delete(k);}R.ends.add(u.r+','+u.c);}
+ return R;};}
+function resolveUnchain(){G.unchained=1;const out=[];for(const u of G.units)if(u.tether&&!u.dead&&!u.gone){u.gone=true;u.left=1;u.hp=Math.max(1,u.hp);out.push(u);}G.marks=(G.marks||[]).filter(m=>!out.some(u=>u.id===m.id));return out;}
+
+/* ---------- R-151 / R-153 events by HP: the letter (m52) and the Queen's phases (m54) ---------- */
+// event when:{hp:{tag,below}}: fires once the tagged unit is at or below that share of its max HP.
+// mission phases:[{below,from,to,spawn:[[cls,lv,{r,c,..}],..],buff:{atk:n,..}},..] on the unit with tag phaseTag:
+// at or below `below` of max HP the phase starts once, in order: every `from` tile becomes `to` (units standing there
+// that can't fly take RULES.phaseFall.dmg and are pushed to the nearest floor), the spawn list rises and the boss gains buff.
+// Then the event when:{phase:N} plays.
+function hpDue(){const out=[];(G.m.events||[]).forEach((ev,i)=>{if(G.fired[i]||!ev.when||!ev.when.hp)return;const h=ev.when.hp;
+ const u=G.units.find(x=>!x.dead&&!x.gone&&(x.tag===h.tag||x.hero===h.tag));if(u&&u.hp<=u.s.hp*h.below)out.push(h.tag);});return [...new Set(out)];}
+function phaseBoss(){const t=G.m&&G.m.phaseTag;return t?G.units.find(x=>x.tag===t):null;}
+function resolvePhase(){const P=(G.m&&G.m.phases)||[];G.phase5=G.phase5||0;const b=phaseBoss();if(!b||b.dead||b.gone||G.phase5>=P.length)return null;
+ const p=P[G.phase5];if(b.hp>b.s.hp*p.below)return null;G.phase5++;const tiles=[],ev=[];
+ if(p.from){if(G.m&&G.map===G.m.map)G.map=G.map.slice();for(let r=0;r<G.rows;r++)for(let c=0;c<G.cols;c++)if(G.map[r][c]===p.from){G.map[r]=G.map[r].slice(0,c)+p.to+G.map[r].slice(c+1);tiles.push([r,c]);}
+  for(const [r,c] of tiles){const v=unitAt(r,c);if(!v||isFlyer(v))continue;const to=freeNear(r,c,12);v.hp-=RULES.phaseFall.dmg;if(to){v.r=to[0];v.c=to[1];}ev.push({t:'hit',u:v,n:RULES.phaseFall.dmg,to});
+   if(leaveCheck(v))ev.push(resolveLeave(v,null));else if(v.hp<=0)ev.push({t:'kill',u:v,by:null,how:'hit'});}}
+ const sp=trialSpawn(p.spawn||[],{});
+ if(p.buff)for(const k in p.buff)b.s[k]=(b.s[k]||0)+p.buff[k];
+ return {n:G.phase5,phase:p,tiles,events:ev,spawned:sp};}
+
+/* ---------- R-154 two heroes beside one tile (m55) ---------- */
+// win {type:'reachAll',at:[r,c],who:[heroes]}: every named hero ends a turn (in the same player turn) next to the tile.
+function reachAllOK(){const w=G.m&&G.m.win;if(!w||w.type!=='reachAll')return false;
+ return w.who.every(k=>G.units.some(u=>(u.hero===k||u.tag===k)&&u.side==='B'&&!u.dead&&!u.gone&&u.done&&dist(u.r,u.c,w.at[0],w.at[1])===1));}
+
+/* ---------- hooks: win/lose checks, turn starts and ends, events after each action ---------- */
+if(typeof evMatch==='function'){const em5=evMatch;evMatch=function(w,trig){if(trig&&trig.hp&&w&&w.hp)return w.hp.tag===trig.hp;if(trig&&trig.phase&&w&&w.phase)return w.phase===trig.phase;return em5.apply(this,arguments);};}
+if(typeof checkEnd==='function'){const ce5=checkEnd;checkEnd=function(){const r=ce5.apply(this,arguments);if(r||!G||G.over||!G.started)return r;const m=G.m,w=m.win||{};
+ if(m.lose&&m.lose.cross&&crossCount()>=m.lose.cross.n)return endBattle(false,m.lose.cross.msg||'The Hollow army is across the gorge.');
+ if(w.type==='bombs'){for(const p of plantCheck())logm(`The barrel is set at the ${p.i?'east':'west'} end of the bridge.`,'B');if(lightCheck())return endBattle(true,w.msg||'The fuses are lit. The bridge goes up.');}
+ if(w.type==='reachAll'&&reachAllOK())return endBattle(true,w.msg||'They reach the heart together.');
+ return false;};}
+if(typeof startSide==='function'){const ss5=startSide;startSide=async function(side){
+ if(side==='B'&&G&&G.m){const F=fuseTick();for(const e of F){if(e.t==='tick'){ftext(e.b.x,e.b.y-56,'Fuse: '+e.n,'#ffcf6a',true);logm(`The fuse burns: ${e.n} turn${e.n>1?'s':''} left.`,'N');toast('The fuse is burning!');continue;}
+   sfx('boom');shake=10;act5BlowFx(e);parts(e.c*TS+24,e.r*TS+24,30,['#ffcf6a','#ff7a2e','#4a3a30'],{spd:140,life:800});
+   logm(e.site!=null?`The barrel blows at the ${e.site?'east':'west'} end of the bridge.`:'The barrel blows short of the bridge.','N');
+   for(const v of e.hits){place(v);hitFx(v,RULES.fuse.dmg);}for(const v of e.hits)if(v.hp<=0&&!v.dead)await kill(v,null,'fire');
+   if(e.spare){place(e.spare);logm('Fizzwick rolls out his spare barrel. Of course he brought a spare.','B');}}
+  if(F.some(e=>e.t==='blow')){checkEnd();if(G.over)return;}}
+ await ss5.apply(this,arguments);if(side==='B'&&G&&!G.over)freezeMark();};}
+if(typeof sideEnds==='function'){const se5=sideEnds;sideEnds=async function(side){if(side==='B'&&G&&G.m&&G.m.freeze){for(const f of freezeTick()){ftext(f.u.x,f.u.y-48,'−'+f.n,'#bfe3ff');act5FreezeFx(f.u);logm(`${f.u.name} stood still in the cold (−${f.n}).`,'B');}}return se5.apply(this,arguments);};}
+// after any attack or skill: HP-triggered events and the Queen's phases
+async function act5After(){if(!G||G.over||!G.m)return;
+ if(G.m.phases){for(let k=0;k<3;k++){const P=resolvePhase();if(!P)break;bakeTerrain();act5PhaseFx(P);sfx('boom');shake=10;logm(P.phase.msg||`Phase ${P.n+1}: the hall changes.`,'N');toast(P.phase.toast||'The hall gives way!');
+   for(const e of P.events)if(e.t==='hit'){place(e.u);hitFx(e.u,e.n);}for(const e of P.events){if(e.t==='leave')await leaveFx(e.u,e.m,true);else if(e.t==='kill'&&!e.u.dead)await kill(e.u,null,'hit');}
+   for(const u of P.spawned){place(u);parts(u.x,u.y-20,12,['#dfe8ff','#9fb4e8'],{spd:60,life:600});}
+   if(G.over)return;await runEvents({phase:P.n+1});if(G.over)return;}}
+ for(const t of hpDue()){await runEvents({hp:t});if(G.over)return;}
+ checkEnd();}
+if(typeof strike==='function'){const st5=strike;strike=async function(){const r=await st5.apply(this,arguments);await act5After();return r;};}
+if(typeof useSkill==='function'){const us5=useSkill;useSkill=async function(){const r=await us5.apply(this,arguments);await act5After();return r;};}
+if(typeof EVENT_ACTS!=='undefined'){
+ EVENT_ACTS.free=async ev=>{for(const u of resolveFree(ev.free||[])){ring(u.x,u.y,'#ffe9b0');ftext(u.x,u.y-62,'Free!','#ffe9b0',true);logm(`${u.name} is free.`,'B');}if(typeof bakeTerrain==='function')bakeTerrain();};
+ EVENT_ACTS.yield=async ev=>{const u=resolveYield(ev.tag);if(u){ring(u.x,u.y,'#ffe9b0');ftext(u.x,u.y-62,'Yields','#ffe9b0',true);logm(ev.msg||`${u.name} lays down his sword.`,'B');checkEnd();}};
+ EVENT_ACTS.unchain=async ev=>{const ch5=G.units.find(u=>u.tag==='chain'),fr5=resolveUnchain();act5ChainFx(ch5,fr5);for(const u of fr5){ring(u.x,u.y,'#ffcf6a');ftext(u.x,u.y-62,'Free!','#ffcf6a',true);logm(ev.msg||`${u.name} is free of the chain and flies north.`,'B');}checkEnd();};
+ EVENT_ACTS.fuse=async ev=>{const b=G.units.find(u=>u.tag===ev.tag&&!u.dead&&!u.gone);if(b&&b.planted==null){b.fuse=RULES.fuse.turns;ftext(b.x,b.y-56,'Fuse lit!','#ffcf6a',true);logm(`A spark lights the ${b.name}'s fuse! Get it to a site or away from everyone.`,'N');toast('A fuse is lit early!');}};}
+/* ---------- R-143b reinforcements only for squares the player has not taken (m44: event field unseized:[r,c]) ---------- */
+if(typeof evOK==='function'){const eo5=evOK;evOK=function(ev){if(ev&&ev.unseized){const k=ev.unseized[0]+','+ev.unseized[1];if(G&&G.seized&&G.seized[k])return false;}return eo5.apply(this,arguments);};}
+
+/* ---------- T-163 painted Act V effects (display only: the rules above decide, these only show it) ---------- */
+// Saint's Dawn (m46): the dawn beam on each healed hero; a barrel blows (m45): the painted powder blast; freezing (m50): frost
+// burst; the Last Chain breaks (m51): chain burst where it stood + a snap on each freed flyer; the Queen's phases (m54): the
+// ring collapses along the fallen tiles (every third tile, staggered), the heart opens with a crimson crack at its centre.
+function act5DawnFx(us){for(const u of us)stillFx('fx_dawn_beam',u.x,u.y+6,96,1400);}
+function act5BlowFx(e){stillFx('fx_sapper_blast',e.c*TS+24,e.r*TS+TS*.95,64,700);}
+function act5FreezeFx(u){stillFx('fx_frost_burst',u.x,u.y-8,40,700,.6);}
+function act5ChainFx(ch,freed){if(ch)stillFx('fx_chainbreak',ch.x,ch.y-6,60,900,.6);for(const u of freed||[])stillFx('fx_chainsnap',u.x,u.y-20,40,700,.6);}
+function act5PhaseFx(P){const t=P.tiles||[];if(!t.length)return;
+ if(P.phase&&P.phase.from==='K'){const r=t.reduce((a,x)=>a+x[0],0)/t.length,c=t.reduce((a,x)=>a+x[1],0)/t.length;stillFx('fx_heartopen',c*TS+24,r*TS+TS*.95,120,1500);return;}
+ t.forEach(([r,c],i)=>{if(i%3===0)stillFx('fx_floorfall',c*TS+24,r*TS+TS*.95,52,1100,.95,-(i/3)*25);});}
+
+/* ---------- R-155 Ember Sovereign (T-164): Rowan's 3×3 dragonfire that heals allies ---------- */
+// Enemies in the 3×3 (not the user) take the skill's ATK damage (aoeDamage, R-107) and burn; allies in it heal
+// SK.embersov.heal of their max HP and are never hurt. Returns the hits and heals for the display.
+function resolveEmberSov(u,t){const d=SK.embersov,hits=[],heals=[];
+ for(const [r,c] of areaTiles('sq3',t.r,t.c)){const v=unitAt(r,c);if(!v||v===u||v.dead||v.gone)continue;
+  if(friendly(v.side,u.side)){const n=Math.min(Math.round(v.s.hp*d.heal),v.s.hp-v.hp);if(n>0){v.hp+=n;heals.push({v,n});}continue;}
+  if(!hurtOK(u,v))continue;const dmg=aoeDamage(u,'embersov',v);v.hp-=dmg;v.burned=1;hits.push({v,dmg});}
+ return {hits,heals};}
 
 /* ================= CANVAS / CAMERA ================= */
 const cv=$('#cv'),g=cv.getContext('2d'),view=$('#view');
@@ -4173,9 +4384,17 @@ function openEquip(u){const SN={w:'Weapon',a:'Armor',x:'Accessory'};amenu.hidden
     if(!u.moved){G.phase='select';G.from=null;G.target=null;}}ui();});});}
 /* ================= SIDE CARD ================= */
 function hpCls(f){return f>.6?'':f>.3?'mid':'low';}
+// T-168 (Steven 2026-12-04: barracks and camp portraits showed the old code drawing on his phone): the phone can still be
+// loading the painted pictures when a screen draws its portraits once; redraw a portrait when its painted picture is ready.
+function portraitWait(cnv,u,big){if(typeof SPR==='undefined'||!u||cnv.__pw)return;
+ const ks=(u.hero?['hero_'+u.hero+'_'+u.cls,'hero_'+u.hero]:[]).concat(['cls_'+u.cls]),ims=[];
+ for(const k of ks){const S=SPR[k];if(S)for(const im of [S.face,S.map])if(im&&!(im.complete&&im.naturalWidth))ims.push(im);}
+ if(!ims.length)return;cnv.__pw=1;const go=()=>{if(!cnv.__pw)return;cnv.__pw=0;if(cnv.isConnected!==false)portrait(cnv,u,big);};
+ for(const im of ims)im.addEventListener('load',go,{once:true});}
 function portrait(cnv,u,big){const p=cnv.getContext('2d');p.setTransform(1,0,0,1,0,0);p.clearRect(0,0,cnv.width,cnv.height);
  const gr=p.createRadialGradient(cnv.width/2,cnv.height*.55,8,cnv.width/2,cnv.height*.55,cnv.width*.7);gr.addColorStop(0,{B:'#2c4f8f',G:'#2f6a44',R:'#8a2f24'}[u.side]||'#3a3f48');gr.addColorStop(1,'#101814');p.fillStyle=gr;p.fillRect(0,0,cnv.width,cnv.height);
  const FI=typeof faceOf==='function'&&faceOf(u);if(FI){p.drawImage(FI,0,0,cnv.width,cnv.height);return;}   // painted face portrait
+ portraitWait(cnv,u,big);
  const L=lookOf(u),s=L.scale||1,k=(big?4.2:2.5)*(cnv.width/128)/(L.mount?1.25:s);p.setTransform(k,0,0,k,0,0);
  const tmp=Object.assign({},u,{x:(cnv.width/k)/2-(L.mount?4:0),y:big?(cnv.height/k)*.95:(cnv.height/k)*.6+16*(L.mount?1:0)+(L.mount?6:0),ox:0,oy:0,walk:false,flash:0,dead:false,face:1,done:false,frozen:0});
  if(!big)tmp.y=(cnv.height/k)*(L.mount?1.12:1.08);
@@ -4299,6 +4518,9 @@ function logoArt(c){const p=c.getContext('2d');p.setTransform(2,0,0,2,0,0);p.cle
  const gr=p.createRadialGradient(60,44,2,60,44,40);gr.addColorStop(0,'rgba(255,190,90,.9)');gr.addColorStop(.4,'rgba(255,120,40,.35)');gr.addColorStop(1,'rgba(255,120,40,0)');p.fillStyle=gr;p.fillRect(0,0,120,80);
  p.save();p.translate(60,48);p.beginPath();p.moveTo(-22,8);p.lineTo(-24,-12);p.lineTo(-12,-2);p.lineTo(0,-20);p.lineTo(12,-2);p.lineTo(24,-12);p.lineTo(22,8);p.closePath();p.fillStyle=grad(p,'lg',-24,-20,24,8,GOLD,.3);p.fill();p.lineWidth=2;p.strokeStyle=OL;p.stroke();
  p.fillStyle='#ff6a2a';p.beginPath();p.arc(0,-2,4,0,7);p.fill();p.fillStyle='#ffe9b0';p.beginPath();p.arc(-1,-3,1.4,0,7);p.fill();p.restore();}
+// T-137 (2026-12-04): the stable-boy painting until the journey in this browser has won m21 (end of Act II); then the saga painting
+// (the company on the ice before the Pale Citadel). Falls back to act1 when the saga picture is missing.
+function titleKey(){try{const c=LS.get('ec-camp',null);if(c&&c.done&&c.done.m21&&typeof TITLE_DATA!=='undefined'&&TITLE_DATA.saga)return 'saga';}catch(e){}return 'act1';}
 function showTitle(){
  SCENE.on=false;$('#town').hidden=true;$('#wmap').hidden=true;
  migrateSlots();const hasCamp=!!LS.get('ec-camp',null),hasBattle=!!LS.get('ec-battle',null),hasSlots=[1,2,3,4].some(n=>!slotInfo(n).empty);   // T-080
@@ -4308,7 +4530,7 @@ function showTitle(){
   ${hasSlots?'<button class="b" data-go="loadslot">Load journey</button>':''}<button class="b ${hasCamp||hasBattle?'':'gold'}" data-go="new">New game</button><button class="b" data-go="how">How to play</button></div>
   <p class="muted" style="text-align:center;font-size:12px">Progress saves automatically in this browser, in the save slot you are playing (4 slots).</p>`);
  logoArt($('#logoc'));
- if(typeof TITLE_DATA!=='undefined'&&TITLE_DATA.act1){scr.style.setProperty('--titleimg',`url(${TITLE_DATA.act1})`);scr.classList.add('titlebg');}   // painted title backdrop (2026-11-18)
+ {const tk=titleKey();if(typeof TITLE_DATA!=='undefined'&&TITLE_DATA[tk]){scr.style.setProperty('--titleimg',`url(${TITLE_DATA[tk]})`);scr.classList.add('titlebg');}}   // painted title backdrop (2026-11-18); T-137 saga painting once Act II is won
 }
 function showHow(back){
  show(`<h2>How to play</h2><div class="col" style="font-size:14px">
@@ -4560,7 +4782,7 @@ function interlude(key){
  $('#app').hidden=true;$('#wmap').hidden=true;hideScreen();
  const T=TOWNS[key];$('#town').hidden=false;$('#tTitle').textContent=T.name;$('#tGold').textContent=CAMP.gold;
  SCENE.on=true;SCENE.mode='town';SCENE.key=key;SCENE.hover=null;
- const spots=T.spots.slice();const ids=new Set(spots.map(s=>s.id));const dep=spots.findIndex(s=>s.id==='depart');const extra=[];if(!ids.has('chapel'))extra.push({id:'chapel',label:'Field Hospital'});if(!ids.has('yard'))extra.push({id:'yard',label:'Drill Ground'});extra.push({id:'raven',label:'Raven Keeper'});/* T-079 intel */extra.push({id:'slots',label:'Save / Load'});/* T-080 */spots.splice(dep<0?spots.length:dep,0,...extra);$('#tbar').innerHTML=spots.map(s=>`<button class="b ${s.id==='depart'?'gold':''}" data-spot="${s.id}">${esc(s.label)}</button>`).join('');
+ const spots=T.spots.slice();const ids=new Set(spots.map(s=>s.id));const dep=spots.findIndex(s=>s.id==='depart');const extra=[];if(!ids.has('chapel'))extra.push({id:'chapel',label:'Field Hospital'});if(!ids.has('yard'))extra.push({id:'yard',label:'Drill Ground'});/* T-079 intel: the Raven Keeper button was dropped (Steven 2026-12-04); Hollis is tapped in his room */extra.push({id:'slots',label:'Save / Load'});/* T-080 */spots.splice(dep<0?spots.length:dep,0,...extra);$('#tbar').innerHTML=spots.map(s=>`<button class="b ${s.id==='depart'?'gold':''}" data-spot="${s.id}">${esc(s.label)}${typeof townHollisSpot==='function'&&townHollisSpot(key)===s.id?'<span class="rvn" title="Hollis is here"></span>':''}</button>`).join('');
  const wounded=CAMP.roster.filter(r=>r.wounded).length;if(wounded&&spots.some(s=>s.id==='chapel'))toast(`${wounded} wounded hero${wounded>1?'es':''} could use the chapel.`);
  trainVisitReset();trainMark();   // R-090 camp training (T-023b)
  talkMark();const nt=talksNew();if(!wounded&&nt.length)toast(`New ${talkWhere(key)}: ${nt[0].title}`,3200);   // T-079: 'by the fire' only at camps
@@ -4591,7 +4813,7 @@ tcv.addEventListener('click',e=>{if(SCENE.mode!=='town')return;unlockAudio();con
 function closePanel(){hideScreen();$('#tGold').textContent=CAMP.gold;saveCamp();}
 function openSpot(id){
  if(id==='depart')return openWorld();
- if((id==='shop'||id==='smith')&&typeof roomOpen==='function'&&roomOpen(SCENE.key,id))return;   // T-A03 painted room when its painting is loaded
+ if((id==='shop'||id==='smith'||id==='chapel'||id==='tavern')&&typeof roomOpen==='function'&&roomOpen(SCENE.key,id))return;   // T-A03 painted room when its painting is loaded (T-A03c: chapels, tavern)
  if(id==='shop')return openShop(SCENE.key);
  if(id==='smith')return openShop(SCENE.key,'gear');
  if(id==='chapel')return openChapel();
@@ -4898,7 +5120,7 @@ function openKeeper(){const m=typeof nextMain==='function'?nextMain():null;
 
 // T-A03 painted town rooms (Brianna 2026-12-02 mockup docs/mockups/town-interiors-mockup.html; Steven 2026-12-03 "go ahead with all").
 // Room data: ROOMS / ROOM_SAY in 32_town.js. Pictures: ROOMIMG (ROOM_IN from maps/bg_rooms.js): room_<town>_<spot> (the room),
-// T-A03b (Steven 2026-12-04, cut-outs looked like they float): the keeper is painted into the room, and Hollis into every shop room;
+// T-A03b (Steven 2026-12-04, cut-outs looked like they float): the keeper is painted into the room, and Hollis into one room per town;
 // ROOMS[k].hol = his tap area [left, top, width, height] in % of the painting. kp_hollis_face/_sly stay for the hint panel.
 // A spot opens its room only when the room painting and its keeper are loaded; otherwise the old panel (OWNER_TASTE: no code-drawn rooms).
 const ROOM={key:null,id:null,said:''};
@@ -4906,9 +5128,12 @@ function roomKey(town,id){return town+'_'+id;}
 function roomPics(town,id){const r=ROOMS[roomKey(town,id)];if(!r)return null;
  const bg=ROOMIMG['room_'+roomKey(town,id)];return (typeof imgOK==='function'?imgOK(bg):false)?{r,bg}:null;}
 function roomPreload(){if(typeof actPackLoad==='function'&&typeof ROOMS!=='undefined')actPackLoad('rooms');}
-// Hollis stands in one room per town visit: the shop room, else the smithy (the town button stays as well)
+// Hollis stands in exactly one room per town (Steven 2026-12-04), set by ROOMS[k].hol; a different room in each town
+// Steven 2026-12-04: no Raven Keeper button on the town bar; a small raven marks the button of the room where Hollis stands
+function townHollisSpot(town){for(const k in ROOMS)if(ROOMS[k].hol&&k.startsWith(town+'_'))return k.slice(town.length+1);return null;}
 function roomHollis(town,id){const r=ROOMS[roomKey(town,id)];return !!(r&&r.hol&&roomPics(town,id));}
-function roomButtons(r){return r.kind==='smith'||r.kind==='shop'?[['buy','Buy'],['sell','Sell'],['party','My Gear']]:[];}
+function roomButtons(r){return r.kind==='smith'||r.kind==='shop'?[['buy','Buy'],['sell','Sell'],['party','My Gear']]:
+ r.kind==='chapel'?[['heal','Heal the Wounded']]:r.kind==='tavern'?[['hire','Sellswords']]:[];}   // T-A03c
 function roomPick(a){return a[Math.floor(Math.random()*a.length)];}
 function roomOpen(town,id){const P=roomPics(town,id);if(!P){roomPreload();return false;}
  ROOM.key=town;ROOM.id=id;const r=P.r;let el=$('#room');
@@ -4927,13 +5152,14 @@ function roomOpen(town,id){const P=roomPics(town,id);if(!P){roomPreload();return
 function roomClose(){const el=$('#room');if(el){el.hidden=true;el.classList.remove('in','up');el.innerHTML='';}ROOM.key=ROOM.id=null;$('#tGold').textContent=CAMP.gold;saveCamp();}
 // a panel slides up over the lower room; the keeper's head stays above it and answers a buy or a sell
 function roomPanelOpen(){const el=$('#room');if(el)el.classList.add('up');scr.classList.add('inroom');}
-function roomPanel(town,id,tab){roomPanelOpen();openShop(town,id==='smith'?'gear':undefined);
+function roomPanel(town,id,tab){roomPanelOpen();if(tab==='heal')return openChapel();if(tab==='hire')return openTavern();   // T-A03c
+ openShop(town,id==='smith'?'gear':undefined);
  if(tab!=='buy'){const t=scr.querySelector(`[data-t="${tab}"]`);if(t)t.click();}}
 let ROOM_GOLD=null;
 if(typeof MutationObserver!=='undefined'&&typeof scr!=='undefined'){
  new MutationObserver(()=>{if(!ROOM.key)return;
   if(scr.hidden){scr.classList.remove('inroom');const el=$('#room');if(el)el.classList.remove('up');const g=$('#rmGold');if(g)g.textContent=CAMP.gold;ROOM_GOLD=null;return;}
-  if(ROOM_GOLD!=null&&CAMP.gold!==ROOM_GOLD){const s=$('#rmSay');if(s)s.textContent=roomPick(CAMP.gold<ROOM_GOLD?ROOM_SAY.buy:ROOM_SAY.sell);}
+  if(ROOM_GOLD!=null&&CAMP.gold!==ROOM_GOLD){const s=$('#rmSay'),kd=(ROOMS[roomKey(ROOM.key,ROOM.id)]||{}).kind;if(s)s.textContent=roomPick(kd==='chapel'?ROOM_SAY.heal:kd==='tavern'?ROOM_SAY.hire:CAMP.gold<ROOM_GOLD?ROOM_SAY.buy:ROOM_SAY.sell);}
   ROOM_GOLD=CAMP.gold;}).observe(scr,{attributes:true,attributeFilter:['hidden'],childList:true,subtree:true});}
 // rooms load with the town, so the first tap already finds them
 if(typeof interlude==='function'){const _il=interlude;interlude=function(k){const r=_il.apply(this,arguments);roomPreload();return r;};}
@@ -10716,16 +10942,16 @@ if(typeof buildBattle==='function'){const bb4=buildBattle;buildBattle=function(m
 // A join that needs a won mission (m41 Tala: done:'m28'). joinsOf only knows `if` flags, so `done` is checked here.
 if(typeof joinsOf==='function'){const jo4=joinsOf;joinsOf=function(m){const ok=j=>!j.done||!!(CAMP&&CAMP.done&&CAMP.done[j.done]);
  const keep=(m.joins||[]).filter(j=>typeof j==='string'||ok(j));return jo4(Object.assign({},m,{joins:keep}));};}
-// Act IV world map: the same painted realm map as Act III (owner pick for Act III: "Reuse the realm map"), with Act IV flags
+// T-138 (2026-12-04): Act IV has its own painted map (world_act4, Highcrest and its lands; flags on the painted places). Was: the same painted realm map as Act III (owner pick for Act III: "Reuse the realm map"), with Act IV flags
 // (Claude's placement, move freely; T-129 moved them onto the painted places they name). act:3 keeps the Act III picture; the label and flags are Act IV's.
 const WORLD4=(()=>{const N={
-  m33:{x:300,y:335,lab:'Highcrest Walls'},m34:{x:335,y:195,lab:"The Regent's Throne"},m35:{x:385,y:250,lab:'The Coronation Hall'},
-  m36:{x:255,y:270,lab:'Highcrest Burning'},m37:{x:322,y:105,lab:'The Northern Pass'},m38:{x:95,y:190,lab:'The Silverwood'},
-  m39:{x:215,y:145,lab:"Maris's Tower"},m40:{x:185,y:390,lab:'The Barrow of Kings'},m41:{x:470,y:520,lab:'The Ember Caves'},
-  m42:{x:600,y:300,lab:'The Saltreach Sea'},m43:{x:440,y:190,lab:'The Blackwater Ford'}};
+  m33:{x:245,y:378,lab:'Highcrest Walls'},m34:{x:320,y:293,lab:"The Regent's Throne"},m35:{x:352,y:335,lab:'The Coronation Hall'},
+  m36:{x:384,y:367,lab:'Highcrest Burning'},m37:{x:437,y:92,lab:'The Northern Pass'},m38:{x:96,y:150,lab:'The Silverwood'},
+  m39:{x:256,y:84,lab:"Maris's Tower"},m40:{x:117,y:495,lab:'The Barrow of Kings'},m41:{x:448,y:687,lab:'The Ember Caves'},
+  m42:{x:597,y:335,lab:'The Saltreach Sea'},m43:{x:320,y:581,lab:'The Blackwater Ford'}};
  const seg=(a,b)=>{const p=N[a],q=N[b],dx=q.x-p.x,dy=q.y-p.y;return {from:a,to:b,opt:false,c:[{x:p.x,y:p.y},{x:p.x+dx/3-dy*.12,y:p.y+dy/3+dx*.12},{x:p.x+dx*2/3-dy*.12,y:p.y+dy*2/3+dx*.12},{x:q.x,y:q.y}]};};
  const main=['m33','m34','m35','m36','m37','m38','m39','m40','m41','m42','m43'];
- return {w:640,h:820,act:3,label:'Act IV — The Crown',nodes:N,camp:{x:300,y:420,lab:'Camp'},segs:main.slice(1).map((m,i)=>seg(main[i],m))};})();
+ return {w:640,h:820,act:4,label:'Act IV — The Crown',nodes:N,camp:{x:192,y:613,lab:'Camp'},segs:main.slice(1).map((m,i)=>seg(main[i],m))};})();
 if(typeof curWorld==='function'){const cw4=curWorld;curWorld=function(){const nm=typeof nextMain==='function'?nextMain():null;const last=MISSIONS.filter(m=>CAMP&&CAMP.done&&CAMP.done[m.id]).pop();const a=nm?nm.act:(last?last.act:1);return a>=4?WORLD4:cw4();};}
 // On by default since T-129 (2026-12-03, Steven: "Do them all, unhide, ..."); ?act4=0 in the address, or ACT4_ON=false in a test, hides it.
 function act4On(){try{if(globalThis.ACT4_ON===false)return false;if(typeof location!=='undefined'&&/[?&]act4=0(&|$)/.test(location.search||''))return false;}catch(e){}return true;}
@@ -10818,6 +11044,1241 @@ CAMPTALK.push(
   {w:'sable',x:'It wasn’t your name. It was Kael’s. Just his name, twice, as if he’d forgotten to say something.'},
   {w:'rowan',x:'He never told Kael he loved him. Not once. Not even in a letter.'},
   {w:'sable',x:'He tried, at the gate. Kael was already gone.'}
+ ]}
+);
+BANTER.push(
+);
+
+/* ================= ACT V — THE LAST WAR (generated by tools/act5/make_missions.py; scenes by story/act5_script.txt) =================
+   T-155 (2026-12-04). On by default; ?act5=0 in the address (or ACT5_ON=false in a test) hides it. Rules: R-142..R-154
+   (docs/RULES.md, src/45c_act5rules.js). m55 is the secret mission, played between m52 and m53. */
+Object.assign(IT,{
+ blastingpowder:{n:'Blasting Powder',type:'acc',atk:5,price:0,only:['fizzwick'],d:'Fizzwick’s best batch, kept in his hat. +5 ATK. Fizzwick only.'},
+ dawncandle:{n:'Dawn Candle',type:'acc',res:4,mag:2,price:0,d:'A chapel candle that burned all through the long night. +4 RES, +2 MAG.'},
+ crowmask:{n:'Crow Mask',type:'acc',spd:3,res:1,price:0,d:'Mother Raven’s mask. +3 SPD, +1 RES.'},
+ oathbladepolish:{n:'Oathblade Polish',type:'acc',atk:3,price:0,only:['rowan'],d:'Edric’s old tin of blade polish. +3 ATK. Rowan only.'},
+ hearthfork:{n:'The Hearthfork',type:'weapon',wt:'sword',mt:12,price:0,holy:1,only:['rowan'],d:'Edric’s pitchfork, reforged by Brom: a sword whose crossguard is the two tines bent back. Wardwood heart, Deepforge steel. Holy: double damage to the Hollow. Rowan only.'},
+ embershard:{n:'Ember Shard',type:'acc',atk:1,def:1,mag:1,res:1,spd:1,price:0,d:'A fragment of the first Crown. +1 to ATK, DEF, MAG, RES and SPD.'},
+ oathbladeshard:{n:'Broken Oathblade Shard',type:'acc',atk:2,def:2,res:2,price:0,only:['rowan'],d:'The first Oathblade, broken at the Dragon’s Heart long ago. +2 ATK, DEF, RES. Rowan only.'}
+});
+if(typeof SPK!=='undefined')Object.assign(SPK,{   // Act V speakers
+ grull:{n:"Grull",cls:'ogrewarlord',side:'R',pal:'gob',look:{}},
+ raven:{n:"Mother Raven",cls:'shinobi',side:'R',pal:'crow',look:{}},
+ skarn:{n:"Skarn",cls:'wyrm',side:'R',pal:'R',look:{}},
+ vesper:{n:"Vesper",cls:'hollowqueen',side:'R',pal:'hollow',look:{}},
+ kaelc:{n:"Kael",cls:'kaelcrown',side:'R',pal:'R',look:{}},
+ spirit:{n:"An ember spirit",cls:'emberspirit',side:'R',look:{}},
+ clan:{n:"A clan ogre",cls:'ogre',side:'G',look:{}},
+ pitkeeper:{n:"Goblin Pitkeeper",cls:'goblin',side:'R',pal:'gob',look:{}}
+});
+const ACT5=[];
+
+/* ---------- 44 ---------- */
+ACT5.push({
+ id:'m44',num:'44',name:"The Unbroken Alliance",act:5,style:'town',
+ brief:"The ruins of Highcrest. The peoples have come back, this time for Rowan and not for a name. The Hollow hold three squares.",
+ obj:"Take the north square, the south square and the palace yard (a unit ends a turn on each). Rowan must live.",
+ rejoin:[{hero:'lyra',if:'lyraleft'}],
+ map:[
+  '############################',
+  '#kkkkkkkkkkkkkkkkkkkkkkk####',
+  '#kkkkkkkkkkkTkkkkkkkkkkk####',
+  '#u#ukku..#uukkuu#uukk#ukk###',
+  '#uuukk..h..ukku...ukkuuGG###',
+  '##u#kku....ukku.o.ukku#RRRR#',
+  '#uuukkuu#..ukkuu#uukkuuRRRR#',
+  'GkkkkkkkkkkkkkkkkkkkkkkRTRR#',
+  'GkkkkkkkkkkkkkkkkkkkkkkRRRR#',
+  '#uuukkuxuu#ukkuuuuukkuuRRRR#',
+  '#u#ukku....ukku.o.ukk#uRRxR#',
+  '#uuukk..h..ukku...ukkuuGG###',
+  '#u#ukku.#..ukkuu#uukk#ukk###',
+  '#kkkkkkkkkkkTkkkkkkkkkkk####',
+  '#kkkkkkkkkkkkkkkkkkkkkkk####',
+  '############################'
+ ],
+ deploy:[[7,1],[7,2],[7,3],[7,4],[7,5],[7,6],[8,1],[8,2],[8,3],[8,4],[8,5],[8,6]],
+ forced:["rowan"],
+ guests:[
+  {cls:'dwarfshield',lv:24,name:'Deepforge Shield',r:6,c:4,side:'G',tag:'ally',ai:'aggr'},
+  {cls:'dwarfshield',lv:24,name:'Deepforge Shield',r:9,c:4,side:'G',tag:'ally',ai:'aggr'},
+  {cls:'archer',lv:24,name:'Silverwood Archer',r:6,c:5,side:'G',tag:'ally',ai:'aggr'},
+  {cls:'archer',lv:24,name:'Silverwood Archer',r:9,c:5,side:'G',tag:'ally',ai:'aggr'}
+ ],
+ enemies:[
+  ['hollowknight',25,2,14,{pal:'hollow',ai:'guard',tag:'sqN'}],
+  ['hollowknight',25,13,14,{pal:'hollow',ai:'guard',tag:'sqS'}],
+  ['hollowknight',25,8,25,{pal:'hollow',ai:'guard',tag:'sqP'}],
+  ['hollowarcher',24,1,20,{pal:'hollow',ai:'guard'}],
+  ['hollowarcher',24,14,20,{pal:'hollow',ai:'guard'}],
+  ['hollowarcher',24,5,24,{pal:'hollow',ai:'guard'}],
+  ['skeleton',24,7,10,{pal:'hollow',ai:'aggr'}],
+  ['skeleton',24,8,10,{pal:'hollow',ai:'aggr'}],
+  ['skeleton',24,1,8,{pal:'hollow',ai:'aggr'}],
+  ['skeleton',24,14,8,{pal:'hollow',ai:'aggr'}],
+  ['skeleton',24,7,18,{pal:'hollow',ai:'aggr'}],
+  ['ghoul',24,4,8,{pal:'hollow',ai:'aggr'}],
+  ['ghoul',24,11,8,{pal:'hollow',ai:'aggr'}],
+  ['ghoul',24,5,15,{pal:'hollow',ai:'aggr'}],
+  ['ghoul',24,10,15,{pal:'hollow',ai:'aggr'}],
+  ['lich',25,9,24,{pal:'hollow',ai:'guard'}],
+  ['lich',25,2,17,{pal:'hollow',ai:'guard'}],
+  ['wraith',24,6,12,{pal:'hollow',ai:'aggr'}],
+  ['wraith',24,9,13,{pal:'hollow',ai:'aggr'}],
+  ['skelarcher',24,12,20,{pal:'hollow',ai:'guard',name:'Bone Archer'}]
+ ],
+ chests:[
+  {r:10,c:25,kind:'wood',loot:{item:'rekindlingember'}},
+  {r:9,c:7,kind:'wood',loot:{gold:600}}
+ ],
+ win:{type:'seize',tiles:[[2,12],[13,12],[7,24]],what:'a square',msg:'All three squares are taken. Highcrest is free.'},
+ events:[
+  {when:{start:1},scene:[
+   {w:'narr',x:'Take the three squares: a unit ends a turn on each tile. Until a square is taken, the Hollow send more dead into it.'}
+  ]},
+  {when:{turn:4},unseized:[2,12],spawn:[['skeleton',24,2,11,{pal:'hollow',ai:'aggr'}],['skeleton',24,2,13,{pal:'hollow',ai:'aggr'}]],scene:[
+   {w:'narr',x:'Bells ring in the dead city. More of the Hollow climb out of the rubble around every square still in their hands.'}
+  ]},
+  {when:{turn:4},unseized:[13,12],spawn:[['skeleton',24,13,11,{pal:'hollow',ai:'aggr'}],['skeleton',24,13,13,{pal:'hollow',ai:'aggr'}]],scene:[
+  ]},
+  {when:{turn:4},unseized:[7,24],spawn:[['skeleton',24,6,24,{pal:'hollow',ai:'aggr'}],['skeleton',24,8,24,{pal:'hollow',ai:'aggr'}]],scene:[
+  ]},
+  {when:{turn:7},unseized:[2,12],spawn:[['skeleton',24,2,11,{pal:'hollow',ai:'aggr'}],['skeleton',24,2,13,{pal:'hollow',ai:'aggr'}]],scene:[
+  ]},
+  {when:{turn:7},unseized:[13,12],spawn:[['skeleton',24,13,11,{pal:'hollow',ai:'aggr'}],['skeleton',24,13,13,{pal:'hollow',ai:'aggr'}]],scene:[
+  ]},
+  {when:{turn:7},unseized:[7,24],spawn:[['skeleton',24,6,24,{pal:'hollow',ai:'aggr'}],['skeleton',24,8,24,{pal:'hollow',ai:'aggr'}]],scene:[
+  ]}
+ ],
+ pre:[
+  {w:'narr',x:'The ruins of Fallowmere, on the road north. Edric’s room is still standing. Half of it.'},
+  {w:'narr',x:'Someone is waiting in the doorway, an elf with a bow across her back, and she does not look happy.',if:'lyraleft'},
+  {w:'lyra',x:'I said don’t follow me. So I followed you. Before you ask, I came back for the children. Ours. Theirs.',if:'lyraleft'},
+  {w:'rowan',x:'You asked me if I counted, in the Silverwood. I did. Fourteen came out. Three didn’t. Their names were Ash, Fen and Little Moss.',if:'lyraleft'},
+  {w:'lyra',x:'You learned their names.',if:'lyraleft'},
+  {w:'rowan',x:'I asked their mothers. It was the least I owed them. It wasn’t enough.',if:'lyraleft'},
+  {w:'lyra',x:'No. It wasn’t. But it was something. I’m coming north. Don’t thank me.',if:'lyraleft'},
+  {w:'narr',x:'In Edric’s desk, under eleven torn drafts, there is a twelfth letter. It begins: Kael. And then nothing.'}
+ ],
+ intro:[
+  {cut:[7,2]},
+  {w:'narr',x:'Highcrest. The west gate, the same one the company fled through when the city burned.'},
+  {emote:'ally',t:'!'},
+  {w:'dwarf',x:'Deepforge came back. Not for a crown, mind. For the lad who asked us nicely and then said thank you.'},
+  {w:'elfarcher',x:'The Silverwood came too. It still answers to no crown. It answers to you, which is stranger.'},
+  {enter:'party',from:[7,-1]},
+  {pan:[2,12]},
+  {w:'narr',x:'The Hollow hold the city’s three squares. Knights of Highcrest stand guard on them, dead, in their own colours.'},
+  {emote:'hollowknight',t:'!'},
+  {pan:[7,24]},
+  {w:'rowan',x:'I won’t tell anyone to follow me. But I’m going in. Take the north square, the south square and the palace yard.'},
+  {w:'rowan',x:'Every square we hold is one they can’t send the dead into. Who’s with me?'},
+  {w:'narr',x:'Nobody answers. They just go.'}
+ ],
+ post:[
+  {w:'narr',x:'The last of the Hollow garrison falls in the palace yard. Highcrest is free, and empty, and very quiet.'},
+  {w:'dwarf',x:'Well. That’s the capital. What do we do with it?'},
+  {w:'rowan',x:'Nothing. Leave the gates open. We’re going north.'},
+  {w:'narr',x:'That night Rowan sits with Edric’s twelfth letter and a pen, and does not write anything for a long time.'},
+  {w:'narr',x:'What will Rowan do with the letter?',choice:[{t:'Finish it for Edric and carry it north',set:'edricletter'},{t:'Burn it; some words come too late',set:'letterburned'}]},
+  {w:'rowan',x:'You never finished it. I’ll finish it for you. I know what you meant to say. Everyone did, except him.',if:'edricletter'},
+  {w:'rowan',x:'Too late, Edric. For both of you. I’m sorry.',if:'letterburned'}
+ ],
+ joins:[],
+ reward:{gold:1150,items:[]},
+ after:'camp',optional:false,requires:null
+});
+
+/* ---------- 45 ---------- */
+ACT5.push({
+ id:'m45',num:'45',name:"Bridge of Bones",act:5,style:'plains',
+ brief:"Greywater gorge. The Hollow army is crossing on a bridge of bones. Fizzwick has two barrels and a plan.",
+ obj:"Carry the two bomb barrels to the bomb sites at both ends of the bridge, then Fizzwick ends a turn beside one to light them. Rowan and Fizzwick must live; lose if 8 Hollow reach the west bank.",
+ map:[
+  'MMM.....H...VVVV...H.....MMM',
+  'MM....o.....VVVV.....o....MM',
+  'M...........BBBB...........M',
+  'M..n........VVVV.......n...M',
+  '......H.....VVVV.....H.....M',
+  '............VVVV............',
+  '==========..BBBB..==========',
+  '===========TBBBBT===========',
+  '==========..BBBB..==========',
+  '............VVVV............',
+  'M....H......VVVV......H....M',
+  'M..o........VVVV........o..M',
+  'MM..........VVVV..........MM',
+  'MM...n......VVVV......n...MM',
+  'MMM.....H...VVVV...H.....MMM',
+  'MMMMMMMMMMMMVVVVMMMMMMMMMMMM'
+ ],
+ deploy:[[6,1],[6,2],[7,1],[7,2],[8,1],[8,2],[5,2],[9,2]],
+ forced:["rowan","fizzwick"],
+ guests:[
+  {cls:'barrel',lv:1,name:'Bomb Barrel',r:5,c:4,side:'B',tag:'barrel1',still:true,carryable:1,stat:{hp:20,def:6,res:4}},
+  {cls:'barrel',lv:1,name:'Bomb Barrel',r:9,c:4,side:'B',tag:'barrel2',still:true,carryable:1,stat:{hp:20,def:6,res:4}}
+ ],
+ enemies:[
+  ['skeleton',24,6,13,{pal:'hollow',ai:'aggr'}],
+  ['skeleton',24,8,14,{pal:'hollow',ai:'aggr'}],
+  ['skeleton',24,7,18,{pal:'hollow',ai:'aggr'}],
+  ['skeleton',24,6,20,{pal:'hollow',ai:'aggr'}],
+  ['hollowknight',25,7,17,{pal:'hollow',ai:'aggr'}],
+  ['hollowknight',25,8,19,{pal:'hollow',ai:'aggr'}],
+  ['skelarcher',24,4,21,{pal:'hollow',ai:'guard',name:'Bone Archer'}],
+  ['skelarcher',24,10,22,{pal:'hollow',ai:'guard',name:'Bone Archer'}],
+  ['lich',25,7,22,{pal:'hollow',ai:'guard'}],
+  ['ghoul',24,1,20,{pal:'hollow',ai:'aggr'}],
+  ['ghoul',24,13,19,{pal:'hollow',ai:'aggr'}],
+  ['ghoul',24,3,16,{pal:'hollow',ai:'aggr'}]
+ ],
+ chests:[
+  {r:13,c:5,kind:'wood',loot:{item:'blastingpowder'}}
+ ],
+ win:{type:'bombs',sites:[[7,11],[7,16]],tag:'barrel',by:'fizzwick',msg:'Fizzwick lights the fuses. The bridge of bones goes up in one glorious, unplanned bang.'},
+ lose:{protect:['fizzwick'],cross:{maxCol:11,n:8,msg:'Eight of the Hollow are across the gorge. The army is through.'}},
+ events:[
+  {when:{start:1},scene:[
+   {w:'narr',x:'Carry the two barrels to the bomb sites at the bridge ends. When both are set, Fizzwick ends a turn beside one and lights them.'},
+   {w:'narr',x:'Lose if eight of the Hollow cross to the west bank. A barrel that is hit hard enough goes off where it stands.'}
+  ]},
+  {when:{turn:2},scene:[
+  ],spawn:[['skeleton',24,7,27,{pal:'hollow',ai:'aggr'}],['ghoul',24,6,27,{pal:'hollow',ai:'aggr'}],['skeleton',24,8,27,{pal:'hollow',ai:'aggr'}]]},
+  {when:{turn:3},scene:[
+  ],spawn:[['skeleton',24,7,27,{pal:'hollow',ai:'aggr'}],['ghoul',24,6,27,{pal:'hollow',ai:'aggr'}],['skeleton',24,8,27,{pal:'hollow',ai:'aggr'}]]},
+  {when:{turn:4},scene:[
+  ],spawn:[['skeleton',24,7,27,{pal:'hollow',ai:'aggr'}],['ghoul',24,6,27,{pal:'hollow',ai:'aggr'}],['skeleton',24,8,27,{pal:'hollow',ai:'aggr'}]]},
+  {when:{turn:5},scene:[
+   {w:'narr',x:'A Hollow arrow strikes sparks off a barrel hoop. The fuse catches.'},
+   {w:'fizzwick',x:'Ah. That one is early. That one is very early! Run it to the bridge or away from everyone, please, quickly!'}
+  ],spawn:[['skeleton',24,7,27,{pal:'hollow',ai:'aggr'}],['ghoul',24,6,27,{pal:'hollow',ai:'aggr'}],['skeleton',24,8,27,{pal:'hollow',ai:'aggr'}]]},
+  {when:{turn:6},scene:[
+  ],spawn:[['skeleton',24,7,27,{pal:'hollow',ai:'aggr'}],['ghoul',24,6,27,{pal:'hollow',ai:'aggr'}],['skeleton',24,8,27,{pal:'hollow',ai:'aggr'}]]},
+  {when:{turn:7},scene:[
+  ],spawn:[['skeleton',24,7,27,{pal:'hollow',ai:'aggr'}],['ghoul',24,6,27,{pal:'hollow',ai:'aggr'}],['skeleton',24,8,27,{pal:'hollow',ai:'aggr'}]]},
+  {when:{turn:8},scene:[
+  ],spawn:[['skeleton',24,7,27,{pal:'hollow',ai:'aggr'}],['ghoul',24,6,27,{pal:'hollow',ai:'aggr'}],['skeleton',24,8,27,{pal:'hollow',ai:'aggr'}]]},
+  {when:{turn:9},scene:[
+  ],spawn:[['skeleton',24,7,27,{pal:'hollow',ai:'aggr'}],['ghoul',24,6,27,{pal:'hollow',ai:'aggr'}],['skeleton',24,8,27,{pal:'hollow',ai:'aggr'}]]},
+  {when:{turn:10},scene:[
+  ],spawn:[['skeleton',24,7,27,{pal:'hollow',ai:'aggr'}],['ghoul',24,6,27,{pal:'hollow',ai:'aggr'}],['skeleton',24,8,27,{pal:'hollow',ai:'aggr'}]]},
+  {when:{turn:11},scene:[
+  ],spawn:[['skeleton',24,7,27,{pal:'hollow',ai:'aggr'}],['ghoul',24,6,27,{pal:'hollow',ai:'aggr'}],['skeleton',24,8,27,{pal:'hollow',ai:'aggr'}]]},
+  {when:{turn:12},scene:[
+  ],spawn:[['skeleton',24,7,27,{pal:'hollow',ai:'aggr'}],['ghoul',24,6,27,{pal:'hollow',ai:'aggr'}],['skeleton',24,8,27,{pal:'hollow',ai:'aggr'}]]},
+  {when:{turn:13},scene:[
+  ],spawn:[['skeleton',24,7,27,{pal:'hollow',ai:'aggr'}],['ghoul',24,6,27,{pal:'hollow',ai:'aggr'}],['skeleton',24,8,27,{pal:'hollow',ai:'aggr'}]]},
+  {when:{turn:14},scene:[
+  ],spawn:[['skeleton',24,7,27,{pal:'hollow',ai:'aggr'}],['ghoul',24,6,27,{pal:'hollow',ai:'aggr'}],['skeleton',24,8,27,{pal:'hollow',ai:'aggr'}]]},
+  {when:{turn:5},act:'fuse',tag:'barrel1',scene:[
+  ]}
+ ],
+ pre:[
+ ],
+ intro:[
+  {cut:[7,14]},
+  {w:'narr',x:'Greywater gorge. The Hollow have built a bridge of bones across it, and their army is already walking over.'},
+  {emote:'hollowknight',t:'!'},
+  {enter:'party',from:[13,5]},
+  {w:'fizzwick',x:'Two barrels. One at each end of the bridge. A spark, a bang, no bridge. I drew diagrams! Very nearly to scale!'},
+  {w:'rowan',x:'How sure are you about the bang?'},
+  {w:'fizzwick',x:'About the bang, completely. About which way it goes, broadly. Things will be learned today.'},
+  {w:'rowan',x:'Then let’s learn them before they cross. Eight of them over the gorge and the army is through.'}
+ ],
+ post:[
+  {w:'narr',x:'The bridge of bones goes up in one glorious, unplanned bang. The army on it goes with it.'},
+  {w:'fizzwick',x:'Did everyone see that? Somebody tell me they saw that. I did it with my eyes shut.'},
+  {w:'rowan',x:'We saw it, Fizzwick. Half the north saw it.'},
+  {w:'fizzwick',x:'Good. Good! I’ll want witnesses, for the contract. There’s a clause about explosions. Several clauses.'}
+ ],
+ joins:[],
+ reward:{gold:1150,items:[]},
+ after:'camp',optional:false,requires:null
+});
+
+/* ---------- 46 ---------- */
+ACT5.push({
+ id:'m46',num:'46',name:"The Long Night",act:5,style:'town',
+ brief:"Fairholt, the village of the churchyard, fortified for one more night. The dead will come from both graveyards until dawn.",
+ obj:"Hold the village until dawn (12 turns). The graves keep rising, but never more than 12 dead at once. Rowan must live.",
+ graves:[{at:[6,2],turn:[1,3,5,7,9,11],cls:'ghoul',lv:25},{at:[7,1],turn:[1,3,5,7,9,11],cls:'ghoul',lv:25},{at:[8,2],turn:[1,3,5,7,9,11],cls:'ghoul',lv:25},{at:[7,3],turn:[1,3,5,7,9,11],cls:'ghoul',lv:25},{at:[6,18],turn:[2,4,6,8,10],cls:'ghoul',lv:25},{at:[7,19],turn:[2,4,6,8,10],cls:'ghoul',lv:25},{at:[8,18],turn:[2,4,6,8,10],cls:'ghoul',lv:25},{at:[6,20],turn:[2,4,6,8,10],cls:'ghoul',lv:25}],
+ graveCap:12,
+ map:[
+  'FFFFFFFF......FFFFFFFF',
+  'FFF..h......c.c...h.FF',
+  'FF..........c.c......F',
+  'F..h...#####....h....F',
+  '=====z=#RTR#====z=====',
+  'F...ez.##G##....ze...F',
+  'F.g.e....R......zeg.gF',
+  'Fg.ge....R.......e.g.F',
+  'F.g.ez...R..ccc..eg.gF',
+  'Fg.gez...R..ccc.ze.g.F',
+  'FFF..h...=.......h.FFF',
+  'FFFFFFFF==FFFFFFFFFFFF',
+  'FFFFFFFF==FFFFFFFFFFFF'
+ ],
+ deploy:[[6,7],[6,8],[7,7],[7,8],[6,10],[6,11],[7,10],[7,11]],
+ forced:["rowan"],
+ guests:[],
+ enemies:[
+  ['ghoul',25,7,1,{pal:'hollow',ai:'aggr'}],
+  ['ghoul',25,9,3,{pal:'hollow',ai:'aggr'}],
+  ['ghoul',25,6,19,{pal:'hollow',ai:'aggr'}],
+  ['ghoul',25,8,20,{pal:'hollow',ai:'aggr'}],
+  ['skeleton',24,2,3,{pal:'hollow',ai:'aggr'}],
+  ['skeleton',24,2,19,{pal:'hollow',ai:'aggr'}],
+  ['wraith',25,11,3,{pal:'hollow',ai:'aggr'}],
+  ['wraith',25,11,18,{pal:'hollow',ai:'aggr'}]
+ ],
+ chests:[
+  {r:10,c:5,kind:'wood',loot:{item:'holywater'}},
+  {r:4,c:9,kind:'wood',loot:{item:'dawncandle'}}
+ ],
+ win:{type:'survive',turns:12},
+ events:[
+  {when:{start:1},scene:[
+   {w:'narr',x:'Hold the village for 12 turns. The graves keep rising, but never more than 12 dead at once.'},
+   {w:'narr',x:'Barricades block the lanes until they are broken. Trenches are slow to cross, and good to defend.'}
+  ]},
+  {when:{turn:12},alive:'elowen',heal:true,scene:[
+   {w:'narr',x:'The sun comes up over Fairholt. Elowen stands in the churchyard and lifts her hands, and the light comes with her.'},
+   {w:'elowen',x:'Saint’s Dawn. Go to sleep, all of you. Nobody here is going to make you stay any more.'}
+  ]},
+  {when:{turn:6},scene:[
+   {w:'narr',x:'Midnight. A child at a window counts the dead out loud until her mother pulls the shutters closed.'},
+   {w:'rowan',x:'Halfway. Hold.'}
+  ]}
+ ],
+ pre:[
+ ],
+ intro:[
+  {cut:[4,9]},
+  {w:'narr',x:'Fairholt, the village of the churchyard. Dusk. The villagers have barricaded the lanes and lit every lamp they own.'},
+  {enter:'party',from:[5,9]},
+  {pan:[7,3]},
+  {w:'narr',x:'West of the village, in the old churchyard, the ground is starting to move.'},
+  {emote:'ghoul',t:'!'},
+  {pan:[7,18]},
+  {w:'narr',x:'East of it, the new graves are moving too. They are not very old graves. Everybody here knows their names.'},
+  {w:'rowan',x:'Twelve hours to dawn. The dead don’t stop. So we don’t stop either. Hold the barricades, hold each other.'}
+ ],
+ post:[
+  {w:'narr',x:'Dawn. The dead lie still in both graveyards, and the bell rings in the chapel tower for the first time in a year.'},
+  {w:'elowen',x:'I used to think my vow was a chain. Turn no one away. Tonight I learned what it’s for.'},
+  {w:'rowan',x:'What’s it for?'},
+  {w:'elowen',x:'For the ones who can’t come to you. You go to them. Even the dead. Especially the dead.'}
+ ],
+ onWin:[{promote:{hero:'elowen',to:'palesaint'}}],
+ joins:[],
+ reward:{gold:1200,items:[]},
+ after:'camp',optional:false,requires:null
+});
+
+/* ---------- 47 ---------- */
+ACT5.push({
+ id:'m47',num:'47',name:"Grull’s Reckoning",act:5,style:'plains',
+ brief:"Ashfang pass, Grull’s war camp. Brom is caged in the ogre pit, and Grull wants Gorm to kneel.",
+ obj:"Defeat Grull. Free Brom by breaking the pit gate or defeating the Pitkeeper who holds the key. Rowan and Gorm must live.",
+ map:[
+  'MMMMMMMMMMMMMMMMMMMMMMMMMMMM',
+  'MMMM......MRRTTRRM......MMMM',
+  'M..........RRRRRR..........M',
+  'M..n....L......n..L..ffffffM',
+  'M.H.....L.........L..f,,,,fM',
+  'M.......L....n....L..f,,,,fM',
+  'M....o..L.........L..ffJJffM',
+  'M..........................M',
+  'M..........................M',
+  'M.......L..j...j..L........M',
+  'M...n...L.........L....n...M',
+  'M.......L.o.====..L........M',
+  'M.....H.....====.....o.....M',
+  'M...........====...........M',
+  'MMM.........====.........MMM',
+  'MMMMMMMMMMMM====MMMMMMMMMMMM'
+ ],
+ deploy:[[13,9],[13,10],[13,11],[13,16],[13,17],[13,18],[14,11],[14,12],[14,13],[14,14],[14,15]],
+ forced:["rowan","gorm"],
+ guests:[
+  {hero:'brom',r:4,c:23,side:'B',still:true,if:'bromstays'},
+  {cls:'ogre',lv:25,name:'Clan Ogre',r:13,c:3,side:'G',tag:'clan',ai:'aggr',if:'clansneutral'},
+  {cls:'ogre',lv:25,name:'Clan Ogre',r:13,c:4,side:'G',tag:'clan',ai:'aggr',if:'clansneutral'},
+  {cls:'ogre',lv:25,name:'Clan Ogre',r:13,c:23,side:'G',tag:'clan',ai:'aggr',if:'clansneutral'},
+  {cls:'ogre',lv:25,name:'Clan Ogre',r:13,c:24,side:'G',tag:'clan',ai:'aggr',if:'clansneutral'}
+ ],
+ enemies:[
+  ['ogrewarlord',28,1,13,{pal:'gob',ai:'guard',boss:1,name:'Grull',tag:'grull',gold:800,stat:{hp:82,atk:34,def:22}}],
+  ['ogrewarlord',26,2,11,{pal:'gob',ai:'guard'}],
+  ['ogrewarlord',26,2,16,{pal:'gob',ai:'guard'}],
+  ['ogre',25,5,4,{pal:'gob',ai:'aggr',name:'Ogre Brute'}],
+  ['ogre',25,5,22,{pal:'gob',ai:'aggr',name:'Ogre Brute'}],
+  ['ogre',25,8,12,{pal:'gob',ai:'aggr',name:'Ogre Brute'}],
+  ['ogre',25,8,15,{pal:'gob',ai:'aggr',name:'Ogre Brute'}],
+  ['goblin',24,6,10,{pal:'gob',ai:'aggr'}],
+  ['goblin',24,6,16,{pal:'gob',ai:'aggr'}],
+  ['goblin',24,9,3,{pal:'gob',ai:'aggr'}],
+  ['goblin',24,9,24,{pal:'gob',ai:'aggr'}],
+  ['goblinarcher',24,3,6,{pal:'gob',ai:'guard'}],
+  ['goblinarcher',24,3,20,{pal:'gob',ai:'guard'}],
+  ['goblinarcher',24,4,13,{pal:'gob',ai:'guard'}],
+  ['sapper',24,10,9,{pal:'gob',ai:'aggr'}],
+  ['sapper',24,10,17,{pal:'gob',ai:'aggr'}],
+  ['catapult',25,2,6,{pal:'gob',ai:'stay'}],
+  ['goblin',24,7,24,{pal:'gob',ai:'guard',name:'Goblin Pitkeeper',tag:'pitkeeper',loot:{item:'key'}}]
+ ],
+ chests:[
+  {r:3,c:15,kind:'wood',loot:{item:'ogrehide'}},
+  {r:10,c:4,kind:'wood',loot:{gold:500}}
+ ],
+ win:{type:'boss'},
+ lose:{protect:['gorm']},
+ events:[
+  {when:{start:1},scene:[
+   {w:'narr',x:'Defeat Grull. Brom is caged in the pit: break the gate, or defeat the Pitkeeper who carries the key.'},
+   {w:'narr',x:'Clan ogres who remember Gorm’s clean fight in the ash fields have come to stand beside him.',if:'clansneutral'},
+   {w:'clan',x:'You fought us and didn’t kill one of us. Gorm. We remember. We’re with you.',if:'clansneutral'}
+  ]},
+  {when:{turn:3},scene:[
+   {w:'narr',x:'War drums. More goblins pour out of Grull’s tents.'}
+  ],spawn:[['goblin',24,2,12,{pal:'gob',ai:'aggr'}],['goblin',24,2,14,{pal:'gob',ai:'aggr'}],['goblinarcher',24,2,15,{pal:'gob',ai:'aggr'}]]},
+  {when:{turn:5},scene:[
+  ],spawn:[['goblin',24,2,12,{pal:'gob',ai:'aggr'}],['goblin',24,2,14,{pal:'gob',ai:'aggr'}],['goblinarcher',24,2,15,{pal:'gob',ai:'aggr'}]]},
+  {when:{dead:'pitkeeper'},tiles:[[6,23,'G'],[6,24,'G']],act:'free',free:['brom'],scene:[
+   {w:'narr',x:'The Pitkeeper falls, and the key rolls across the floor to the cage.',if:'bromstays'},
+   {w:'brom',x:'Excellent. Somebody open this, and somebody else hand me an axe. I’ll forgive the delay later. Possibly.',if:'bromstays'}
+  ]},
+  {when:{gate:1},act:'free',free:['brom'],scene:[
+   {w:'narr',x:'The pit gate bursts open. Brom walks out of the cage as if he had decided to.',if:'bromstays'}
+  ]}
+ ],
+ pre:[
+ ],
+ intro:[
+  {cut:[1,13]},
+  {w:'narr',x:'Ashfang pass. Grull Bonegnaw sits on his bone throne and watches the road, the way he has all winter.'},
+  {emote:'grull',t:'!'},
+  {pan:[4,23]},
+  {enter:'brom',from:[4,23]},
+  {w:'narr',x:'In the ogre pit, a dwarf sits in a cage, singing very loudly and very badly.',if:'bromstays'},
+  {w:'brom',x:'You took your time! I’ve been in here so long I’ve written three new verses. You’ll hear them all.',if:'bromstays'},
+  {enter:'party',from:[16,13]},
+  {w:'grull',x:'Little Gorm. You came home. Kneel to your chief, and I let your little friends walk away.'},
+  {w:'gorm',x:'Gorm knelt for two goats once. Gorm does not kneel now. Not for a chief. Not for a crown.'},
+  {w:'grull',x:'Then I take your head, and wear it, and the clans see what freedom buys.'}
+ ],
+ post:[
+  {w:'narr',x:'Grull falls in front of his own throne. The clans in the pass go very quiet, and look at Gorm.'},
+  {w:'gorm',x:'Gorm will not take the collar. Nobody will take it. The clans choose who they follow now. Every day.'},
+  {w:'narr',x:'Brom of Deepforge, thinner, louder and very much alive, takes his place in the line again.',if:'bromstays'},
+  {w:'brom',x:'Don’t make a fuss. All right, make a small fuss.',if:'bromstays'},
+  {w:'narr',x:'The clans wait for Gorm’s answer. What will Gorm ask of them?',choice:[{t:'Ask the clans to march north',set:'gormclans'},{t:'Tell them to go home and live',set:'clanshome'}]},
+  {w:'gorm',x:'The north is cold. Gorm is going. Come if you want. Nobody makes you. That is the new rule.',if:'gormclans'},
+  {w:'gorm',x:'Go home. Plant things. Gorm will come back and tell you how it ended.',if:'clanshome'},
+  {w:'narr',x:'That night Brom sits by the camp forge with Rowan’s old pitchfork across his knees.'},
+  {w:'brom',x:'I knew this rune the day I saw it at the Gates. Deepforge steel, Silverwood heartwood, made for Sir Edric. A gift, not a tribute.'},
+  {w:'brom',x:'Edric hid it in a stable, same as he hid you. I’ve only made it what it always was. A sword for a man, not for a crown.'},
+  {w:'narr',x:'The tines are bent back into a crossguard. If you know where to look, it is still a pitchfork. Brom calls it the Hearthfork.'},
+  {w:'rowan',x:'Everything else I was handed. This one I was given.'}
+ ],
+ joins:[{hero:'brom',if:'bromstays'}],
+ reward:{gold:1200,items:['hearthfork']},
+ after:'camp',optional:false,requires:null
+});
+
+/* ---------- 48 ---------- */
+ACT5.push({
+ id:'m48',num:'48',name:"Skies of the North",act:5,style:'plains',
+ brief:"Over the frozen sea north of Aldmere. Three bone dragons guard the way to the Pale Citadel, and only flyers and archers can fight up here.",
+ obj:"Bring down all three Bone Dragons. Only flyers and archers can be sent. Seren must live (and Rowan, if he flies).",
+ deployOnly:'air',
+ map:[
+  'VVVVVVVVVVVVVVVVVVVVVV',
+  'VVIIIIIVVVVVVVII*IIIVV',
+  'VVIIIIIVVVVVVIIVVVIIVV',
+  'VIIIIVVVIIIIIIVVVIIIIV',
+  'VIIIIVVVI****IVVVIIIIV',
+  'VIIIIVVVI*o**IVVVIIIIV',
+  'VVIIVVVVI****IVVVVVVVV',
+  'VIIIIIIIIIIIIIIIVVVVVV',
+  'VI****IVVVVVVVVIIIIIIV',
+  'VI****IVVVVVVVVII**oIV',
+  'VI****IVVVVVVVVIIIIIIV',
+  'VIIIIIIVVVVVVVVVVVVVVV',
+  'VVVVVVVVVVVVVVVVVVVVVV'
+ ],
+ deploy:[[9,2],[9,3],[9,4],[10,2],[10,3],[10,4]],
+ forced:["seren","tala"],
+ guests:[],
+ enemies:[
+  ['bonedragon',27,1,9,{pal:'hollow',ai:'aggr',boss:1,name:'Bone Dragon'}],
+  ['bonedragon',27,6,16,{pal:'hollow',ai:'aggr',boss:1,name:'Bone Dragon'}],
+  ['bonedragon',27,10,11,{pal:'hollow',ai:'aggr',boss:1,name:'Bone Dragon'}],
+  ['wyvern',25,2,12,{pal:'hollow',ai:'aggr',name:'Hollow Wyvern'}],
+  ['wyvern',25,7,6,{pal:'hollow',ai:'aggr',name:'Hollow Wyvern'}],
+  ['skelarcher',25,3,19,{pal:'hollow',ai:'guard',name:'Bone Archer'}],
+  ['skelarcher',25,1,15,{pal:'hollow',ai:'guard',name:'Bone Archer'}]
+ ],
+ chests:[
+  {r:4,c:13,kind:'wood',loot:{item:'skyglasslance'}}
+ ],
+ win:{type:'boss'},
+ lose:{protect:['seren']},
+ events:[
+  {when:{start:1},scene:[
+   {w:'narr',x:'Only flyers and archers fight here. Bring down all three Bone Dragons. Seren must live.'}
+  ]},
+  {when:{turn:4},scene:[
+   {w:'narr',x:'Out of the clouds come more Hollow wyverns, diving out of the sun.'}
+  ],spawn:[['wyvern',25,0,8,{pal:'hollow',ai:'aggr',name:'Hollow Wyvern'}],['wyvern',25,0,13,{pal:'hollow',ai:'aggr',name:'Hollow Wyvern'}]]}
+ ],
+ pre:[
+ ],
+ intro:[
+  {cut:[5,9]},
+  {w:'narr',x:'Over the frozen sea, north of Aldmere. Three bone dragons circle the berg that guards the way to the Pale Citadel.'},
+  {emote:'bonedragon',t:'!'},
+  {enter:'party',from:[13,3]},
+  {w:'seren',x:'Only flyers and bows up here. Gale says the cold makes her wings ache. She also says she isn’t going home.'},
+  {w:'tala',x:'The dragons were my kin, once, before the chains. Bring them down and let them rest. I will not hold back.',if:'talafree'},
+  {w:'rowan',x:'Bring them down, then. All three. And Seren, come back.'},
+  {w:'seren',x:'I always come back. Gale wouldn’t let me do anything else.'}
+ ],
+ post:[
+  {w:'narr',x:'The last bone dragon falls into the sea, and the ice closes over it.'},
+  {w:'seren',x:'I think Gale and I just decided something. Up there, when the third one came for you.'},
+  {w:'rowan',x:'What?'},
+  {w:'seren',x:'That I’m not going home to Skyreach. Not to rule it. I’m going wherever you’re going. If you’ll have us.'},
+  {w:'rowan',x:'You don’t have to ask.'},
+  {w:'seren',x:'I know. That’s why I did.'}
+ ],
+ onWin:[{promote:{hero:'seren',to:'ashwing'}}],
+ joins:[],
+ reward:{gold:1250,items:[]},
+ after:'camp',optional:false,requires:null
+});
+
+/* ---------- 49 ---------- */
+ACT5.push({
+ id:'m49',num:'49',name:"The Crow’s Nest",act:5,style:'town',
+ brief:"The Crow’s Nest, at night. Mother Raven has bought children for her clan. They are locked in four cells along the north colonnade.",
+ obj:"Free the children (open the cell doors; a hero ends a turn beside each child) and get 4 of the 6 out by the cliff path. Kuro and Nim must live.",
+ night:true,
+ map:[
+  '############################',
+  '#xRRR#RR#RR#RR#RR#RRRRTRRRR#',
+  '#RRRR#RR#RR#RR#RR#RRRRRRRRR#',
+  '##d###d##d##d##d######d#####',
+  '#RRRRRRRaRRRRRRRRaRRRRRRRRR#',
+  '#RRRR#................#RRRR#',
+  '#RRRR#..o.a.......o...#RaRR#',
+  'ERRRRR.......o....a...RRRRR#',
+  'ERRRRR................RRRRR#',
+  '#RRRR#..o.....a....o..#RRxR#',
+  '#RRRR#................#RRRR#',
+  '#RRRRRRRRRaRRRRRRRRRaRRRRRR#',
+  '######d########d######d#####',
+  '#RxRRRRRRRRR#RRRRR#RRRRRRRx#',
+  '#RRRRRRRRRRR#RRRxR#RRRRRRRR#',
+  '############################'
+ ],
+ deploy:[[6,1],[6,2],[7,1],[8,1],[9,1]],
+ forced:["rowan","kuro","nim"],
+ guests:[
+  {cls:'civ',lv:4,name:'Child',r:1,c:7,side:'G',tag:'civ',ai:'wait',then:'flee'},
+  {cls:'civ',lv:4,name:'Child',r:2,c:9,side:'G',tag:'civ',ai:'wait',then:'flee'},
+  {cls:'civ',lv:4,name:'Child',r:1,c:13,side:'G',tag:'civ',ai:'wait',then:'flee'},
+  {cls:'civ',lv:4,name:'Child',r:2,c:12,side:'G',tag:'civ',ai:'wait',then:'flee'},
+  {cls:'civ',lv:4,name:'Child',r:1,c:16,side:'G',tag:'civ',ai:'wait',then:'flee'},
+  {cls:'civ',lv:4,name:'Child',r:2,c:15,side:'G',tag:'civ',ai:'wait',then:'flee'}
+ ],
+ enemies:[
+  ['shinobi',28,1,23,{pal:'crow',ai:'stay',boss:0,name:'Mother Raven',tag:'raven',gold:700,stat:{hp:70,atk:30,spd:30}}],
+  ['shinobi',26,2,20,{pal:'crow',ai:'stay',name:'Crow Elite'}],
+  ['shinobi',26,2,25,{pal:'crow',ai:'stay',name:'Crow Elite'}],
+  ['shinobi',25,4,12,{pal:'crow',ai:'sleep'}],
+  ['shinobi',25,6,15,{pal:'crow',ai:'sleep'}],
+  ['shinobi',25,10,9,{pal:'crow',ai:'sleep'}],
+  ['kunoichi',25,8,24,{pal:'crow',ai:'sleep'}],
+  ['kunoichi',25,13,8,{pal:'crow',ai:'sleep'}],
+  ['kunoichi',25,14,14,{pal:'crow',ai:'sleep'}],
+  ['shadowarcher',25,13,21,{pal:'crow',ai:'sleep'}],
+  ['shadowarcher',25,14,24,{pal:'crow',ai:'sleep'}],
+  ['shadowarcher',25,5,20,{pal:'crow',ai:'sleep'}]
+ ],
+ chests:[
+  {r:1,c:1,kind:'wood',loot:{item:'crowmask'}},
+  {r:9,c:25,kind:'wood',loot:{gold:400}},
+  {r:13,c:2,kind:'wood',loot:{item:'tonic'}},
+  {r:14,c:16,kind:'wood',loot:{item:'tonic'}},
+  {r:13,c:26,kind:'wood',loot:{item:'key'}}
+ ],
+ win:{type:'escape',who:'civ',need:4},
+ lose:{protect:['kuro','nim']},
+ events:[
+  {when:{start:1},scene:[
+   {w:'narr',x:'Open the cell doors (Nim, Kuro or a scout can) and end a turn beside each child. Get 4 of the 6 out by the cliff path.'},
+   {w:'narr',x:'The guards are asleep. An alarm plate wakes them and brings more crows from the barracks.'}
+  ]},
+  {when:{alarm:1},spawn:[['shinobi',25,13,23,{pal:'crow',ai:'aggr'}],['shinobi',25,13,24,{pal:'crow',ai:'aggr'}]],scene:[
+   {w:'raven',x:'Thieves in my Nest. Kuro. I can smell you. I paid good money for you, girl. I still have the receipt.'},
+   {w:'kuro',x:'Keep it. It’s the last thing you’ll ever own.'}
+  ]},
+  {when:{alarm:2},spawn:[['shinobi',25,13,23,{pal:'crow',ai:'aggr'}],['shinobi',25,13,24,{pal:'crow',ai:'aggr'}]],scene:[
+  ]},
+  {when:{alarm:3},spawn:[['shinobi',25,13,23,{pal:'crow',ai:'aggr'}],['shinobi',25,13,24,{pal:'crow',ai:'aggr'}]],scene:[
+  ]}
+ ],
+ pre:[
+  {w:'kuro',x:'The Crow’s Nest. Where I was raised, and branded, and sold. Mother Raven has bought more children for it.'},
+  {w:'kuro',x:'I’m going in tonight to get them. You don’t have to come.'},
+  {w:'rowan',x:'I know. I’m coming anyway. So is Nim.'},
+  {w:'nim',x:'I’m nearby. I’m always nearby. Tonight, nearby is inside a fortress full of assassins. Fine.'}
+ ],
+ intro:[
+  {cut:[1,9]},
+  {w:'narr',x:'The Crow’s Nest, at night. Children sit in four cells along the north colonnade. Nobody has told them why.'},
+  {emote:'civ',t:'?'},
+  {pan:[1,22]},
+  {w:'narr',x:'Mother Raven sits in her hall at the end of it, and her crows sleep at their posts.'},
+  {emote:'raven',t:'!'},
+  {enter:'party',from:[7,-1]},
+  {w:'kuro',x:'Quiet. Stay off the alarm plates. Open the cells, walk the children to the cliff path. Do not wake her.'},
+  {w:'nim',x:'I’ll do the doors. Kuro does the guards. Everyone else does not step on things.'}
+ ],
+ post:[
+  {w:'narr',x:'The children come down the cliff path in the moonlight, holding hands in a line, too tired to cry.'},
+  {w:'kuro',x:'The Nest is empty. Raven’s crows will go where the money goes. What’s left is a building.'},
+  {w:'nim',x:'Buildings don’t own anyone. People do. You could change that.'},
+  {w:'narr',x:'What will Kuro do with the Crow’s Nest?',choice:[{t:'Rebuild it as a home nobody is sold into',set:'kurorebuild'},{t:'Burn it to the ground',set:'nestburned'}]},
+  {w:'kuro',x:'Then it will be a school. No locks on the doors. Anyone can leave. That will be the first lesson.',if:'kurorebuild'},
+  {w:'kuro',x:'Burn it. Every beam. Nobody will ever be sold from here again.',if:'nestburned'}
+ ],
+ joins:[],
+ reward:{gold:1250,items:[]},
+ after:'camp',optional:false,requires:null
+});
+
+/* ---------- 50 ---------- */
+ACT5.push({
+ id:'m50',num:'50',name:"The Frozen Road",act:5,style:'plains',
+ brief:"The white waste, the road north. A blizzard, wolves, and cold that kills anyone who stops moving.",
+ obj:"Get Rowan and at least 5 others to the east road. A unit that ends its turn where it started freezes (-4 HP) unless it is in a waystation or beside a fire.",
+ blizzard:true,
+ freeze:true,
+ map:[
+  'MMMMMMMMMMMMMMMMMMMMMMMMMMMM',
+  'MMM**MM**MM**MM**MM**MM**MMM',
+  'M****MM*hM****M**MM***M***MM',
+  '****FFM*j********M***F*****M',
+  '**********IIIIIIII*****F****',
+  '********IIIIIIIIIIII********',
+  '********IIIIIIIIIIII********',
+  '========IIIIoIIIIIII=======E',
+  '========IIIIIIIoIIII=======E',
+  '********IIIIIIIIIIII********',
+  '********IIIIIIIIIIII********',
+  '**********IIIIIIII**********',
+  '*****FF*M*******M**j**FF****',
+  'M****M**MM*****MM**hM***M**M',
+  'MM**MM**MM**M**MM**MM**MM**M',
+  'MMMMMMMMMMMMMMMMMMMMMMMMMMMM'
+ ],
+ deploy:[[7,0],[7,1],[7,2],[8,0],[8,1],[8,2],[6,1],[9,1]],
+ forced:["rowan","maelis"],
+ guests:[],
+ enemies:[
+  ['frosttroll',26,3,13,{ai:'aggr'}],
+  ['frosttroll',26,12,14,{ai:'aggr'}],
+  ['wolf',25,5,7,{ai:'aggr',name:'Dire Wolf'}],
+  ['wolf',25,10,7,{ai:'aggr',name:'Dire Wolf'}],
+  ['wolf',25,4,19,{ai:'aggr',name:'Dire Wolf'}],
+  ['wolf',25,11,20,{ai:'aggr',name:'Dire Wolf'}],
+  ['wraith',25,6,14,{pal:'hollow',ai:'aggr'}],
+  ['wraith',25,9,11,{pal:'hollow',ai:'aggr'}],
+  ['lich',26,2,16,{pal:'hollow',ai:'guard'}],
+  ['skeleton',25,13,10,{pal:'hollow',ai:'aggr'}],
+  ['skeleton',25,3,24,{pal:'hollow',ai:'aggr'}]
+ ],
+ chests:[
+  {r:2,c:7,kind:'wood',loot:{item:'warmcloak'}}
+ ],
+ win:{type:'escape',who:'any',need:6,must:['rowan'],msg:'The company reaches the far side of the waste.'},
+ events:[
+  {when:{start:1},scene:[
+   {w:'narr',x:'Get Rowan and at least 5 others to the east road. A unit that ends a turn where it started freezes and loses 4 HP.'},
+   {w:'narr',x:'Waystations, and the tiles beside a camp fire, are warm.'}
+  ]},
+  {when:{turn:3},scene:[
+   {w:'maelis',x:'The Crown can seal Vesper. But it burns the bearer out. Unless the fire is given back, and nobody knows how.'},
+   {w:'rowan',x:'Then I’ll decide when I get there. With everyone. Not alone.'},
+   {w:'maelis',x:'That is the first time anyone has told me that before the decision, and not after. Thank you.'}
+  ],spawn:[['wolf',25,1,15,{ai:'aggr',name:'Dire Wolf'}],['wolf',25,14,13,{ai:'aggr',name:'Dire Wolf'}]]},
+  {when:{turn:5},scene:[
+  ],spawn:[['wraith',25,1,19,{pal:'hollow',ai:'aggr'}],['wraith',25,14,18,{pal:'hollow',ai:'aggr'}]]},
+  {when:{turn:7},scene:[
+  ],spawn:[['wolf',25,1,23,{ai:'aggr',name:'Dire Wolf'}],['wolf',25,14,22,{ai:'aggr',name:'Dire Wolf'}]]}
+ ],
+ pre:[
+ ],
+ intro:[
+  {cut:[7,4]},
+  {w:'narr',x:'The white waste. The road north runs across a frozen lake, and the blizzard is coming down hard.'},
+  {emote:'wolf',t:'!'},
+  {enter:'party',from:[7,-1]},
+  {w:'rowan',x:'Keep moving. Anyone who stands still out here freezes. Waystations and fires are the only warm places.'},
+  {w:'maelis',x:'Rowan. Walk with me. There is something I must tell you, and I have learned that later is a lie.'}
+ ],
+ post:[
+  {w:'narr',x:'The company reaches the far side of the waste. Ahead, the cathedral of ice catches the last of the light.'},
+  {w:'maelis',x:'Three hundred years I watched my sister. I never once asked her what she wanted. I only kept her locked away.'},
+  {w:'rowan',x:'Do you know now?'},
+  {w:'maelis',x:'Her child back. Everyone’s child back. That is what makes her so dangerous. It is what we all want.'}
+ ],
+ joins:[],
+ reward:{gold:1250,items:[]},
+ after:'camp',optional:false,requires:null
+});
+
+/* ---------- 51 ---------- */
+ACT5.push({
+ id:'m51',num:'51',name:"The Black Wyrm",act:5,style:'plains',
+ brief:"The ice cathedral. Skarn, the Black Wyrm, is chained to the apse. Tala’s brother.",
+ obj:"Defeat Skarn, or, with Tala in the team, break the Last Chain (40 HP) and set him free. Rowan (and Tala, if she comes) must live.",
+ map:[
+  '######################',
+  '###xIRRRRRRRRRRRRII###',
+  '#IIIIRRRRRTTRRRRRIIII#',
+  '#IIIIoRRRRRRRRRRoIIII#',
+  '#IIIIRRRRRRRRRRRRIIII#',
+  '#IIIIoRRRRRRRRRRoIIII#',
+  '#IIIIRRRRRRRRRRRRIIII#',
+  '#IIIIoRRRRRRRRRRoIIII#',
+  '#IIIIRRRRRRRRRRRRIIII#',
+  '#IIIIoRRRRRRRRRRoIIII#',
+  '#IIIIRRRRRRRRRRRRIIxI#',
+  '#IIIIRRRRRRRRRRRRIIII#',
+  '##########GG##########'
+ ],
+ deploy:[[10,7],[10,8],[10,9],[10,12],[10,13],[10,14],[11,10],[11,11]],
+ forced:["rowan","tala"],
+ guests:[],
+ enemies:[
+  ['wyrm',28,4,10,{pal:'R',ai:'aggr',boss:1,name:'Skarn',tag:'skarn',tether:{at:[2,10],rad:3},stat:{hp:120,atk:36,def:24,res:18},leaveMsg:'Skarn tears free of the chain and flies north, after the one who chained him.'}],
+  ['chain',1,2,11,{still:true,name:'The Last Chain',tag:'chain',needHero:'tala',stat:{hp:40,def:12,res:12}}],
+  ['lich',26,2,6,{pal:'hollow',ai:'guard'}],
+  ['lich',26,2,15,{pal:'hollow',ai:'guard'}],
+  ['hollowknight',26,5,8,{pal:'hollow',ai:'aggr'}],
+  ['hollowknight',26,5,13,{pal:'hollow',ai:'aggr'}],
+  ['skelarcher',25,6,2,{pal:'hollow',ai:'guard',name:'Bone Archer'}],
+  ['skelarcher',25,6,19,{pal:'hollow',ai:'guard',name:'Bone Archer'}]
+ ],
+ chests:[
+  {r:1,c:3,kind:'wood',loot:{item:'dragonscale'}},
+  {r:10,c:19,kind:'wood',loot:{item:'elixir'}}
+ ],
+ win:{type:'boss'},
+ lose:{protect:['tala']},
+ events:[
+  {when:{start:1},scene:[
+   {w:'narr',x:'Defeat Skarn. He cannot go more than 3 tiles from his chain post.'},
+   {w:'narr',x:'Or break the Last Chain beside the post (40 HP), and set him free. Only Tala can reach it.',if:'talafree'}
+  ]},
+  {when:{dead:'chain'},act:'unchain',set:'skarnfree',scene:[
+   {w:'narr',x:'The Last Chain snaps. The ice of the whole cathedral rings with it like a bell.'},
+   {w:'skarn',x:'Free. I am free. Tala. I’m going north, to the one who chained me. Find me at the Dragon’s Heart.'},
+   {w:'tala',x:'Go. I’ll find you. I always do.'}
+  ]}
+ ],
+ pre:[
+ ],
+ intro:[
+  {cut:[2,10]},
+  {w:'narr',x:'The ice cathedral. A great black dragon is chained to the post in the apse, and the liches keep the chain cold.'},
+  {emote:'skarn',t:'!'},
+  {w:'skarn',x:'More of you. Come to watch the beast? Come closer. I would like to see something warm before I die.'},
+  {enter:'party',from:[13,10]},
+  {w:'tala',x:'Skarn. Brother. It’s me. They chained me too. Someone took the chains off. I’m here to take off yours.',if:'talafree'},
+  {w:'skarn',x:'Tala? No. Not you. Go home. There is nothing left of me worth freeing.',if:'talafree'},
+  {w:'rowan',x:'There’s something left. She’s standing in front of you.'}
+ ],
+ post:[
+  {w:'narr',x:'Skarn’s wings beat once over the cathedral, and he is gone into the north. Tala watches until she cannot see him.',if:'skarnfree'},
+  {w:'tala',x:'He said to find him at the Dragon’s Heart. Under the oldest mountain. I know the way.',if:'skarnfree'},
+  {w:'narr',x:'Skarn, the Black Wyrm, lies still in the cathedral. The chain is still on him.',unless:'skarnfree'},
+  {w:'tala',x:'I’ll stay with him a little. Somebody should, who knew him before. Then I’ll come.',unless:'skarnfree'}
+ ],
+ joins:[],
+ reward:{gold:1300,items:[]},
+ after:'camp',optional:false,requires:null
+});
+
+/* ---------- 52 ---------- */
+ACT5.push({
+ id:'m52',num:'52',name:"Brothers",act:5,style:'plains',
+ brief:"The throne of ice. Kael wears the Crown, and it is burning him. Only Rowan can go up to him.",
+ obj:"Defeat Kael. Only Rowan may pass the dais gate while Kael stands; the others hold the hall. Rowan must live.",
+ duel:{who:['rowan'],boss:'kael',tiles:[[2,8],[2,9],[2,10],[2,11],[2,12],[2,13],[3,8],[3,9],[3,10],[3,11],[3,12],[3,13],[4,8],[4,9],[4,10],[4,11],[4,12],[4,13],[5,8],[5,9],[5,10],[5,11],[5,12],[5,13],[6,8],[6,9],[6,10],[6,11],[6,12],[6,13],[7,10],[7,11]]},
+ map:[
+  '######################',
+  '#IxIRoR########RoRIII#',
+  '#IIIRRR#IITTII#RRRIII#',
+  '#IIIRRR#IIIIII#RRRIII#',
+  '#IIIRoR#IIIIII#RoRIII#',
+  '#IIIRRR#IIIIII#RRRIII#',
+  '#IIIRRR#IIIIII#RRRIII#',
+  '#IIIRoR###GG###RoRIII#',
+  '#IIIRRRRRRRRRRRRRRIII#',
+  '#IIIRRRRRRRRRRRRRRIII#',
+  '#IIIRoRRRRRRRRRRoRIIx#',
+  '#III######EE######III#',
+  '#III######EE######III#'
+ ],
+ deploy:[[10,9],[10,10],[10,11],[10,12]],
+ forced:["rowan"],
+ guests:[],
+ enemies:[
+  ['kaelcrown',29,2,10,{pal:'R',ai:'guard',boss:1,name:'Kael',tag:'kael',leave:0,gold:0,stat:{hp:72,atk:33,def:20,spd:30},leaveMsg:'Kael goes down on one knee on the ice, and takes the Crown off.'}],
+  ['hollowknight',27,5,2,{pal:'hollow',ai:'aggr'}],
+  ['hollowknight',27,5,19,{pal:'hollow',ai:'aggr'}],
+  ['lich',27,1,4,{pal:'hollow',ai:'guard'}],
+  ['hollowarcher',26,8,17,{pal:'hollow',ai:'guard'}],
+  ['wraith',26,8,4,{pal:'hollow',ai:'aggr'}],
+  ['hollowarcher',26,1,18,{pal:'hollow',ai:'guard'}]
+ ],
+ chests:[
+  {r:1,c:2,kind:'wood',loot:{item:'elixir'}},
+  {r:10,c:20,kind:'wood',loot:{item:'oathbladepolish'}}
+ ],
+ win:{type:'boss'},
+ events:[
+  {when:{start:1},scene:[
+   {w:'narr',x:'Defeat Kael. Only Rowan may pass the dais gate while Kael stands. The others hold the hall.'}
+  ]},
+  {when:{hp:{tag:'kael',below:0.5}},act:'yield',tag:'kael',set:'kaelback',msg:'Kael lays the Crown on the ice and does not pick up his sword again.',if:'edricletter',scene:[
+   {w:'narr',x:'Rowan takes the letter out of his coat. Kael lowers his sword, just a little, to see what it is.',if:'edricletter'},
+   {w:'rowan',x:'It’s from him. He never finished it. I did. Listen. Kael. They say I chose Rowan. I never had to choose you.',if:'edricletter'},
+   {w:'rowan',x:'You were mine from the first day. I’m sorry I never said it. The oath is yours to keep or break. I love you. Your father.',if:'edricletter'},
+   {w:'kaelc',x:'He said that.',if:'edricletter'},
+   {w:'rowan',x:'Eleven drafts. He meant every one.',if:'edricletter'}
+  ]}
+ ],
+ pre:[
+  {w:'narr',x:'The throne of ice. Only one way up to the dais, and Kael is waiting at the top of it.'},
+  {w:'rowan',x:'The rest of you hold the hall. This one is mine. He’d never forgive me if I brought help.'}
+ ],
+ intro:[
+  {cut:[2,10]},
+  {w:'narr',x:'Kael sits on the throne of ice, wearing the Crown. It has burned him nearly through. He does not seem to care.'},
+  {emote:'kael',t:'!'},
+  {w:'kaelc',x:'Brother. You came alone. You always did the brave thing. They always loved you for it.'},
+  {enter:'party',from:[13,10]},
+  {w:'rowan',x:'You took the Crown so I wouldn’t have to wear it. I know. Edric knew you would. Take it off.'},
+  {w:'kaelc',x:'She says she would never have passed me over. Do you know how long I waited for someone to say that?'}
+ ],
+ post:[
+  {w:'narr',x:'Kael takes the Crown off his own head, and holds it out to Rowan with both hands.',if:'kaelback'},
+  {w:'kael',x:'You don’t have to forgive me.',if:'kaelback'},
+  {w:'rowan',x:'I know.',if:'kaelback'},
+  {w:'kael',x:'Then I’ll keep the oath. Not because he made me swear it. Because it’s mine now, and I choose it.',if:'kaelback'},
+  {w:'narr',x:'Kael takes the Crown off, drops it on the ice at Rowan’s feet, and walks out of the hall into the snow.',unless:'kaelback'},
+  {w:'kael',x:'Keep it. It was always yours. Everything was always yours.',unless:'kaelback'},
+  {w:'rowan',x:'Kael!',unless:'kaelback'},
+  {w:'narr',x:'He does not turn round.',unless:'kaelback'}
+ ],
+ onWin:[{promote:{hero:'kael',to:'swordsaint'}},{promote:{hero:'rowan',to:'embersovereign'}}],
+ joins:[{hero:'kael',if:'kaelback'}],
+ reward:{gold:1300,items:[]},
+ after:'camp',optional:false,requires:null
+});
+
+/* ---------- 55 ---------- */
+ACT5.push({
+ id:'m55',num:'55',name:"The Dragon’s Heart",act:5,style:'plains',
+ brief:"A cave under the oldest mountain, where Skarn told Tala to go. Something there knows what the Crown was made from.",
+ obj:"Walk to the Dragon’s Heart: Rowan and Tala both end a turn beside it. Rowan and Tala must live.",
+ map:[
+  'MMMMMMMMMMMMMMM',
+  'MMMM.......MMMM',
+  'MMM....T....MMM',
+  'MM...........MM',
+  'M...L.....L...M',
+  'M....o...o....M',
+  'MM...........MM',
+  'MMM.........MMM',
+  'MMMM.......MMMM',
+  'MMM...L.....MMM',
+  'MM...o.....L.MM',
+  'MM...........MM',
+  'MMM.........MMM',
+  'MMMM.......MMMM',
+  'MMMMMM...MMMMMM'
+ ],
+ deploy:[[13,6],[13,7],[13,8]],
+ forced:["rowan","tala"],
+ guests:[],
+ enemies:[
+  ['emberspirit',27,3,5,{ai:'aggr'}],
+  ['emberspirit',27,3,9,{ai:'aggr'}],
+  ['emberspirit',27,7,6,{ai:'aggr'}],
+  ['emberspirit',27,10,8,{ai:'aggr'}]
+ ],
+ chests:[
+  {r:5,c:2,kind:'wood',loot:{item:'ember_feather'}}
+ ],
+ win:{type:'reachAll',at:[2,7],who:['rowan','tala'],msg:'Rowan and Tala stand at the Dragon’s Heart together.'},
+ lose:{protect:['tala']},
+ events:[
+  {when:{start:1},scene:[
+   {w:'narr',x:'Rowan and Tala must both end a turn beside the Dragon’s Heart.'}
+  ]}
+ ],
+ pre:[
+ ],
+ intro:[
+  {cut:[2,7]},
+  {w:'narr',x:'Under the oldest mountain, a great ember crystal burns in the dark. Spirits of fire drift over the lava cracks around it.'},
+  {emote:'emberspirit',t:'!'},
+  {enter:'party',from:[15,7]},
+  {w:'tala',x:'The Dragon’s Heart. My mother made the first fire here. She gave it to everyone. She never made a crown.'},
+  {w:'rowan',x:'Then who did?'},
+  {w:'tala',x:'Walk to the heart with me, and it will show you.'}
+ ],
+ post:[
+  {w:'narr',x:'The heart shows them the beginning. The Dawn Mother gives a fire to all the peoples. It is warm, and it is shared.'},
+  {w:'narr',x:'Then the first Greywardens take it, and bend it into a ring of gold, and set it on one man’s head, so everyone will follow.'},
+  {w:'tala',x:'Vesper did not twist the Crown. She only finished what your Greywardens started.'},
+  {w:'rowan',x:'Then it was never meant to be worn. It was meant to be given back.'},
+  {w:'narr',x:'At the foot of the heart lies a broken blade. The first Oathblade, broken here long ago. Rowan takes a shard of it.'}
+ ],
+ joins:[],
+ reward:{gold:800,items:['oathbladeshard']},
+ after:'camp',optional:true,requires:"skarnfree"
+});
+
+/* ---------- 53 ---------- */
+ACT5.push({
+ id:'m53',num:'53',name:"The Pale Citadel",act:5,style:'town',
+ brief:"The Pale Citadel on the frozen shore. Three walls, ballistae in every yard, and the keep door at the top. Everyone fights.",
+ obj:"Break through the three walls and Rowan ends a turn at the keep door. Rowan must live.",
+ map:[
+  '############################WWWW',
+  '#RRRRRRRRRRRRTTRRRRRRRRRRRR#WWWW',
+  '#RxRARRRRRRRRRRRRRRRRRRARxR#WWWW',
+  '######Z######JJ######Z######WWWW',
+  '#*********************ppppppppWW',
+  '#*********o******o****ppppppppWW',
+  '#**A******************ppppppppWW',
+  '######JJ#####ZZ#####JJ######WWWW',
+  '#**************************#WWWW',
+  '#*****o**************o*****#WWWW',
+  '#********A********A********#WWWW',
+  '###JJ########JJ########JJ###WWWW',
+  '**********II*==*************WWWW',
+  '**II*********==*************WWWW',
+  '********o****==****o********WWWW',
+  '*************==*********II**WWWW',
+  '*************==*************WWWW',
+  '*************==*************WWWW'
+ ],
+ deploy:[[15,9],[15,10],[15,11],[15,12],[15,15],[15,16],[15,17],[15,18],[16,10],[16,11],[16,12],[16,15],[16,16],[16,17]],
+ forced:["rowan"],
+ guests:[
+  {cls:'ogre',lv:27,name:'Clan Brute',r:14,c:2,side:'G',tag:'clan',ai:'aggr',if:'gormclans'},
+  {cls:'ogre',lv:27,name:'Clan Brute',r:14,c:4,side:'G',tag:'clan',ai:'aggr',if:'gormclans'},
+  {cls:'shinobi',lv:27,name:'Crow of the New Nest',r:14,c:25,side:'G',tag:'crowally',ai:'aggr',if:'kurorebuild'}
+ ],
+ enemies:[
+  ['lich',28,2,13,{pal:'hollow',ai:'guard'}],
+  ['lich',28,2,14,{pal:'hollow',ai:'guard'}],
+  ['hollowarcher',27,2,4,{pal:'hollow',ai:'guard'}],
+  ['hollowarcher',27,2,23,{pal:'hollow',ai:'guard'}],
+  ['hollowknight',28,2,9,{pal:'hollow',ai:'guard'}],
+  ['hollowknight',28,2,18,{pal:'hollow',ai:'guard'}],
+  ['hollowknight',28,4,13,{pal:'hollow',ai:'aggr'}],
+  ['skeleton',26,5,4,{pal:'hollow',ai:'aggr'}],
+  ['skeleton',26,5,20,{pal:'hollow',ai:'aggr'}],
+  ['skelarcher',26,6,3,{pal:'hollow',ai:'guard',name:'Bone Archer'}],
+  ['wraith',27,4,8,{pal:'hollow',ai:'aggr'}],
+  ['wraith',27,4,18,{pal:'hollow',ai:'aggr'}],
+  ['ghoul',26,8,4,{pal:'hollow',ai:'aggr'}],
+  ['ghoul',26,8,13,{pal:'hollow',ai:'aggr'}],
+  ['ghoul',26,8,23,{pal:'hollow',ai:'aggr'}],
+  ['skeleton',26,9,10,{pal:'hollow',ai:'aggr'}],
+  ['skeleton',26,9,17,{pal:'hollow',ai:'aggr'}],
+  ['skelarcher',26,10,9,{pal:'hollow',ai:'guard',name:'Bone Archer'}],
+  ['skelarcher',26,10,18,{pal:'hollow',ai:'guard',name:'Bone Archer'}],
+  ['skeleton',26,12,5,{pal:'hollow',ai:'aggr'}],
+  ['skeleton',26,12,22,{pal:'hollow',ai:'aggr'}],
+  ['hollowknight',28,13,13,{pal:'hollow',ai:'aggr'}],
+  ['lich',28,6,12,{pal:'hollow',ai:'guard'}],
+  ['hollowarcher',27,2,20,{pal:'hollow',ai:'guard'}]
+ ],
+ chests:[
+  {r:2,c:2,kind:'wood',loot:{item:'elixir'}},
+  {r:2,c:25,kind:'wood',loot:{item:'embershard'}}
+ ],
+ win:{type:'reach',who:'rowan',at:[1,13],msg:'Rowan stands at the keep door. The citadel is open.'},
+ events:[
+  {when:{start:1},scene:[
+   {w:'narr',x:'Break through the three walls and get Rowan to the keep door. Barred gates and cracked walls break under attack.'}
+  ]},
+  {when:{turn:2},scene:[
+  ],spawn:[['skeleton',26,9,7,{pal:'hollow',ai:'aggr'}],['ghoul',26,9,13,{pal:'hollow',ai:'aggr'}],['skeleton',26,9,20,{pal:'hollow',ai:'aggr'}]]},
+  {when:{turn:4},scene:[
+  ],spawn:[['skeleton',26,8,8,{pal:'hollow',ai:'aggr'}],['ghoul',26,8,19,{pal:'hollow',ai:'aggr'}],['hollowknight',28,8,14,{pal:'hollow',ai:'aggr'}]]},
+  {when:{turn:6},scene:[
+   {w:'narr',x:'Sails on the frozen sea. The Jade Fleet comes in to the sea-gate, and gryphons from Skyreach come down on the shore.'},
+   {w:'heron',x:'The Heron Clan answers no lord. We answer a friend. Tell Jin we came.'},
+   {w:'rowan',x:'Tell him yourselves. He’ll say you’re late. He’ll mean thank you.'}
+  ],spawn:[['skeleton',26,4,6,{pal:'hollow',ai:'aggr'}],['ghoul',26,4,13,{pal:'hollow',ai:'aggr'}],['skeleton',26,4,21,{pal:'hollow',ai:'aggr'}]]},
+  {when:{turn:8},scene:[
+  ],spawn:[['hollowknight',28,2,8,{pal:'hollow',ai:'aggr'}],['ghoul',26,2,13,{pal:'hollow',ai:'aggr'}],['hollowknight',28,2,19,{pal:'hollow',ai:'aggr'}]]},
+  {when:{turn:6},guests:[{cls:'heronsamurai',lv:27,name:'Jade Fleet Samurai',r:5,c:28,side:'G',tag:'fleet',ai:'aggr',land:1},{cls:'heronsamurai',lv:27,name:'Jade Fleet Samurai',r:5,c:26,side:'G',tag:'fleet',ai:'aggr',land:1},{cls:'gryphonrider',lv:27,name:'Skyreach Gryphon',r:13,c:27,side:'G',tag:'gryphon',ai:'aggr',land:1},{cls:'gryphonrider',lv:27,name:'Skyreach Gryphon',r:13,c:26,side:'G',tag:'gryphon',ai:'aggr',land:1}],scene:[
+  ]}
+ ],
+ pre:[
+ ],
+ intro:[
+  {cut:[1,13]},
+  {w:'narr',x:'The Pale Citadel. Three walls, ballistae in every yard, and at the top of it all, the keep door.'},
+  {pan:[7,13]},
+  {w:'narr',x:'The dead of three hundred years man the walls. Every one of them was somebody’s.'},
+  {emote:'hollowknight',t:'!'},
+  {enter:'party',from:[18,13]},
+  {w:'rowan',x:'I’m not going to tell you to follow me. I’m going to ask. Will you come with me to that door?'},
+  {w:'narr',x:'Nobody says yes. Nobody needs to. The company is already walking.'}
+ ],
+ post:[
+  {w:'narr',x:'Rowan stands at the keep door. Behind him, the whole company, and every people of Aldmere, and the sea full of ships.'},
+  {w:'rowan',x:'She’s inside. Maris, come with me. She’s your sister.'},
+  {w:'maelis',x:'She is. I’ll be right beside you, this time. Not ahead of you.'}
+ ],
+ joins:[],
+ reward:{gold:1500,items:[]},
+ after:'camp',optional:false,requires:null
+});
+
+/* ---------- 54 ---------- */
+ACT5.push({
+ id:'m54',num:'54',name:"The Hollow Queen",act:5,style:'plains',
+ brief:"The heart of the Pale Citadel: a round hall hanging over the dark. Vesper waits on her throne, and her sister Maris walks beside Rowan.",
+ obj:"Defeat Vesper, the Hollow Queen, through three phases. The outer ring falls at the second, the heart opens at the third. Rowan and Maris must live.",
+ phases:[{below:0.67,from:'C',to:'V',msg:'The outer ring cracks and falls into the dark.',toast:'The ring falls!',spawn:[['hollowknight',28,{pal:'hollow',ai:'aggr',r:4,c:13}],['ghoul',27,{pal:'hollow',ai:'aggr',r:5,c:7}],['ghoul',27,{pal:'hollow',ai:'aggr',r:5,c:20}],['lich',28,{pal:'hollow',ai:'aggr',r:3,c:13}]]},{below:0.34,from:'K',to:'L',msg:'The black ice at the heart splits open, and the Queen draws on what lies under it.',toast:'The heart opens!',buff:{mag:5,res:3},spawn:[['hollowknight',28,{pal:'hollow',ai:'aggr',r:10,c:10}],['hollowknight',28,{pal:'hollow',ai:'aggr',r:10,c:17}],['wraith',28,{pal:'hollow',ai:'aggr',r:4,c:10}],['wraith',28,{pal:'hollow',ai:'aggr',r:4,c:17}]]}],
+ phaseTag:'vesper',
+ map:[
+  'VVVVVVVVVVVVRRRRVVVVVVVVVVVV',
+  'VVVVVVVCCCCCRTTRCCCCCVVVVVVV',
+  'VVVVVCCCCCCRRRRRRCCCCCCVVVVV',
+  'VVVCCCCCRRRRRRRRRRRRCCCCCVVV',
+  'VVCCCCRRoRRRRRRRRRRoRRCCCCVV',
+  'VVCCCRRRRRRRRRRRRRRRRRRCCCVV',
+  'VCCCRRRRRRRRRKKRRRRRRRRRCCCV',
+  'VCCCRRRRRRRRRKKRRRRRRRRRCCCV',
+  'VCCCRRRRRRRRRKKRRRRRRRRRCCCV',
+  'VCCCRRRRRRRRRKKRRRRRRRRRCCCV',
+  'VVCCCRRRRRRRRRRRRRRRRRRCCCVV',
+  'VVCCCCRRoRRRRRRRRRRoRRCCCCVV',
+  'VVVCCCCCRRRRRRRRRRRRCCCCCVVV',
+  'VVVVVCCCCCCRRRRRRCCCCCCVVVVV',
+  'VVVVVVVCCCCCRRRRCCCCCVVVVVVV',
+  'VVVVVVVVVVVVRRRRVVVVVVVVVVVV'
+ ],
+ deploy:[[13,10],[13,11],[13,12],[13,13],[13,14],[13,15],[13,16],[13,17],[12,11],[12,12],[12,15],[12,16]],
+ forced:["rowan","maelis"],
+ guests:[],
+ enemies:[
+  ['hollowqueen',30,1,13,{pal:'hollow',ai:'guard',boss:1,name:'Vesper, the Hollow Queen',tag:'vesper',gold:0,stat:{hp:120}}],
+  ['hollowknight',28,3,10,{pal:'hollow',ai:'aggr'}],
+  ['hollowknight',28,3,17,{pal:'hollow',ai:'aggr'}],
+  ['lich',28,5,6,{pal:'hollow',ai:'guard'}],
+  ['lich',28,5,21,{pal:'hollow',ai:'guard'}],
+  ['skeleton',27,8,4,{pal:'hollow',ai:'aggr'}],
+  ['skeleton',27,8,23,{pal:'hollow',ai:'aggr'}],
+  ['wraith',28,6,9,{pal:'hollow',ai:'aggr'}],
+  ['wraith',28,6,18,{pal:'hollow',ai:'aggr'}],
+  ['hollowarcher',28,10,5,{pal:'hollow',ai:'guard'}],
+  ['hollowarcher',28,10,22,{pal:'hollow',ai:'guard'}],
+  ['ghoul',27,2,8,{pal:'hollow',ai:'aggr'}],
+  ['ghoul',27,2,19,{pal:'hollow',ai:'aggr'}]
+ ],
+ chests:[],
+ win:{type:'boss'},
+ lose:{protect:['maelis']},
+ events:[
+  {when:{start:1},scene:[
+   {w:'narr',x:'Defeat Vesper, the Hollow Queen. She fights in three phases: the outer ring falls at the second, the heart opens at the third.'}
+  ]},
+  {when:{phase:2},scene:[
+   {w:'vesper',x:'You think this is the floor? There is no floor. There is only what I keep.'}
+  ]},
+  {when:{phase:3},scene:[
+   {w:'narr',x:'The black ice at the heart of the hall splits open. Vesper draws on what lies under it, and grows stronger.'},
+   {w:'maelis',x:'Hold on, Rowan. She is nearly spent. So am I. But I am staying.'}
+  ]}
+ ],
+ pre:[
+ ],
+ intro:[
+  {cut:[1,13]},
+  {w:'narr',x:'The heart of the Pale Citadel: a round hall hanging over the dark. Vesper waits on her throne.'},
+  {emote:'vesper',t:'!'},
+  {w:'vesper',x:'Rowan. Sister. You came together. How sweet. Stay. Stay forever, both of you. Nobody I love ever has to leave me.'},
+  {enter:'party',from:[16,13]},
+  {w:'maelis',x:'That is what you said to your child, Vesper. And then you could not let her go. You never let anyone go.'},
+  {w:'rowan',x:'Nobody’s chained to me. Not one of them. They can go whenever they like. They stay anyway. That’s what you never had.'},
+  {w:'vesper',x:'Then I will take them from you, one by one, and you will see.'}
+ ],
+ post:[
+  {w:'narr',x:'Vesper falls. For a moment she is only a woman, very tired, three hundred years old, looking at her sister.'},
+  {w:'vesper',x:'Is she there? My little one? Will she be there?'},
+  {w:'maelis',x:'I don’t know. But you can go and look. Nobody is keeping you now. Not even me.'},
+  {w:'narr',x:'Vesper closes her eyes. The Crown lies on the ice where Kael left it, warm as a hearth.'},
+  {w:'narr',x:'Rowan picks it up. Everyone is watching, and nobody tells him what to do. What will Rowan do with the Crown?',choice:[{t:'Break it, and give its fire back to everyone',set:'crownbroken'},{t:'Wear it, and keep the realm safe',set:'crownworn'},{t:'Burn its fire out through himself',set:'crownlast'}]},
+  {w:'rowan',x:'It was a fire before it was a crown. It was everyone’s. I’m giving it back.',if:'crownbroken'},
+  {w:'rowan',x:'Someone has to hold it. If it’s me, at least I’ll know what it costs.',if:'crownworn'},
+  {w:'rowan',x:'It ends with me. Nobody else ever wears this. Kael, Maris, all of you. You don’t have to stay.',if:'crownlast'},
+  {w:'maelis',x:'We know.',if:'crownlast'}
+ ],
+ joins:[],
+ reward:{gold:0,items:[]},
+ after:'ending',optional:false,requires:null
+});
+
+// ---- Act V glue (T-155, T-157; appended by tools/act5/make_missions.py from tools/act5/act5_glue.js) ----
+// Enemies that need a flag or a hero (m51 The Last Chain needs Tala deployed, R-150), and stat overrides (Grull, Raven, Kael, Vesper, barrels, chain).
+if(typeof buildBattle==='function'){const bb5=buildBattle;buildBattle=function(m,recs){
+ if(!m||m.act!==5)return bb5.apply(this,arguments);
+ const heroes=(recs||[]).filter(Boolean).map(r=>r.hero).filter(Boolean);
+ const r=bb5.call(this,Object.assign({},m,{enemies:act5Enemies(m,heroes)}),recs);G.m=m;
+ try{for(const x of G.units){if(x.statSet)continue;let st=null;
+   for(const e of m.enemies||[]){const o=e[4]||{};if(o.stat&&o.tag&&x.side==='R'&&x.tag===o.tag)st=o.stat;}
+   for(const g of m.guests||[]){if(g.stat&&g.tag&&x.tag===g.tag)st=g.stat;}
+   if(st){Object.assign(x.s,st);x.hp=x.s.hp;x.statSet=1;}}}catch(e){}
+ return r;};}
+// R-147 (m48): only flyers and archers in the deploy list.
+if(typeof deployPool==='function'){const dp5=deployPool;deployPool=function(m){const p=dp5.apply(this,arguments);return m&&m.deployOnly&&typeof deployOK==='function'?p.filter(r=>deployOK(m,r)):p;};}
+// A hero who left comes back before the deploy screen (m44 Lyra, if she left in Act IV). She returns as she left (heroRec, R-142 notes).
+if(typeof startDeploy==='function'){const sd5=startDeploy;startDeploy=function(id){const m=missionById(id);
+ try{for(const j of (m&&m.rejoin)||[]){if(j.if&&!CAMP.flags[j.if])continue;if(heroBy(j.hero))continue;const r=addHero(j.hero);r.wounded=0;if(CAMP.gone)delete CAMP.gone[j.hero];}}catch(e){}
+ return sd5.apply(this,arguments);};}
+// Battle backdrops for Act V (the two painted Act V backdrops ride in the act 5 file once wired, T-159).
+if(typeof BS_MISSION_BG!=='undefined'){Object.assign(BS_MISSION_BG,{m44:'palace',m51:'icehall',m52:'icehall',m53:'citadel',m54:'icehall'});Object.assign(BS_BG_PACK,{citadel:'act5',icehall:'act5'});}
+// Act V world map: the painted Pale North (world_act5). Flags are Claude's placement on the painted places they name; move freely.
+const WORLD5=(()=>{const N={
+  m44:{x:178,y:600,lab:'Highcrest Ruins'},m45:{x:270,y:440,lab:'Bridge of Bones'},m46:{x:330,y:282,lab:'Fairholt'},
+  m47:{x:70,y:468,lab:'Ashfang Pass'},m48:{x:480,y:372,lab:'The Frozen Sea'},m49:{x:115,y:112,lab:"The Crow's Nest"},
+  m50:{x:362,y:186,lab:'The Frozen Road'},m51:{x:560,y:178,lab:'The Ice Cathedral'},m52:{x:452,y:96,lab:'The Throne of Ice'},
+  m55:{x:600,y:40,lab:"The Dragon's Heart"},m53:{x:268,y:70,lab:'The Pale Citadel'},m54:{x:336,y:34,lab:'The Hollow Throne'}};
+ const seg=(a,b,opt)=>{const p=N[a],q=N[b],dx=q.x-p.x,dy=q.y-p.y;return {from:a,to:b,opt:!!opt,c:[{x:p.x,y:p.y},{x:p.x+dx/3-dy*.12,y:p.y+dy/3+dx*.12},{x:p.x+dx*2/3-dy*.12,y:p.y+dy*2/3+dx*.12},{x:q.x,y:q.y}]};};
+ const main=['m44','m45','m46','m47','m48','m49','m50','m51','m52','m53','m54'];
+ return {w:640,h:820,act:5,label:'Act V — The Last War',nodes:N,camp:{x:250,y:720,lab:'Camp'},segs:main.slice(1).map((m,i)=>seg(main[i],m)).concat([seg('m51','m55',true)])};})();
+if(typeof curWorld==='function'){const cw5=curWorld;curWorld=function(){const nm=typeof nextMain==='function'?nextMain():null;const last=MISSIONS.filter(m=>CAMP&&CAMP.done&&CAMP.done[m.id]).pop();const a=nm?nm.act:(last?last.act:1);return a>=5?WORLD5:cw5();};}
+/* ---------- T-157 the ending: after Act V's closing scene, an epilogue that follows the player's choices, then the credits, then the title ----------
+   Each line shows when its `if` flag is set (or `unless` is not, or `done` mission won, or `hero` is in the company). Claude's draft (docs/REVIEW_FOR_STEVEN.md). */
+const EPILOGUE=[
+ {t:'Spring came to the north for the first time in eleven years. The ice on the Saltreach broke, and the ships went out again.'},
+ {if:'crownbroken',t:'The Crown was broken on the Ashen Table, and its fire went into a hearth in Highcrest that anyone may tend. A council of the Seven Peoples keeps it.'},
+ {if:'crownbroken',t:'Any people may leave the council whenever they like. None have.'},
+ {if:'crownworn',t:'Rowan wore the Crown, and Aldmere was safe. Nobody went hungry, and nobody went to war, and nobody ever argued with him again.'},
+ {if:'crownworn',t:'Years later he gave an order in the council hall, and every head in the room nodded at once. He did not notice. Seren did.'},
+ {if:'crownlast',t:'Rowan burned the Crown’s fire out through himself on the frozen shore, and the Hollow went with it. The company carried him home to Fallowmere.'},
+ {if:'crownlast',hero:'kael',t:'Kael keeps watch at his brother’s grave beside the old stables. Nobody ordered him to. He chose it, every morning, for the rest of his life.'},
+ {unless:'crownlast',hero:'kael',t:'Kael did not take back his name or his lands. He rode the border roads and wrote to Rowan every month. The letters were short. They were always signed.'},
+ {unless:'kaelback',t:'Kael was never found. Some say a rider in a grey cloak keeps the northern passes. A lamp burns in the window of the old stable every winter, just in case.'},
+ {hero:'lyra',t:'Lyra went home to the Silverwood, then came back, because somebody had to teach the new archers to shoot straight. She still says so when someone is wrong.'},
+ {hero:'brom',t:'Brom rebuilt the Deepforge, with a pit in it for nobody at all. He still sings at the anvil. The hold has learned to work in earmuffs.'},
+ {if:'gormclans',hero:'gorm',t:'The clans who marched north asked Gorm to lead them home. He took the chief’s collar, broke it, and told them to choose for themselves. They chose him anyway.'},
+ {unless:'gormclans',hero:'gorm',t:'Gorm went home to bury his people in Ashfang pass. He came back in the spring with two goats, and would not say what they were for.'},
+ {if:'kurorebuild',hero:'kuro',t:'Kuro built a new Crow’s Nest with no locks on the doors. The children freed from the old one were its first students. None of them were ever sold.'},
+ {unless:'kurorebuild',hero:'kuro',t:'Kuro burned the Crow’s Nest to the ground and walked away from the ashes. Nim says she is nearby. Nim would know.'},
+ {if:'skarnfree',t:'Skarn flew north and did not come back. Tala goes up to the Dragon’s Heart every year, and every year something warm has been left there for her.'},
+ {hero:'maelis',t:'Maris buried her sister on the frozen shore and stayed a year beside the grave. Then she opened a school in Highcrest that teaches mages to ask first.'},
+ {hero:'elowen',t:'Elowen walked the north for three years, healing what the Hollow left behind. Fairholt rings its chapel bell for her every evening she is away.'},
+ {hero:'fizzwick',t:'Fizzwick was banned from the royal fireworks. He did them anyway. Nobody was hurt, which he insists was always the plan.'},
+ {unless:'crownlast',hero:'seren',t:'Seren gave up the throne of Skyreach to her cousin, who wanted it. Then she and Rowan rode out together, and the gryphon chose the road.'},
+ {unless:'crownworn',t:'The Ember Crown was never made again.'},
+ {if:'crownworn',t:'The Ember Crown still sits in Highcrest. It is very warm, and very quiet, and it is waiting.'}];
+function epilogueLines(){const F=(CAMP&&CAMP.flags)||{},D=(CAMP&&CAMP.done)||{};
+ return EPILOGUE.filter(x=>(!x.if||F[x.if])&&(!x.unless||!F[x.unless])&&(!x.done||D[x.done])&&(!x.hero||(typeof heroBy==='function'&&heroBy(x.hero)))).map(x=>x.t);}
+const CREDITS=['The Ember Crown','Directed by Steven and Brianna','Story, rules and code written with Claude','Painted art made with Tripo and GPT Image, picked by the owners','Thank you for playing.'];
+// T-166: a painting behind the epilogue for the ending chosen in m54 (TITLE_DATA end_*; plain dark page when missing)
+function endingKey(F){F=F||{};return F.crownbroken?'end_council':F.crownworn?'end_king':F.crownlast?'end_last':null;}
+function endingBg(){const k=endingKey(CAMP&&CAMP.flags);if(!k||typeof TITLE_DATA==='undefined'||!TITLE_DATA[k]||typeof scr==='undefined')return;scr.style.setProperty('--titleimg',`url(${TITLE_DATA[k]})`);scr.classList.add('titlebg');}
+function showEnding(){CAMP.flags.ended=1;saveCamp();const L=epilogueLines();let i=0;
+ const page=()=>{if(i<L.length){show(`<div class="eyebrow">Epilogue</div><p style="font-size:17px;line-height:1.55">${esc(L[i])}</p><button class="b gold" id="epGo">${i<L.length-1?'Continue':'The end'}</button>`);endingBg();$('#epGo').onclick=()=>{sfx('tick');i++;page();};return;}
+  show(`<div class="eyebrow">The End</div><div style="text-align:center">${CREDITS.map((c,k)=>k?`<p class="muted">${esc(c)}</p>`:`<h2>${esc(c)}</h2>`).join('')}</div><button class="b gold" id="epEnd">Back to the title</button>`);endingBg();
+  $('#epEnd').onclick=()=>{sfx('tick');hideScreen();showTitle();};};
+ page();}
+if(typeof interlude==='function'){const il5=interlude;interlude=function(key){if(key==='ending'){try{$('#app').hidden=true;$('#wmap').hidden=true;}catch(e){}return showEnding();}return il5.apply(this,arguments);};}
+// On by default (T-162, 2026-12-04); ?act5=0 in the address, or ACT5_ON=false in a test, hides it.
+function act5On(){try{if(globalThis.ACT5_ON===false)return false;if(typeof location!=='undefined'&&/[?&]act5=0(&|$)/.test(location.search||''))return false;}catch(e){}return true;}
+if(act5On()&&typeof MISSIONS!=='undefined'&&MISSIONS.some(m=>m.act===4))for(const m of ACT5)MISSIONS.push(m);   // (some rule tests load this file alone)
+
+
+/* ================= ACT 5 STORY TEXT (generated from story/act5_script.txt by tools/apply_script.py --act 5; edit the .txt) ================= */
+ACT_OPEN[5]=[
+ {w:'narr',x:'Act V: The Last War.'},
+ {w:'narr',x:'The Hollow Queen holds the north, and the Crown, and Kael. Her dead hold Highcrest.'},
+ {w:'narr',x:'Rowan holds a camp on the south bank of the Blackwater, and nothing else at all.'},
+ {w:'narr',x:'Every morning a few more fires are lit around it. Nobody sent for them.'}
+];
+ACT_ENDS[5]=[
+ {w:'narr',x:'The Pale Citadel falls silent. Out over the frozen sea, the sun comes up red, then gold.'},
+ {w:'narr',x:'In Rowan’s hands the Crown cracks like a coal, and the fire that was in it goes out into all of them, a little each.',if:'crownbroken'},
+ {w:'narr',x:'Rowan sets the Crown on his own head. The company kneels as one. Not one of them decided to.',if:'crownworn'},
+ {w:'narr',x:'Rowan holds the Crown to his heart and lets it burn. The Hollow go out like candles, all across the north, all at once.',if:'crownlast'},
+ {w:'narr',x:'The last war of the Ember Crown is over.'}
+];
+CAMPTALK.push(
+ {id:'counted',after:'m44',title:'Counted',who:['lyra', 'rowan'],lines:[
+  {w:'lyra',x:'You learned their names. The three who didn’t come out of the Silverwood.'},
+  {w:'rowan',x:'You told me to count. I thought counting wasn’t enough.'},
+  {w:'lyra',x:'It isn’t. Nothing is enough. That’s why you keep doing it.'},
+  {w:'rowan',x:'Is that why you came back?'},
+  {w:'lyra',x:'I came back because you’d go north alone and get yourself killed doing the right thing. Somebody has to shoot the things you miss.'}
+ ]},
+ {id:'witnesses',after:'m45',title:'Witnesses',who:['fizzwick', 'rowan'],lines:[
+  {w:'fizzwick',x:'Clause thirty-one. In the event of a very large explosion, the tinkerer is released from all further obligations.'},
+  {w:'rowan',x:'You’re free?'},
+  {w:'fizzwick',x:'I’ve been free since clause one! I just never read it. It says the contract ends when I stop wanting it.'},
+  {w:'rowan',x:'When did you stop wanting it?'},
+  {w:'fizzwick',x:'Some time around the Silverwood. I’m keeping the hat, though. It’s a very good hat.'}
+ ]},
+ {id:'two_goats',after:'m47',title:'Two Goats Again',who:['gorm', 'rowan'],lines:[
+  {w:'gorm',x:'Gorm was sold for two goats. Today the clans offered Gorm a crown.'},
+  {w:'rowan',x:'Did you want it?'},
+  {w:'gorm',x:'Gorm wanted to see if Gorm wanted it. Gorm did not. That is new. Before, Gorm did not know how to not want things.'},
+  {w:'rowan',x:'That’s a big thing to learn.'},
+  {w:'gorm',x:'It is a very small thing. It took Gorm his whole life.'}
+ ]},
+ {id:'the_cost',after:'m50',title:'The Cost',who:['maelis', 'rowan'],lines:[
+  {w:'maelis',x:'You did not ask me why I never told you sooner. About what the Crown would do to you.'},
+  {w:'rowan',x:'I know why. You were afraid I’d run.'},
+  {w:'maelis',x:'No. I was afraid you would not. That you would put it on anyway, for all of us, because I asked.'},
+  {w:'rowan',x:'And now?'},
+  {w:'maelis',x:'Now I am not asking. That is the most frightening thing I have ever done.'}
+ ]},
+ {id:'brother',after:'m51',title:'Brother',who:['tala', 'rowan'],lines:[
+  {w:'tala',x:'When I was chained, I thought nobody would come. You came, and asked nothing.'},
+  {w:'rowan',x:'You came back anyway.'},
+  {w:'tala',x:'That is how I knew I could. Skarn did not have anyone to come for him.'},
+  {w:'rowan',x:'He had you.'},
+  {w:'tala',x:'Yes. I suppose he did. It is strange, being the one who comes.'}
+ ]},
+ {id:'signed',after:'m52',title:'Signed',who:['kael', 'rowan'],lines:[
+  {w:'kael',x:'You read it in front of everyone. His letter. My letter.'},
+  {w:'rowan',x:'You wouldn’t have believed it in private.'},
+  {w:'kael',x:'Probably not. Did you change any of it?'},
+  {w:'rowan',x:'I finished it. The words were all his. He said them to Sable, at the gate. Your name, twice.'},
+  {w:'kael',x:'Then I’ll keep it. It’s the only letter anyone ever wrote me. Even if it took two of you.'}
+ ]},
+ {id:'given_back',after:'m55',title:'Given Back',who:['tala', 'rowan'],lines:[
+  {w:'tala',x:'Now you know what the Crown was before. What will you do?'},
+  {w:'rowan',x:'I don’t know yet. Something nobody’s tried.'},
+  {w:'tala',x:'The Dawn Mother would have liked you. She gave things away too.'},
+  {w:'rowan',x:'Did it work out for her?'},
+  {w:'tala',x:'She is a mountain now, with a fire in her heart that everyone can warm their hands at. You tell me.'}
  ]}
 );
 BANTER.push(
