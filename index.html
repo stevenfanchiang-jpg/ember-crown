@@ -12,7 +12,7 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
 <script>
-window.EC_VERSION="93ad30e261";window.EC_BUILT="Dec 4, 10:43 am";
+window.EC_VERSION="32672902b2";window.EC_BUILT="Dec 4, 11:35 am";
 if("serviceWorker" in navigator){addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})})}
 (function(){var shown=false;function check(){if(shown||!navigator.onLine)return;
 fetch("version.txt?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(v){v=(v||"").trim();
@@ -294,6 +294,24 @@ html.rot #setp .drawer{padding-right:max(14px,env(safe-area-inset-bottom,0px))}
 #goal .gk{font-size:11px;letter-spacing:.14em;text-transform:uppercase;font-weight:800}
 #goal .gk.w{color:var(--gold-2)}#goal .gk.l{color:#ff9a8a}
 #goal .gt{font-size:12.5px;color:var(--muted);text-align:center;margin-top:4px}
+/* ---- T-167: Sir Edric's lesson bubble (m1) and Hollis's raven notes; only their buttons take taps ---- */
+#coach,#rnote{position:absolute;left:10px;bottom:10px;z-index:6;display:flex;gap:10px;align-items:flex-start;width:min(430px,calc(100% - 80px));padding:9px 11px;border-radius:12px;font-size:14px;line-height:1.35;box-shadow:0 10px 28px rgba(0,0,0,.5);pointer-events:none}
+#coach{background:linear-gradient(180deg,#f2e4c0,#dcc492);color:#2b2216;border:2px solid #8b6b33}
+#rnote{background:linear-gradient(180deg,rgba(31,43,38,.97),rgba(19,27,24,.98));color:var(--ink);border:1px solid #6d5a2c}
+#town #rnote{top:calc(56px + env(safe-area-inset-top,0px));bottom:auto;z-index:8}
+#coach canvas{width:56px;height:56px;border-radius:9px;flex:none;border:1px solid #8b6b33}
+#rnote img{width:56px!important;border-radius:9px}#rnote .rv{width:40px;height:40px;flex:none;border-radius:50%;background:#28342e}
+#coach .ct,#rnote .ct{min-width:0;flex:1}
+#coach .cn,#rnote .cn{font-size:11px;letter-spacing:.12em;text-transform:uppercase;font-weight:800;margin-bottom:2px}
+#coach .cn{color:#6b4a1a}#rnote .cn{color:var(--gold-2)}
+#coach .cb,#rnote .cb{display:flex;gap:6px;margin-top:7px;flex-wrap:wrap}
+#coach button,#rnote button{pointer-events:auto}
+#coach .b:not(.gold){background:#efe1bd;color:#3a2c18;border-color:#8b6b33}
+#coach.pop{animation:bin .25s ease-out}
+#coach[hidden],#rnote[hidden]{display:none}
+.howtips{margin:0;padding-left:18px;font-size:13.5px}.howtips li{margin:3px 0}
+#town .ttop .thow{pointer-events:auto;margin-left:auto;min-width:36px;font-weight:800}
+@media (max-height:500px){#coach,#rnote{font-size:12.5px;padding:6px 9px;bottom:6px;left:6px;width:min(380px,58%)}#coach canvas{width:44px;height:44px}}
 @media (prefers-reduced-motion:reduce){#goal{animation:none}}
 
 /* ---- v9: item picker and on-map tile card ---- */
@@ -398,7 +416,7 @@ html.rot #screen.armyfull{padding:8px max(14px,env(safe-area-inset-bottom,0px)) 
   </main>
 </div>
 <div id="screen" class="ov" hidden></div>
-<div id="town" class="ov" hidden><canvas id="tcv"></canvas><div class="ttop"><div class="ttitle" id="tTitle"></div><div class="gold"><i></i><span id="tGold">0</span></div></div><div class="tbar" id="tbar"></div></div>
+<div id="town" class="ov" hidden><canvas id="tcv"></canvas><div class="ttop"><div class="ttitle" id="tTitle"></div><div class="gold"><i></i><span id="tGold">0</span></div><button class="b sm thow" id="tHow" data-spot="how" title="How to play">?</button></div><div class="tbar" id="tbar"></div></div>
 <div id="wmap" class="ov" hidden><canvas id="wcv"></canvas><div class="ttop"><button class="b sm" id="wBack">‹ Back</button><div class="ttitle" id="wTitle">Aldmere</div></div><div class="winfo" id="winfo"></div></div>
 <button class="b sm dskip" id="introSkip" hidden style="position:fixed;z-index:31">Skip intro</button>
 <div id="dlg" class="ov" hidden><div class="dbox" id="dbox"><canvas id="dpor" width="200" height="200"></canvas><div class="dtx"><div class="dname" id="dname"></div><div class="dtext" id="dtext"></div><div class="dchoices" id="dchoices" hidden></div><div class="dhint" id="dhint">Tap to continue</div></div></div><button class="b sm dskip" id="dskip">Skip scene</button></div>
@@ -882,6 +900,85 @@ const WICON={sword:'⚔',lance:'↟',bow:'➶',xbow:'➶',tome:'✦',staff:'✚'
 /* ================= BAG (shared convoy) ================= */
 const BAG={items:{},has(k){return (this.items[k]||0)>0;},add(k,n=1){this.items[k]=(this.items[k]||0)+n;},take(k,n=1){if(!this.has(k))return false;this.items[k]-=n;if(this.items[k]<=0)delete this.items[k];return true;}};
 
+/* ================= T-167 TUTORIAL TEXT (data only; Steven or Brianna can reword any line here) =================
+ COACH_M1: Sir Edric's lessons in mission 1 (R-157). Each step shows until its "done" fact is true, then the next shows.
+  done: a fact name (or a list: any one of them). turn1: passed by once turn 2 starts.
+  Facts: selRowan, rowanMoved, rowanDone, kaelDone, turn2, inspectEnemy, forecast, hurtEnemy, inspectTile, never.
+ TIPS: Hollis's raven notes after mission 1 (R-158). Each shows once, the first time its "when" fact is true.
+  g: the How to Play group (Basics, Town, Battlefield). Facts are listed in src/49_coach.js tutFacts(). */
+const COACH_M1=[
+ {id:'pick',turn1:1,done:'selRowan',x:'Easy, lad. Tap Rowan first. The gold tiles show where he can walk this turn.'},
+ {id:'move',turn1:1,done:'rowanMoved',x:'Good. Now tap a gold tile and he walks there. Pick your ground first, then your goblin.'},
+ {id:'wait',turn1:1,done:'rowanDone',x:'Nothing in reach yet. Tap Rowan again to end his move where he stands.'},
+ {id:'kael',turn1:1,done:'kaelDone',x:'Now Kael. Stand him right beside Rowan. Rowan’s Brave Heart gives him +1 attack for each friend next to him.'},
+ {id:'end',turn1:1,done:'turn2',x:'Both have moved. Tap End turn, then watch where the goblins go.'},
+ {id:'scout',done:'inspectEnemy',x:'Tap a goblin to read him. Pale tiles show where he can walk, red where he can strike.'},
+ {id:'aim',done:['forecast','hurtEnemy'],x:'When a goblin is close, move your man up and tap the goblin once. The card shows your damage and his strike back, and that is exactly what happens.'},
+ {id:'strike',done:'hurtEnemy',x:'Tap the same goblin again to strike.'},
+ {id:'ground',done:'inspectTile',x:'Ground matters. Tap a forest tile: trees cost more to walk through, but a man in them is harder to hurt.'},
+ {id:'bye',done:'never',x:'That’s all an old knight can teach you. Clear the yard, and mind the horses.'}
+];
+const TIPS=[
+ // Basics
+ {id:'danger',g:'Basics',when:'battle',x:'A raven tip, friend. Tap any enemy to see its reach: pale where it can walk, red where it can strike. Stay out of the red you can’t handle.'},
+ {id:'defend',g:'Basics',when:'battle2',x:'A unit that ends its turn without moving or acting braces itself: +3 armor until your next turn. Defend does the same on purpose.'},
+ {id:'undo',g:'Basics',when:'moved',x:'Walked somewhere foolish? Undo takes back moves and waits. An attack, a skill or an opened chest can’t be undone.'},
+ {id:'chest',g:'Basics',when:'chest',x:'A chest opens only when one of yours ends a turn standing on it. Walking across does nothing. Some lie hidden until someone stops on them.'},
+ {id:'heal',g:'Basics',when:'canHeal',x:'Your healer can mend a hurt friend in reach: tap the green-lit ally. Only the wounded can be healed.'},
+ {id:'skill',g:'Basics',when:'hasSkill',x:'Skills wait in the action menu. The first tap aims and explains it, the second fires. Most can be used only a few times a battle.'},
+ {id:'fallen',g:'Basics',when:'fallen',x:'A hero who falls isn’t dead, only gravely wounded. They sit out the next battle unless a chapel heals them first.'},
+ {id:'poison',g:'Basics',when:'poisoned',x:'Poison takes 2 HP at the start of each of your turns for three turns. It never takes the last one.'},
+ {id:'protect',g:'Basics',when:'protect',x:'Someone on this field must live. If they fall, the battle is lost. The goal card says who.'},
+ // Town
+ {id:'town',g:'Town',when:'town',x:'Welcome to town. Tap a building or its button along the bottom: shops, the healer, the drill ground and more. The gold button sets out when you’re ready.'},
+ {id:'hollis',g:'Town',when:'hollisHere',x:'You’ll find me where the raven sits on a button. I sell word of the next battle: hidden chests and what’s in them. The first word is free.'},
+ {id:'army',g:'Town',when:'town2',x:'Before you depart, check Army & gear on the deploy screen. Each hero carries a weapon, armor and one trinket.'},
+ {id:'wounded',g:'Town',when:'wounded',x:'One of yours is gravely wounded. The chapel heals them now for 50 gold a level, or they rest through the next battle.'},
+ {id:'promote',g:'Town',when:'canPromote',x:'Someone has reached level 10. Visit the training yard to pick a new class. Each branch grows differently.'},
+ {id:'train',g:'Town',when:'trainPool',x:'Heroes who stayed behind still trained. Give the camp’s training pool to anyone who fell behind.'},
+ // Battlefield
+ {id:'night',g:'Battlefield',when:'night',x:'Night. Each side sees only 3 tiles around its own. Campfires and torches light the ground near them, for both sides.'},
+ {id:'burn',g:'Battlefield',when:'burn',x:'Fire that hits someone standing in forest burns the trees. Burn too many and the battle is lost. The count is on the side panel.'},
+ {id:'crackwall',g:'Battlefield',when:'crackwall',x:'Cracked walls break. Tap one in reach once to see the damage, again to strike. At 0 it’s rubble you can walk over.'},
+ {id:'tide',g:'Battlefield',when:'tide',x:'The tide rises on set turns. Sand about to flood glows blue the turn before. Anyone still on it gets soaked and shoved ashore.'},
+ {id:'ballista',g:'Battlefield',when:'ballista',x:'A fighter standing on a ballista can spend the action to fire it at an enemy 2 to 6 tiles away. Flyers hate it.'},
+ {id:'lava',g:'Battlefield',when:'lava',x:'Lava stops anyone on foot or horse; only flyers cross. Crust that glows orange melts next turn.'},
+ {id:'levers',g:'Battlefield',when:'levers',x:'End a turn on a lever to pull it. It drains some basins and floods others. Tap the lever first to see which.'},
+ {id:'duel',g:'Battlefield',when:'duel',x:'Single combat. While the champion stands, only the named fighters can hurt him. Tap him to see who.'},
+ {id:'heist',g:'Battlefield',when:'heist',x:'Alarm plates wake the guards if an ordinary boot steps on one. Thieves, scouts and flyers pass quietly.'},
+ {id:'graves',g:'Battlefield',when:'graves',x:'The dead climb out of graves on set turns, unless someone stands on the grave. Tap a grave to see when.'},
+ {id:'blizzard',g:'Battlefield',when:'blizzard',x:'Blizzard. Everyone sees only 2 tiles and no fire helps. Keep your people close.'},
+ {id:'barracks',g:'Battlefield',when:'barracks',x:'Barracks doors send out fresh soldiers every few turns. End a fighter’s turn on a door to bar it for good.'},
+ {id:'fires',g:'Battlefield',when:'fires',x:'The streets are burning. More of the street catches fire on set turns, with a warning the turn before. Don’t be standing there.'},
+ {id:'barricade',g:'Battlefield',when:'barricade',x:'Barricades block everyone until broken: strike them like a cracked wall. Trenches cost more to enter but give cover.'},
+ {id:'freeze',g:'Battlefield',when:'freeze',x:'Killing cold. Anyone who ends a turn where they started loses 4 HP, unless they shelter at a waystation or a fire. Keep moving.'}
+];
+
+/* ================= T-167 TUTORIAL RULES (no drawing, no DOM; the screens live in 49_coach.js) =================
+ CAMP.tut = {coach, tips, seen:{tipId:1}}. A new journey gets {coach:1, tips:1}. A save made before T-167 has no tut:
+ no lessons and no tips until the player turns tips on in How to Play (Steven 2026-12-04). */
+function tutNew(){return {coach:1,tips:1,seen:{}};}
+const tutHit=(done,f)=>[].concat(done).some(k=>!!(f&&f[k]));
+// R-157 Edric coaches mission 1 only, on a journey that still has its lessons
+function coachOn(camp,mid){return !!(camp&&camp.tut&&camp.tut.coach&&mid==='m1');}
+function coachStop(camp){if(camp&&camp.tut)camp.tut.coach=0;}
+// walk forward over every step already done; turn-1 steps are passed once turn 2 starts; a step not done holds
+function coachAdvance(steps,i,f){f=f||{};while(i<steps.length){const s=steps[i];
+  if(s.turn1&&(f.turn||1)>=2&&s.done!=='turn2'){i++;continue;}
+  if(s.done==='turn2'&&(f.turn||1)>=2){i++;continue;}
+  if(tutHit(s.done,f)){i++;continue;}break;}
+ return Math.min(i,steps.length-1);}
+// R-158 Hollis's raven notes: only after m1 is won, only with tips on, each once
+function tipsOn(camp){return !!(camp&&camp.tut&&camp.tut.tips&&camp.done&&camp.done.m1);}
+function tipNext(tips,camp,f){if(!tipsOn(camp))return null;const seen=camp.tut.seen||{};
+ return tips.find(t=>!seen[t.id]&&tutHit(t.when,f))||null;}
+function tipSeen(camp,id){if(!camp||!camp.tut)return;if(!camp.tut.seen)camp.tut.seen={};camp.tut.seen[id]=1;}
+// R-159 How to Play: the tips seen so far, by group in a fixed order; the switch (an old save gets a tut with no lessons)
+const TIP_GROUPS=['Basics','Town','Battlefield'];
+function tipsSeenByGroup(tips,camp){const seen=(camp&&camp.tut&&camp.tut.seen)||{},out={};
+ for(const g of TIP_GROUPS){const l=tips.filter(t=>t.g===g&&seen[t.id]);if(l.length)out[g]=l;}return out;}
+function tipsSwitch(camp,on){if(!camp)return;if(!camp.tut)camp.tut={coach:0,tips:0,seen:{}};camp.tut.tips=on?1:0;}
+
 /* ================= HEROES ================= */
 Object.assign(IT,{shade:{n:'Grave Whisper',type:'weapon',wt:'tome',mt:4,price:0},fang:{n:'Fangs',type:'weapon',wt:'fist',mt:4,price:0},icicle:{n:'Ice Club',type:'weapon',wt:'club',mt:9,price:0,el:'frost'},thorns:{n:'Black Thorns',type:'weapon',wt:'fist',mt:5,price:0}});
 // T-021a hero keepsakes (price 0 = can't be sold)
@@ -986,6 +1083,7 @@ let CAMP=null; // {roster:[], gold, bag, mi (next mission index), flags:{}, done
 function newCampaign(){
  UID=1;BAG.items={};
  CAMP={roster:[],gold:300,mi:0,flags:{},done:{},cats:{},feathers:0,seen:{},v:1,train:0,trainCap:0};
+ CAMP.tut=typeof tutNew==='function'?tutNew():{coach:1,tips:1,seen:{}};   // T-167: a new journey gets Edric's m1 lessons and Hollis's tips (saves from before have none)
  CAMP.roster.push(heroRec('rowan'));CAMP.roster.push(heroRec('kael'));
  BAG.add('herb',3);
 }
@@ -4440,6 +4538,7 @@ function ui(){
  $('#card').innerHTML=h;const pc=$('#card .por');if(pc)portrait(pc,byId(+pc.dataset.u));
  $('#log').innerHTML=G.log.slice(0,16).map(e=>`<li class="${e.s}">${esc(e.m)}</li>`).join('');
  renderMenu(C);
+ if(typeof tutTick==='function')tutTick();   // T-167 Edric's lessons and Hollis's notes follow every change
 }
 /* ================= LEVEL-UP POPUPS ================= */
 let lvBusy=false;
@@ -4478,6 +4577,70 @@ $('#aEnd').onclick=()=>{if(canAct())endTurn();};
 document.addEventListener('keydown',e=>{if(!$('#screen').hidden||!G||DL||SCENE.on||$('#app').hidden)return;
  if(e.key==='Escape'&&canAct()){if(G.target||G.aim||G.aimItem||G.peek){G.target=null;G.aim=null;G.aimItem=null;G.peek=null;menuKey='';ui();}else if(G.phase==='select'){clearSel();ui();}}
  if(e.key==='n')$('#aNext').click();if(e.key==='e')$('#aEnd').click();if(e.key==='d')$('#aDef').click();if(e.key==='u')$('#aUndo').click();});
+
+/* ================= T-167 TUTORIAL ON SCREEN (R-157 Edric's bubble, R-158 Hollis's raven notes) =================
+ The rules (which step, which tip) are in 24_tutorial.js and the words in 23_tutorial_data.js. This file only reads the
+ battle or town into plain facts and draws the bubble and the note. Neither blocks taps on the map: only their buttons
+ take taps. ui() (48_input.js) calls tutTick() after every change; interlude() calls tutTick('town') once a visit. */
+function tutFacts(mode){const f={};if(!CAMP)return f;const nDone=Object.keys(CAMP.done||{}).length;
+ if(mode==='town'){const key=typeof SCENE!=='undefined'?SCENE.key:null;
+  f.town=1;f.town2=nDone>=2;f.hollisHere=typeof townHollisSpot==='function'&&!!townHollisSpot(key);
+  f.wounded=CAMP.roster.some(r=>r.wounded);f.canPromote=typeof canPromote==='function'&&CAMP.roster.some(r=>!r.guest&&canPromote(r).length);
+  f.trainPool=(CAMP.train||0)>0;return f;}
+ if(!G||!G.started)return f;
+ const C=ctx(),sel=C.sel,me=k=>G.units.find(u=>u.hero===k&&u.side==='B'),rowan=me('rowan'),kael=me('kael'),M=G.m,mp=(M.map||[]).join('');
+ const insp=G.inspect&&G.inspect.unit?byId(G.inspect.unit):null,tg=G.target?byId(G.target):null;
+ Object.assign(f,{turn:G.turn,selRowan:!!(sel&&sel.hero==='rowan'),rowanMoved:!!(rowan&&(rowan.moved||rowan.done)),rowanDone:!!(rowan&&rowan.done),
+  kaelDone:!!(kael&&kael.done),inspectEnemy:!!(insp&&insp.side==='R'),forecast:!!(tg&&tg.side==='R'),
+  hurtEnemy:G.units.some(u=>u.side==='R'&&(u.dead||u.hp<u.s.hp)),inspectTile:!!(G.inspect&&G.inspect.r!=null)});
+ Object.assign(f,{battle:1,battle2:nDone>=2,moved:!!(sel&&G.phase==='moved'&&sel.moved),
+  chest:G.chests.some(c=>!c.open&&(c.kind!=='hidden'||c.found)),canHeal:C.heals.length>0,
+  hasSkill:!!(sel&&sel.side==='B'&&sel.sk.some(k=>SK[k]&&SK[k].kind==='active')),fallen:G.fallen.length>0,
+  poisoned:G.units.some(u=>u.side==='B'&&!u.dead&&u.poison>0),protect:!!((M.lose||{}).protect||[]).length,
+  night:!!M.night,burn:!!(M.lose||{}).burn,crackwall:mp.includes('Z'),tide:!!M.tide,ballista:mp.includes('A'),lava:mp.includes('L')||!!M.erupt,
+  levers:!!M.levers,duel:!!M.duel,heist:mp.includes('a'),graves:!!M.graves,blizzard:!!M.blizzard,barracks:!!M.barracks,
+  fires:!!M.fires,barricade:mp.includes('z'),freeze:!!M.freeze});
+ return f;}
+// the battle is waiting on the player: no scene, no screen, no goal card, no enemy turn
+function tutCalm(){return !!(G&&G.started&&!G.over&&!G.busy&&human()&&typeof DL!=='undefined'&&!DL&&$('#screen').hidden&&!document.querySelector('#goal')&&!(typeof IN!=='undefined'&&IN));}
+function coachStart(){if(!G||!coachOn(CAMP,G.mid))return;if(G.coachI==null)G.coachI=0;tutTick();}
+// Skip lessons / Done: off for good, also in the saved journey (a retried m1 must not start them again)
+function coachEnd(){coachStop(CAMP);if(G)G.coachI=null;const el=document.getElementById('coach');if(el)el.remove();tutPersist();}
+// write only CAMP.tut into the saved journey (mid-battle the rest of CAMP must stay as it was before the battle, for Retry)
+function tutPersist(){try{if(!CAMP||!CAMP.tut)return;const d=LS.get('ec-camp',null);if(d&&d.CAMP){d.CAMP.tut=JSON.parse(JSON.stringify(CAMP.tut));LS.set('ec-camp',d);if(typeof activeSlot==='function')LS.set('ec-slot'+activeSlot(),d);}}catch(e){}}
+function coachDraw(i){let el=document.getElementById('coach');const s=COACH_M1[i],last=i>=COACH_M1.length-1;
+ if(!el){el=document.createElement('div');el.id='coach';el.setAttribute('role','note');
+  el.innerHTML='<canvas width="112" height="112"></canvas><div class="ct"><div class="cn">Sir Edric</div><div class="cx"></div><div class="cb"></div></div>';
+  $('#view').appendChild(el);
+  el.addEventListener('click',e=>{const b=e.target.closest('[data-co]');if(!b||!G)return;e.stopPropagation();unlockAudio();sfx('tick');
+   if(b.dataset.co==='skip'||G.coachI>=COACH_M1.length-1)return coachEnd();G.coachI++;el.dataset.i='';tutTick();});
+  try{const h=HERO.edric;portrait(el.querySelector('canvas'),{id:0,hero:'edric',cls:h.cls,side:'B',look:Object.assign({},h.look),x:0,y:0,face:1,hp:1,s:{hp:1}});}catch(e){}}
+ if(el.dataset.i!==String(i)){el.dataset.i=String(i);el.querySelector('.cx').textContent=s.x;
+  el.querySelector('.cb').innerHTML=last?'<button class="b sm gold" data-co="next">Done</button>':'<button class="b sm" data-co="next">Next</button><button class="b sm" data-co="skip">Skip lessons</button>';
+  el.classList.remove('pop');void el.offsetWidth;el.classList.add('pop');}
+ el.hidden=false;}
+// one raven note at a time; marked seen when it shows, so it never repeats
+function noteShow(t,host){const old=document.getElementById('rnote');if(old)old.remove();tipSeen(CAMP,t.id);tutPersist();
+ const el=document.createElement('div');el.id='rnote';el.setAttribute('role','note');
+ const pic=typeof keeperPic==='function'?keeperPic():'';
+ el.innerHTML=`${pic||'<div class="rv"></div>'}<div class="ct"><div class="cn">A raven from Hollis</div><div class="cx">${esc(t.x)}</div><div class="cb"><button class="b sm gold" data-rn="ok">Got it</button></div></div>`;
+ host.appendChild(el);el.addEventListener('click',e=>{if(!e.target.closest('[data-rn]'))return;e.stopPropagation();unlockAudio();sfx('tick');el.remove();});
+ sfx('tick');}
+function tutTick(mode){try{
+ if(!CAMP||typeof COACH_M1==='undefined')return;
+ if(mode==='town'){const t=tipNext(TIPS,CAMP,tutFacts('town'));if(t)noteShow(t,$('#town'));return;}
+ const co=document.getElementById('coach'),rn=document.getElementById('rnote');
+ if(rn&&!rn.closest('#view')&&$('#town').hidden)rn.remove();   // a town note left behind when the player departs
+ if(!G||!G.started||G.over){if(co)co.hidden=true;return;}
+ const calm=tutCalm();
+ if(G.coachI!=null&&coachOn(CAMP,G.mid)){const i=coachAdvance(COACH_M1,G.coachI,tutFacts());G.coachI=i;if(calm)coachDraw(i);else if(co)co.hidden=true;return;}
+ if(co)co.remove();
+ if(rn&&rn.closest('#view'))rn.hidden=!calm;
+ if(!calm||rn||G.tipTurn===G.turn)return;   // at most one note a turn
+ const t=tipNext(TIPS,CAMP,tutFacts());if(t){G.tipTurn=G.turn;noteShow(t,$('#view'));}
+}catch(e){}}
+// the start of the player's turn (after the enemy moves and turn events play) has no ui() call of its own: look twice a second
+setInterval(()=>{if(G&&G.started&&!G.over&&!$('#app').hidden)tutTick();},500);
 
 /* ================= DIALOGUE ================= */
 const dlg=$('#dlg');let DL=null;
@@ -4532,19 +4695,26 @@ function showTitle(){
  logoArt($('#logoc'));
  {const tk=titleKey();if(typeof TITLE_DATA!=='undefined'&&TITLE_DATA[tk]){scr.style.setProperty('--titleimg',`url(${TITLE_DATA[tk]})`);scr.classList.add('titlebg');}}   // painted title backdrop (2026-11-18); T-137 saga painting once Act II is won
 }
-function showHow(back){
+let howBack='title';
+function showHow(back){howBack=back||'title';
  show(`<h2>How to play</h2><div class="col" style="font-size:14px">
   <p>Each turn, every unit can move and then act: attack, use a skill, heal, use an item, or defend. Tap a unit, tap a gold tile to move, then choose from the menu or tap an enemy. Tap a target once for a battle forecast and again to commit. Undo takes back moves and waits.</p>
   <h3>Combat</h3><p>Damage is power minus armor. Swords beat spears, spears and lances beat cavalry and flyers, cavalry beats infantry and archers, bows beat flyers, holy weapons tear through the dead. A unit 4 speed faster than its foe strikes twice. Defenders strike back once per turn; a defending unit strikes back every time.</p>
   <h3>Growth</h3><p>Units earn experience and level up, gaining stats by their class growth. At level 10 they choose a new class at a training yard; at level 20 they promote again with a special item. Different branches grow differently.</p>
   <h3>Between battles</h3><p>Visit shops, heal the wounded at a chapel, recruit at taverns, change equipment, and talk with your companions. Fallen heroes are gravely wounded, not dead: they sit out the next battle unless a chapel heals them first.</p>
-  <h3>Secrets</h3><p>Chests hide on every map, some invisible until a unit ends its turn on them. Goblin raiders steal treasure and run back the way they came. Seven Ember Feathers are hidden across the journey. And keep an eye out for a sleepy cat.</p></div>
+  <h3>Secrets</h3><p>Chests hide on every map, some invisible until a unit ends its turn on them. Goblin raiders steal treasure and run back the way they came. Seven Ember Feathers are hidden across the journey. And keep an eye out for a sleepy cat.</p>${howTips()}</div>
   <div class="row"><button class="b gold" data-go="${back||'title'}">Back</button></div>`);
 }
+// T-167 R-159: Hollis's tips seen on this journey, by group, and the switch that turns his notes on or off
+function howTips(){if(!CAMP||typeof tipsSeenByGroup!=='function')return '';const on=!!(CAMP.tut&&CAMP.tut.tips),gs=tipsSeenByGroup(TIPS,CAMP);
+ return `<h3>Hollis’s tips</h3><div class="row" style="justify-content:flex-start;gap:10px;align-items:center"><span>Raven notes the first time something new turns up:</span><button class="b sm ${on?'gold':''}" data-go="tipsw">${on?'On':'Off'}</button></div>`
+  +(Object.keys(gs).length?Object.entries(gs).map(([g,l])=>`<h4 style="margin:8px 0 2px">${esc(g)}</h4><ul class="howtips">${l.map(t=>`<li>${esc(t.x)}</li>`).join('')}</ul>`).join(''):`<p class="muted">${on?'Tips you have seen will be listed here.':'Turn the notes on and the tips you see will be listed here.'}</p>`);}
 scr.addEventListener('click',async e=>{
  unlockAudio();const b=e.target.closest('[data-go]');if(!b)return;sfx('tick');const go=b.dataset.go;
  if(go==='title')return showTitle();
  if(go==='how')return showHow(G&&G.started&&!G.over?'resume':'title');
+ if(go==='tipsw'){tipsSwitch(CAMP,!(CAMP.tut&&CAMP.tut.tips));tutPersist();return showHow(howBack);}   // T-167 R-159
+ if(go==='town')return closePanel();
  if(go==='resume')return hideScreen();
  if(go==='new')return openSlots('new');   // T-080: pick a slot first
  if(go==='loadslot')return openSlots('load');
@@ -4619,6 +4789,7 @@ function showGoal(m){return new Promise(res=>{const L=goalLines(m),el=document.c
  el.addEventListener('click',done);document.addEventListener('keydown',done,true);});}
 async function startBattle(){
  G.started=true;LVQ.length=0;ui();if(G.m.intro&&G.m.intro.length)await playIntro(G.m.intro);await showGoal(G.m);await runEvents({start:true});if(G.over)return;
+ if(typeof coachStart==='function')coachStart();   // T-167 R-157 Edric's lessons in m1 of a new journey
  G.side='B';await startSide('B');
 }
 function saveBattle(){if(!G||!G.started||G.over)return;try{const c=Object.assign({},G);delete c.m;c.busy=false;c.striking=false;c.aim=null;LS.set('ec-battle',{G:c,CAMP,BAG:BAG.items,UID});}catch(e){}}
@@ -4786,7 +4957,9 @@ function interlude(key){
  const wounded=CAMP.roster.filter(r=>r.wounded).length;if(wounded&&spots.some(s=>s.id==='chapel'))toast(`${wounded} wounded hero${wounded>1?'es':''} could use the chapel.`);
  trainVisitReset();trainMark();   // R-090 camp training (T-023b)
  talkMark();const nt=talksNew();if(!wounded&&nt.length)toast(`New ${talkWhere(key)}: ${nt[0].title}`,3200);   // T-079: 'by the fire' only at camps
+ if(typeof tutTick==='function')tutTick('town');   // T-167 R-158 one raven note a town visit
 }
+$('#tHow').addEventListener('click',e=>{e.stopPropagation();unlockAudio();sfx('tick');openSpot('how');});   // T-167 R-159
 $('#tbar').addEventListener('click',e=>{const b=e.target.closest('[data-spot]');if(b){unlockAudio();sfx('tick');openSpot(b.dataset.spot);}});
 function townLayout(){const w=tcv.clientWidth,h=tcv.clientHeight,d=Math.min(window.devicePixelRatio||1,2);if(tcv.width!==Math.round(w*d)||tcv.height!==Math.round(h*d)){tcv.width=Math.round(w*d);tcv.height=Math.round(h*d);}
  // owner 2026-11-21: fill the screen. Only each spot's centre area and its label must stay on screen (was the whole tap circle plus a 40 px
@@ -4813,6 +4986,7 @@ tcv.addEventListener('click',e=>{if(SCENE.mode!=='town')return;unlockAudio();con
 function closePanel(){hideScreen();$('#tGold').textContent=CAMP.gold;saveCamp();}
 function openSpot(id){
  if(id==='depart')return openWorld();
+ if(id==='how')return showHow('town');   // T-167 R-159
  if((id==='shop'||id==='smith'||id==='chapel'||id==='tavern')&&typeof roomOpen==='function'&&roomOpen(SCENE.key,id))return;   // T-A03 painted room when its painting is loaded (T-A03c: chapels, tavern)
  if(id==='shop')return openShop(SCENE.key);
  if(id==='smith')return openShop(SCENE.key,'gear');
