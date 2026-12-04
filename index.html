@@ -12,7 +12,7 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
 <script>
-window.EC_VERSION="4e36f94e74";window.EC_BUILT="Dec 3, 10:52 pm";
+window.EC_VERSION="6ef32cbf0e";window.EC_BUILT="Dec 3, 11:52 pm";
 if("serviceWorker" in navigator){addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})})}
 (function(){var shown=false;function check(){if(shown||!navigator.onLine)return;
 fetch("version.txt?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(v){v=(v||"").trim();
@@ -139,6 +139,20 @@ button:focus-visible{outline:2px solid var(--gold-2);outline-offset:2px}
 /* overlays */
 .ov{position:fixed;inset:0;z-index:20;overflow:auto;padding-block:max(18px,env(safe-area-inset-top,0px)) max(18px,env(safe-area-inset-bottom,0px));padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
 #screen{display:grid;place-items:center;background:radial-gradient(ellipse at 50% 30%,rgba(10,16,13,.35),rgba(7,10,9,.9) 75%)}
+/* T-A03 painted town rooms (src/54c_rooms.js) */
+#room{z-index:21;padding:0;overflow:hidden;background:#0b120f;opacity:0;transition:opacity .35s}#room.in{opacity:1}
+#room .rstage{position:absolute;left:50%;top:50%;width:max(100vw,calc(100vh*1.75));aspect-ratio:1792/1024;transform:translate(-50%,-50%)}#room .rbg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+/* T-A03b: keepers and Hollis are painted into the rooms; .rho is Hollis's tap area (% of the painting, ROOMS[k].hol) */
+#room .rho{position:absolute;background:none;border:0;padding:0;cursor:pointer;border-radius:40%}#room .rho:hover,#room .rho:focus-visible{background:radial-gradient(rgba(232,184,74,.18),transparent 70%)}
+#room .rho span{position:absolute;left:50%;bottom:-4px;transform:translateX(-50%);white-space:nowrap;font-size:12px;color:#f1e6c8;background:rgba(19,27,24,.82);border:1px solid var(--line);border-radius:10px;padding:2px 9px}#room.up .rho{pointer-events:none}#room.up .rho span{display:none}
+#room .rtop{position:absolute;left:0;right:0;top:0;display:flex;align-items:center;gap:12px;padding:max(10px,env(safe-area-inset-top,0px)) max(14px,env(safe-area-inset-right,0px)) 10px max(14px,env(safe-area-inset-left,0px));background:linear-gradient(180deg,rgba(7,10,9,.75),rgba(7,10,9,0))}
+#room .rname{font-family:var(--font-display);font-size:22px;color:#f1e6c8;text-shadow:0 2px 4px #000}#room .rtop .gold{margin-left:auto}
+#room .rsay{position:absolute;bottom:calc(max(16px,env(safe-area-inset-bottom,0px)) + 64px);left:50%;transform:translateX(-50%);max-width:min(62%,480px);text-align:center;background:rgba(19,27,24,.9);border:1px solid var(--line);border-radius:12px;padding:10px 14px;display:flex;flex-direction:column;gap:4px;color:#e8dcc0;font-size:15px}
+#room .rsay b{color:#dcb25a;font-weight:600}
+#room .rbtns{position:absolute;left:0;right:0;bottom:max(16px,env(safe-area-inset-bottom,0px));display:flex;justify-content:center;gap:14px}#room .rbtns .b{min-width:120px;font-size:17px;padding:12px 18px}
+#room.up .rbtns{opacity:0;pointer-events:none}#room.up .rsay{top:46px;bottom:auto;left:max(16px,env(safe-area-inset-left,0px));transform:none;text-align:left;font-size:13px;padding:5px 10px;flex-direction:row;gap:8px}
+#screen.inroom{z-index:22;background:linear-gradient(180deg,rgba(7,10,9,0) 0 22%,rgba(7,10,9,.55) 30%);align-items:end}
+#screen.inroom .sc{max-height:74vh;overflow:auto}
 #screen.titlebg{background:linear-gradient(90deg,rgba(7,10,9,.10),rgba(7,10,9,.38) 50%,rgba(7,10,9,.10)),var(--titleimg) center/cover no-repeat}
 #screen.titlebg .sc{background:linear-gradient(180deg,rgba(24,34,30,.82),rgba(15,22,19,.88));max-width:440px;position:relative;left:6vw}
 @media (max-height:500px){#screen.titlebg .sc{max-width:370px;left:5vw}#screen.titlebg .logo canvas{height:48px;width:auto}#screen.titlebg .logo .l1{font-size:38px;line-height:1.05}#screen.titlebg .logo .l0{font-size:13px}#screen.titlebg .sc>p{font-size:12px;margin:0}#screen.titlebg .sc{gap:8px;padding:12px 16px}}
@@ -611,7 +625,7 @@ for(const [id,n,from,fam,mt,mv,rng,wt,sk] of [
 // Unique classes (wardwood, crowshinobi) and story classes (shieldbearer, ronin) have no promotion yet: Bastion / Runesmith
 // and Kensei / Blade Lord are tier-3 classes still to add. Signature skills (Rootsnare, Unbroken Wall, Iaido...) come in T-021b.
 Object.assign(CLS,{
- wardwood:C({n:'Wardwood',tier:2,fam:'heavy',mt:'heavy',mv:3,rng:[1,1],wt:['fist'],b:[30,8,8,0,5,1],pb:[0,0,0,0,0,0],g:[100,45,55,0,30,10],sk:['regen'],look:{body:'ogre',weapon:'bigclub',scale:1.5},promo:[],unique:1}),
+ wardwood:C({n:'Wardwood',tier:2,fam:'heavy',mt:'heavy',mv:3,rng:[1,1],wt:['fist'],b:[30,8,8,0,5,1],pb:[0,0,0,0,0,0],g:[100,45,55,0,30,10],sk:['regen'],look:{body:'ogre',weapon:'bigclub',scale:1.5},promo:[],unique:1,shape:'beast',nat:{def:4,res:6}}),   // R-140 no human gear; natural armour
  shieldbearer:C({n:'Shieldbearer',tier:2,fam:'inf',mt:'foot',mv:4,rng:[1,1],wt:['club','sword'],b:[24,7,8,0,3,3],pb:[6,1,4,0,2,0],g:[100,45,60,5,30,30],sk:['guard'],look:{armor:'plate',head:'kettle',weapon:'axe',off:'tower'},promo:[]}),
  ronin:C({n:'Ronin',tier:2,fam:'inf',mt:'foot',mv:5,rng:[1,1],wt:['sword'],b:[20,8,4,0,2,9],pb:[3,3,1,0,1,3],g:[75,60,30,5,25,65],sk:[],look:{armor:'leather',head:'hair',weapon:'longsword'},promo:[]}),
  crowshinobi:C({n:'Crow Shinobi',tier:2,fam:'stealth',mt:'foot',mv:6,rng:[1,1],wt:['dagger'],b:[18,7,3,1,3,11],pb:[0,0,0,0,0,0],g:[65,55,25,5,25,65],sk:['vanish'],look:{body:'ninja',weapon:'ninjato'},promo:[],unique:1})
@@ -654,7 +668,7 @@ Object.assign(CLS,{
  wyvern:C({n:'Wyvern',tier:1,fam:'flyer',mt:'fly',mv:6,rng:[1,1],wt:['fist'],b:[22,7,4,0,1,9],g:[80,50,30,0,15,50],sk:['flight'],look:{armor:'mail',head:'wingedhelm',weapon:'lance',mount:'gryphon'},enemy:1}),
  wyvernrider:C({n:'Wyvern Rider',tier:2,fam:'flyer',mt:'fly',mv:7,rng:[1,1],wt:['lance'],b:[24,8,6,0,2,8],g:[80,55,35,0,20,50],sk:['flight'],look:{armor:'mail',head:'wingedhelm',weapon:'lance',mount:'gryphon'},enemy:1}),
  regentgeneral:C({n:'Regent General',tier:3,fam:'inf',mt:'foot',mv:5,rng:[1,1],wt:['sword'],b:[34,11,10,2,6,6],g:[95,55,50,5,30,35],sk:['rally','command'],spr:'regentcap',look:{armor:'plate',head:'crestedhelm',weapon:'sword',off:'shield',cape:1},enemy:1}),
- wyrm:C({n:'Black Wyrm',tier:3,fam:'flyer',mt:'fly',mv:6,rng:[1,1],wt:['fist'],b:[36,11,8,4,6,8],g:[100,55,40,10,30,30],sk:['flight','breath'],look:{armor:'mail',head:'wingedhelm',weapon:'lance',mount:'gryphon',scale:1.3},enemy:1}),
+ wyrm:C({n:'Black Wyrm',tier:3,fam:'flyer',mt:'fly',mv:6,rng:[1,1],wt:['fist'],b:[36,11,8,4,6,8],g:[100,55,40,10,30,30],sk:['flight','breath'],look:{armor:'mail',head:'wingedhelm',weapon:'lance',mount:'gryphon',scale:1.3},enemy:1,shape:'beast',nat:{def:5,res:5}}),   // R-140
  // green allies (m14): Deepforge's gate shields, the old `plan` guardsmen
  dwarfshield:C({n:'Deepforge Shield',tier:2,fam:'inf',mt:'foot',mv:4,rng:[1,1],wt:['club'],b:[24,6,8,0,3,4],g:[100,45,60,0,30,25],sk:['guard'],spr:'guardsman',look:{armor:'plate',head:'kettle',weapon:'axe',off:'tower'}})
 });
@@ -671,7 +685,7 @@ Object.assign(CLS,{
  ogrechampion:C({n:'Ogre Champion',tier:3,fam:'heavy',mt:'heavy',mv:4,rng:[1,1],wt:['club'],b:[38,13,8,0,3,5],g:[110,60,45,0,15,25],sk:['knockback'],spr:'ogre',look:{body:'ogre',weapon:'bigclub',scale:1.55},enemy:1}),
  lich:C({n:'Lich',tier:2,fam:'undead',mt:'foot',mv:4,rng:[1,2],wt:['tome'],b:[22,2,4,11,9,6],g:[60,10,25,60,50,35],sk:['rime'],look:{body:'wraith'},enemy:1,undead:1,magic:1}),
  lichgeneral:C({n:'Lich-General',tier:3,fam:'undead',mt:'foot',mv:4,rng:[1,2],wt:['tome'],spr:'lich',b:[36,4,7,14,12,8],g:[80,15,35,60,50,35],sk:['rime','drain'],look:{body:'wraith',scale:1.3},enemy:1,undead:1,magic:1}),
-  steamgolem:C({n:'Steam Golem',tier:2,fam:'heavy',mt:'heavy',mv:4,rng:[1,1],wt:['club'],b:[40,12,12,0,4,3],g:[100,50,55,0,20,15],sk:['guard'],look:{body:'ogre',weapon:'bigclub',scale:1.4}}),   // T-061c Fizzwick's golem (player ally from m29)
+  steamgolem:C({n:'Steam Golem',tier:2,fam:'heavy',mt:'heavy',mv:4,rng:[1,1],wt:['club'],b:[40,12,12,0,4,3],g:[100,50,55,0,20,15],sk:['guard'],look:{body:'ogre',weapon:'bigclub',scale:1.4},shape:'beast',nat:{def:4,res:8}}),   // R-140   // T-061c Fizzwick's golem (player ally from m29)
  drownedprior:C({n:'Drowned Prior',tier:2,fam:'undead',mt:'fly',mv:5,rng:[1,1],wt:['tome'],b:[28,2,4,10,9,7],g:[70,10,25,55,50,45],sk:['drain'],spr:'wraith',look:{body:'wraith',scale:1.25},enemy:1,undead:1,magic:1})
 });
 // ---- Act IV classes (T-119, 2026-12-03; numbers drafted by Claude from the roles and levels in ACT4_MISSIONS.md, tune in play).
@@ -765,6 +779,8 @@ const SK={
  thief:{n:'Raider',kind:'passive',d:'Rushes for treasure chests, then carries the loot back to where it came from. Defeat it on the way to get the loot.'},
  rise:{n:'Rising Dead',kind:'passive',d:'Rises again 2 turns after falling, unless burned, blessed, or its grave is stood on.'},
  drain:{n:'Life Drain',kind:'passive',d:'Heals for half the damage it deals.'},
+ dragonfire:{n:'Dragonfire',kind:'active',uses:2,tgt:'tile',rng:[1,1],area:'cone',dmg:'atk',mult:.9,el:'fire',d:'A cone of fire 3 tiles long in the chosen direction: 90% of ATK against DEF, burns, and stops the dead from rising. Hurts allies too. Granted by The Broken Link.'},   // R-141
+ overdrive:{n:'Overdrive',kind:'active',uses:1,tgt:'self',d:'Opens every valve: +1 Move this turn, and after his next action he may move and act once more. Using it costs nothing. Granted by the Brass Governor.'},   // R-141
  regen:{n:'Regenerate',kind:'passive',d:'Recovers 5 HP at the start of each turn unless burned.'},
  moonless:{n:'Moonless Cut',kind:'passive',d:'Iaido sharpened (learned after mission 24): his first strike cuts a melee attack short whenever he is at least as fast as the attacker.'},   // R-118 Jin
  iaido:{n:'Iaido',kind:'passive',d:'Against a melee attack he strikes first. If he is 4 or more SPD faster, the attack is cut short. Uses his counter for the turn.'}   // R-094 Jin
@@ -813,6 +829,12 @@ const IT={
  embercharm:{n:'Ember Charm',type:'acc',res:3,price:600,d:'+3 RES.'},
  powerband:{n:'Power Band',type:'acc',atk:2,price:700,d:'+2 ATK.'},
  lucky:{n:'Lucky Coin',type:'acc',price:900,d:'+50% gold from enemies this unit defeats.'},
+ heartbark:{n:'Heartbark',type:'armor',def:4,res:2,price:0,only:['oakheart'],d:'Bark from the eldest tree of the Silverwood, grown to fit him. Oakheart only. +4 DEF, +2 RES.'},   // T-132 lore gear (R-140)
+ firstacorn:{n:'The First Acorn',type:'acc',def:2,res:3,price:0,only:['oakheart'],more:{rootsnare:1},d:'An acorn from the grove that stood before the first Crown. Oakheart only. +2 DEF, +3 RES, and a third Rootsnare each battle.'},
+ copperplate:{n:'Copperbottom Plating',type:'armor',def:5,res:1,price:0,only:['golem'],d:'Fizzwick\u2019s spare hull plates, riveted on with love and too many bolts. Golem only. +5 DEF, +1 RES.'},
+ governor:{n:'Brass Governor',type:'acc',spd:3,atk:1,price:0,only:['golem'],grants:'overdrive',d:'A brass pressure valve from the Copperbottom works. The golem runs hotter and faster. Golem only. +3 SPD, +1 ATK, and the Overdrive skill.'},
+ dawnscale:{n:'Dawnscale',type:'armor',def:4,res:4,price:0,only:['tala'],d:'A scale shed by the Dawn Mother, warm as a hearth stone. Tala only. +4 DEF, +4 RES.'},
+ chainlink:{n:'The Broken Link',type:'acc',atk:3,price:0,only:['tala'],grants:'dragonfire',d:'A link of the bone chain that held her in the Ember Caves. She wears it so she will not forget. Tala only. +3 ATK, and the Dragonfire skill.'},
  edricring:{n:'Edric’s Signet',type:'acc',def:1,res:1,atk:1,price:0,d:'Sir Edric’s ring. +1 ATK, DEF, RES.'},
  // T-078b (2026-12-02, Brianna playtest: race gear for Silverwood and Deepforge, town specialties for Skyreach and Cinderhold)
  silverwoodbow:{n:'Silverwood Bow',type:'weapon',wt:'bow',mt:7,rng:1,price:1300,d:'Elven yew, light and true. +1 range.'},
@@ -2168,9 +2190,9 @@ const TOWNS={
   {id:'depart',label:'Mountain Road',x:920,y:95,r:60,ly:70}]},
  skyreach:{name:'Skyreach',sub:'Eyrie town above the clouds',spots:[
   {id:'army',label:'Gryphon Stables',x:150,y:120,r:90,ly:90},
-  {id:'shop',label:'Windward Market',x:440,y:215,r:90,ly:90},
+  {id:'shop',label:'Windward Market',x:440,y:205,r:85,ly:-100},   // T-133: label above the roof (it sat on the plaza's compass rose)
   {id:'chapel',label:'Chapel',x:630,y:110,r:75,ly:75},
-  {id:'talk',label:'Compass Plaza',x:490,y:320,r:60,ly:50},
+  {id:'talk',label:'Compass Plaza',x:493,y:305,r:50,ly:48},   // T-133: on the painted compass rose (Steven playtest 2026-12-03)
   {id:'yard',label:'Training Ground',x:140,y:440,r:85,ly:60},
   {id:'depart',label:'Sky Bridge',x:900,y:320,r:65,ly:70}]},
  cinderhold:{name:'Cinderhold',sub:'Border fort at the edge of the ash lands',spots:[
@@ -2184,6 +2206,27 @@ const TOWNS={
 };
 const TOWN_ACT={silverwood:'act2',deepforge:'act2',skyreach:'act2',cinderhold:'act2'};   // T-039a: which act file holds the painting
 function TOWN_IN(k,s){if(TOWNIMG[k])return;const im=new Image();im.decoding='async';im.src=s;TOWNIMG[k]=im;}
+// T-A03 (Brianna 2026-12-02, mockup OK 10:43 PT; Steven 2026-12-03 "go ahead with all"): painted rooms behind a town's shop and
+// smithy spots. Tapping the spot fades into the room: the keeper greets you behind the counter, 2-3 big buttons, the shop panel
+// slides up over the lower room. Until the room's painting (art/rooms, packed into maps/bg_rooms.js) is loaded, the spot opens
+// today's panel. Hollis (T-079/T-A02) stands in one room's dark corner per visit. Keepers' names checked against STORY_BIBLE.
+// keeper: the figure picture (kp_<id>); hello: greeting lines (one picked per visit); buy/sell: one-line reactions.
+const ROOMS={
+ hollowmere_shop:{n:'General Store',keeper:'marla',who:'Marla Penn',hello:['Welcome, welcome! Mind the flour sacks.','Back from the road? Sit a moment, then shop.'],kind:'shop',hol:[10,10,13,60]},
+ hollowmere_smith:{n:'Smithy',keeper:'tobin',who:'Tobin Hardgrave',hello:['Steel for the road? I\u2019ve a little left.','Don\u2019t touch the anvil. It\u2019s hot. It\u2019s always hot.'],kind:'smith'},
+ brackenford_shop:{n:'Market Stalls',keeper:'fenna',who:'Fenna Coil',hello:['Fresh from the river barges, all of it!','City prices, country smiles. Have a look.'],kind:'shop',hol:[8,10,14,72]},
+ brackenford_smith:{n:'Smithy',keeper:'dorrit',who:'Dorrit Dunmore',hello:['The Regent\u2019s men buy here. So can you.','Armour fitted while you wait. Mostly.'],kind:'smith'},
+ camp_shop:{n:'Supply Cart',keeper:'mabbin',who:'Mabbin the Carter',hello:['Cart\u2019s open, fire\u2019s warm. What do you need?','I follow the army. The army pays. Usually.'],kind:'shop',hol:[22,8,14,82]},
+ tower_shop:{n:'Supply Cart',keeper:'mabbin',who:'Mabbin the Carter',hello:['Fen\u2019s damp, but the goods are dry.','Still alive? Good. I\u2019d hate to lose a customer.'],kind:'shop',hol:[7,8,13,74]},
+ silverwood_shop:{n:'Market Stalls',keeper:'ilwen',who:'Ilwen Thistledown',hello:['Moon-silk and silver, for friends of the wood.','Walk softly, choose slowly. The trees are listening.'],kind:'shop',hol:[7,10,15,66]},
+ deepforge_shop:{n:'Stonemarket',keeper:'gunna',who:'Gunna Stonepurse',hello:['Coin on the counter, stone-honest prices.','Surface folk! Mind your heads on the arches.'],kind:'shop',hol:[10,8,15,78]},
+ deepforge_smith:{n:'Great Forge',keeper:'haldor',who:'Master Haldor Emberfist',hello:['The mountain\u2019s fire made this steel. Respect it.','Speak up! Forty years at the anvil.'],kind:'smith'},
+ skyreach_shop:{n:'Windward Market',keeper:'wren',who:'Wren Altabright',hello:['Hold on to your purse. The wind takes anything loose.','Feathers, rope and gryphon tack. Welcome up!'],kind:'shop',hol:[7,8,16,74]},
+ cinderhold_shop:{n:'Market',keeper:'ross',who:'Quartermaster Ross Hale',hello:['Sign here, take what you need, bring it back alive.','Fort stores. No haggling, no credit.'],kind:'shop',hol:[9,8,18,84]},
+ cinderhold_smith:{n:'Smithy',keeper:'bryn',who:'Bryn Calder',hello:['Siege steel. It holds when walls don\u2019t.','Ash in the bellows again. Give me a moment.'],kind:'smith'}
+};
+const ROOM_SAY={buy:['A fine choice.','That one\u2019s served others well.','Use it in good health.'],sell:['I\u2019ll find it a new home.','Fair trade.','Hm. It\u2019s seen some use.']};
+const ROOMIMG={};function ROOM_IN(k,s){if(ROOMIMG[k])return;const im=new Image();im.decoding='async';im.src=s;ROOMIMG[k]=im;}
 
 // healers and drill grounds for towns whose painted scene didn't include them (2026-11-15)
 function tzHospital(g,A,x,y,s){s=s||1;tzTent(g,A,x,y,96*s,72*s,'#ece4cf',{flag:'#d23a2e'});tzBoard(g,x+50*s,y-22*s,'cross',.95*s);tzCrate(g,x-58*s,y+2,.85*s);tzSack(g,x+66*s,y+4,.9*s,'#d8c8a4');}
@@ -2482,7 +2525,9 @@ function mkUnit(o){
  if(o.still!=null)u.still=o.still;if(o.then)u.then=o.then;if(o.unharmBy)u.unharmBy=o.unharmBy;if(o.trialHold)u.trialHold=o.trialHold;if(o.finishBy)u.finishBy=o.finishBy;if(o.crownBurn)u.crownBurn=o.crownBurn;if(o.via)u.via=o.via;if(o.carryable)u.carryable=1;   // R-134 / R-131 mission options
      // R-079 can't move or act until turn `still` (true: never)
  u.hp=u.s.hp;
+ for(const s of ['a','x']){const it=u.eq&&u.eq[s]&&IT[u.eq[s]];if(it&&it.grants&&!u.sk.includes(it.grants))u.sk.push(it.grants);}   // R-141 a trinket can grant a skill
  for(const k of u.sk){const d=SK[k];if(d&&d.kind==='active')u.uses[k]=d.uses;}
+ for(const s of ['a','x']){const it=u.eq&&u.eq[s]&&IT[u.eq[s]];if(it&&it.more)for(const k in it.more)if(u.uses[k]!=null)u.uses[k]+=it.more[k];}   // R-141 ...or extra uses
  if(has(u,'vanish'))u.hidden=true;
  if(!u.pal&&u.side==='G')u.pal='G';
  place(u);return u;
@@ -2491,6 +2536,7 @@ function stat(u,k){
  let v=u.s[k]||0;const a=u.eq.a?IT[u.eq.a]:null,x=u.eq.x?IT[u.eq.x]:null;
  if(a&&a[k])v+=a[k];if(x&&x[k])v+=x[k];if(u.buffs[k])v+=u.buffs[k];
  if(k==='spd'&&a&&a.spd)v+=0;
+ v+=natArmor(u,k);
  return v;
 }
 // R-079: a still unit (a nest, Oakheart asleep) can't move, act, counter or hold a zone until G.turn reaches u.still
@@ -2587,7 +2633,9 @@ function resolveDive(u,t){const ev=[];for(const [r,c] of t.path){const v=unitAt(
 // attack, heal, skill or item after; moving is still allowed). u.eq is the roster record's own eq, so the change sticks.
 const EQ_TYPE={w:'weapon',a:'armor',x:'acc'};
 function canEquipNow(u){return !!u&&u.side==='B'&&!u.guest&&!u.tempGuest&&!u.carried&&!u.frozen&&!isStill(u)&&!u.done&&!u.dead&&!u.gone;}
-function equipOptions(u,slot){const t=EQ_TYPE[slot],wt=CLS[u.cls].wt||[];return Object.keys(BAG.items).filter(k=>BAG.items[k]>0&&IT[k]&&IT[k].type===t&&(t!=='weapon'||wt.includes(IT[k].wt)));}
+function equipOptions(u,slot){const t=EQ_TYPE[slot],wt=CLS[u.cls].wt||[];return Object.keys(BAG.items).filter(k=>BAG.items[k]>0&&IT[k]&&IT[k].type===t&&(t!=='weapon'||wt.includes(IT[k].wt))&&(!IT[k].only||IT[k].only.includes(u.hero))&&(t==='weapon'||CLS[u.cls].shape!=='beast'||!!IT[k].only));}
+// R-140: heroes who aren't human-shaped (Oakheart, the Steam Golem, Tala) grow natural armour: +1 per N levels (CLS nat). Enemies of those classes get none.
+function natArmor(u,k){const n=CLS[u.cls]&&CLS[u.cls].nat;return n&&n[k]&&u.hero&&u.side!=='R'?Math.floor((u.lv||1)/n[k]):0;}
 function equipInBattle(u,slot,k){if(!canEquipNow(u)||!EQ_TYPE[slot])return false;if(k!=null&&!equipOptions(u,slot).includes(k))return false;
  if(k==null&&!u.eq[slot])return false;if(!u.equipped){u.eqPrev=Object.assign({},u.eq);u.equipped=1;}
  if(u.eq[slot])BAG.add(u.eq[slot]);if(k!=null)BAG.take(k);u.eq[slot]=k==null?null:k;u.defend=false;return true;}
@@ -3234,7 +3282,8 @@ function skillTargets(u,k){
  return [];
 }
 function skillPreview(u,k,t){ // tiles affected + per-unit effects for drawing
- const d=SK[k];if(d.area&&d.tgt==='tile')return areaTiles(d.area,t.r,t.c);
+ const d=SK[k];if(d.area==='cone'&&d.tgt==='tile')return coneTiles(u.r,u.c,Math.sign(t.r-u.r),Math.sign(t.c-u.c));   // R-141 Dragonfire
+ if(d.area&&d.tgt==='tile')return areaTiles(d.area,t.r,t.c);
  if(d.area)return areaTiles(d.area,u.r,u.c);return [[t.r,t.c]];
 }
 function aoeDamage(u,k,tgt){if(!hurtOK(u,tgt))return 0;const d=SK[k],w=W(u);   // R-107   // R-100: ATK skills (Big Bang) use ATK + weapon might against DEF and full ground cover
@@ -3267,7 +3316,8 @@ async function useSkill(u,k,t){
    for(const e of ev){if(e.t==='hit'){hitFx(e.u,e.n);FX.push({k:'slash',x:e.u.x,y:e.u.y-18,d:u.face>0?0:Math.PI,age:0,life:240});}}shake=5;await wait(250);
    for(const e of ev){if(e.t==='leave')await leaveFx(e.u,e.m,true);else if(e.t==='kill'&&!e.u.dead)await kill(e.u,e.by,e.how);}
    logm(`${u.name} dives through the line.`,u.side==='R'?'R':'B');break;}
-  case 'fireball':case 'rime':case 'meteor':case 'bigbang':{sfx(SK[k].el==='frost'?'frost':'fire');u.cast=1;const ps2=poseSet(u);if(t.c*TS+24!==u.x)u.face=t.c*TS+24>u.x?1:-1;if(ps2)u.pose=ps2.wind;await wait(ps2?200:160);if(ps2)u.pose=ps2.hit;const tiles=areaTiles(d.area,t.r,t.c);
+  case 'overdrive':{u.buffs.mov=(u.buffs.mov||0)+1;u.od=2;sfx('rank');ring(u.x,u.y,'#ffb35a',700);ftext(u.x,u.y-62,'Overdrive!','#ffcf8a',true);logm(`${u.name} opens every valve.`,'B');break;}   // R-141 (stand-in effect)
+  case 'fireball':case 'rime':case 'meteor':case 'bigbang':case 'dragonfire':{sfx(SK[k].el==='frost'?'frost':'fire');u.cast=1;const ps2=poseSet(u);if(t.c*TS+24!==u.x)u.face=t.c*TS+24>u.x?1:-1;if(ps2)u.pose=ps2.wind;await wait(ps2?200:160);if(ps2)u.pose=ps2.hit;const tiles=k==='dragonfire'?skillPreview(u,k,t):areaTiles(d.area,t.r,t.c);
    const tx=t.c*TS+24,ty=t.r*TS+20,st=(ps2&&ps2.hit&&poseTipMap(u,ps2.hit))||[u.x+u.face*10,u.y-44];
    if(k==='bigbang'){await shoot('bomb',st[0],st[1],tx,ty+6,620,55);sfx('tick');FX.push({k:'glowcast',x:tx,y:ty+6,age:0,life:220});await wait(170);sfx('boom');sfx('fire');bombBlast(tx,ty+4,1,tiles);FX.push({k:'boom',pic:'fx_bigbang',still:1,pico:1,x:tx,y:ty+4,h:150,ay:.55,age:0,life:700});}   // T-040a painted blast   // T-021d: lob, a fizz, then the whole 3x3 goes up
    else if(k==='meteor'){FX.push({k:'glowcast',x:st[0],y:st[1],age:0,life:500});await wait(260);sfx('fire');await shoot('meteor',tx-70,ty-300,tx,ty,520,0);}   // a burning rock falls from the sky
@@ -3477,7 +3527,9 @@ function stoneFx(u,S){const N=(G.m.stones||[]).length;
 function freeHere(u){const F=G.m&&G.m.free;if(!F||!u||u.side!=='B'||u.dead||u.gone)return null;G.freed=G.freed||{};
  for(let i=0;i<F.length;i++){if(G.freed[i])continue;const [r,c]=F[i].at;if(dist(u.r,u.c,r,c)!==1)continue;G.freed[i]=1;if(F[i].flag)CAMP.flags[F[i].flag]=1;return {i,f:F[i]};}
  return null;}
-function finish(u){u.done=true;let commit=openChestHere(u);if(catCheck(u))commit=true;{const LV=pullLever(u);if(LV){commit=true;leverFx(u,LV);}}{const S=stoneStep(u);if(S){commit=true;try{stoneFx(u,S);}catch(e){}}}{const D=openDoors(u);if(D.length){commit=true;try{sfx('chest');ftext(u.x,u.y-62,D.length>1?'Doors open':'Door opens','#ffe9b0',true);logm(`${u.name} opens ${D.length>1?D.length+' locked doors':'a locked door'}.`,'B');if(typeof bakeTerrain==='function')bakeTerrain();}catch(e){}}}   /* R-109 */{const FR=freeHere(u);if(FR){commit=true;try{sfx('rank');const [fr,fc]=FR.f.at;ring(fc*TS+24,fr*TS+38,'#ffe9b0');ftext(u.x,u.y-62,'Freed!','#ffe9b0',true);logm(FR.f.msg||`${u.name} sets them free.`,'B');}catch(e){}}}   /* R-111 */if(commit)G.undo=[];clearSel();G.inspect=null;ui();showLevelUps();if(G.m&&G.m.win&&G.m.win.at)checkEnd();}   /* R-115 */
+// R-141 Overdrive: the skill itself is free (od 2 -> 1), and the first action after it gives one more move and action (od 1 -> 0)
+function odRefresh(u){if(!u.od||u.dead)return false;const free=u.od===2;u.od--;u.done=false;if(!free){u.moved=false;u.movedTiles=0;}return true;}
+function finish(u){u.done=true;let commit=openChestHere(u);if(catCheck(u))commit=true;{const LV=pullLever(u);if(LV){commit=true;leverFx(u,LV);}}{const S=stoneStep(u);if(S){commit=true;try{stoneFx(u,S);}catch(e){}}}{const D=openDoors(u);if(D.length){commit=true;try{sfx('chest');ftext(u.x,u.y-62,D.length>1?'Doors open':'Door opens','#ffe9b0',true);logm(`${u.name} opens ${D.length>1?D.length+' locked doors':'a locked door'}.`,'B');if(typeof bakeTerrain==='function')bakeTerrain();}catch(e){}}}   /* R-109 */{const FR=freeHere(u);if(FR){commit=true;try{sfx('rank');const [fr,fc]=FR.f.at;ring(fc*TS+24,fr*TS+38,'#ffe9b0');ftext(u.x,u.y-62,'Freed!','#ffe9b0',true);logm(FR.f.msg||`${u.name} sets them free.`,'B');}catch(e){}}}   /* R-111 */odRefresh(u);if(commit)G.undo=[];clearSel();G.inspect=null;ui();showLevelUps();if(G.m&&G.m.win&&G.m.win.at)checkEnd();}   /* R-115 */
 let bannerT=0;
 function banner(t,s,side){const b=$('#banner');$('#bTitle').textContent=t;$('#bSub').textContent=s;b.className=side==='R'?'R':'B';b.hidden=false;clearTimeout(bannerT);bannerT=setTimeout(()=>b.hidden=true,1500/speed);}
 async function endTurn(){
@@ -3496,7 +3548,7 @@ async function endTurn(){
  G.turn++;G.side='B';await startSide('B');
 }
 async function sideEnds(side){
- for(const u of live().filter(u=>side==='R'?u.side==='R':u.side===side)){u.buffs.atk=0;u.buffs.mov=0;if(u.chilled)u.chilled--;}   // R-102 chill wears off after the unit's own turn
+ for(const u of live().filter(u=>side==='R'?u.side==='R':u.side===side)){u.buffs.atk=0;u.buffs.mov=0;u.od=0;if(u.chilled)u.chilled--;}   // R-102 chill wears off after the unit's own turn
 }
 async function startSide(side){trackHp();
  const mine=live().filter(u=>side==='B'?u.side==='B':u.side===side);
@@ -4254,8 +4306,7 @@ function showTitle(){
   <p class="muted" style="text-align:center">A stable boy, a broken crown, and the question of what really holds a kingdom together. Act I: The Stable Boy.</p>
   <div class="col">${hasBattle?'<button class="b gold" data-go="resumebattle">Continue battle</button>':''}${hasCamp?`<button class="b ${hasBattle?'':'gold'}" data-go="continue">Continue journey</button>`:''}
   ${hasSlots?'<button class="b" data-go="loadslot">Load journey</button>':''}<button class="b ${hasCamp||hasBattle?'':'gold'}" data-go="new">New game</button><button class="b" data-go="how">How to play</button></div>
-  <p class="muted" style="text-align:center;font-size:12px">Progress saves automatically in this browser, in the save slot you are playing (4 slots).</p>
-  <p class="muted credit" style="text-align:center;font-size:10px;margin:0;opacity:.75">Terrain tiles: “2D Circle Graphic Archive” by Daniel Cook (<a href="https://lostgarden.com/2006/07/08/more-free-game-graphics/" target="_blank" rel="noopener" style="color:inherit">Lostgarden.com</a>), <a href="http://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener" style="color:inherit">CC BY 3.0</a>, cut, scaled and recoloured.</p>`);
+  <p class="muted" style="text-align:center;font-size:12px">Progress saves automatically in this browser, in the save slot you are playing (4 slots).</p>`);
  logoArt($('#logoc'));
  if(typeof TITLE_DATA!=='undefined'&&TITLE_DATA.act1){scr.style.setProperty('--titleimg',`url(${TITLE_DATA.act1})`);scr.classList.add('titlebg');}   // painted title backdrop (2026-11-18)
 }
@@ -4540,6 +4591,7 @@ tcv.addEventListener('click',e=>{if(SCENE.mode!=='town')return;unlockAudio();con
 function closePanel(){hideScreen();$('#tGold').textContent=CAMP.gold;saveCamp();}
 function openSpot(id){
  if(id==='depart')return openWorld();
+ if((id==='shop'||id==='smith')&&typeof roomOpen==='function'&&roomOpen(SCENE.key,id))return;   // T-A03 painted room when its painting is loaded
  if(id==='shop')return openShop(SCENE.key);
  if(id==='smith')return openShop(SCENE.key,'gear');
  if(id==='chapel')return openChapel();
@@ -4783,7 +4835,7 @@ wcv.addEventListener('click',e=>{if(SCENE.mode!=='world')return;if(wdrag&&wdrag.
    what. 150g: promotion, quest or story items that shouldn't be missed. A tip is offered only if that secret exists on the
    next map. Lines come from the mission's chests where they can, so they stay right when chests move. */
 const KEEPER={n:'Hollis Greywing',N:'Hollis Greywing',title:'The Raven Keeper'};
-const INTEL_BIG=k=>!!IT[k]&&(IT[k].type==='promo'||(IT[k].type==='key'&&!(IT[k].price>0)));   // 150g tier: promotion and quest items
+const INTEL_BIG=k=>!!IT[k]&&(IT[k].type==='promo'||(IT[k].type==='key'&&!(IT[k].price>0))||!!IT[k].only);   // R-140: a hero's own hidden gear is a 150g secret too   // 150g tier: promotion and quest items
 // written tips for maps with no hidden chest (free line)
 const INTEL_TIPS={
  m15:'Down in the Deep Roads it’s dark as a coal sack. Carry a torch or two; goblins love a blind fight.',
@@ -4825,12 +4877,16 @@ function talkWhere(key){const s=(typeof TOWNS!=='undefined'&&TOWNS[key]&&TOWNS[k
  return l==='Campfire'?'by the fire':/Room$/.test(l)?'in the '+l:'at the '+l;}
 function talkTitle(key){const w=talkWhere(key);return w==='by the fire'?'By the fire':w.replace(/^(at|in) the /,'');}
 // the talk (Brianna's concept, 10:31 PT): free hint first; if a tip secret exists, "the first one was on the house"
+// T-A02 (2026-12-03): Hollis's painted face (kp_hollis_face / kp_hollis_sly, packed with the rooms) beside his words
+function keeperPic(sly){const R=typeof ROOMIMG!=='undefined'?ROOMIMG:{},i=(sly&&imgOK(R.kp_hollis_sly))?R.kp_hollis_sly:R.kp_hollis_face;
+ return i&&typeof imgOK==='function'&&imgOK(i)?`<img alt="Hollis Greywing" src="${i.src}" style="flex:none;width:84px;height:auto;border-radius:10px;background:#28342e">`:'';}
 function openKeeper(){const m=typeof nextMain==='function'?nextMain():null;
  const head=`<div class="eyebrow">${esc(TOWNS[SCENE.key].name)} · ${KEEPER.title}</div><h2>${KEEPER.N}</h2>`;
  if(!m){show(`${head}<p class="obj">“The birds are quiet. Nothing ahead I can see.”</p><div class="row"><button class="b gold" id="rkDone">Leave</button></div>`,true);$('#rkDone').onclick=closePanel;return;}
  if(!CAMP.intel)CAMP.intel={};(CAMP.intel[m.id]=CAMP.intel[m.id]||{}).free=1;saveCamp();
  const render=(said)=>{const I=intelFor(m),ops=intelOptions(m);
-  const lines=[`<p class="muted" style="font-size:12.5px">A thin man in a black coat with three ravens on the rail beside him. On ${esc(m.name)}:</p>`,`<p class="obj">“${esc(I.free)}”</p>`];
+  const pic=keeperPic(ops.length&&!ops.every(o=>o.told)||!!said);   // T-A02: his painted face (sly once a tip is on offer)
+  const lines=[`<div style="display:flex;gap:12px;align-items:center">${pic}<p class="muted" style="font-size:12.5px">A lean grey-bearded man in a travel-worn coat, a raven on his shoulder. On ${esc(m.name)}:</p></div>`,`<p class="obj">“${esc(I.free)}”</p>`];
   if(ops.length&&!ops.every(o=>o.told))lines.push(`<p class="obj">“That one was on the house. Tip an old bird, and Hollis Greywing tells you a true secret.”</p>`);
   for(const t of [50,150])if(intelTold(m.id,t)&&I['t'+t])lines.push(`<p class="obj">“${esc(I['t'+t].text)}”</p>`);
   if(said)lines.push(`<p class="muted" style="font-size:12.5px">${esc(said)}</p>`);
@@ -4839,6 +4895,48 @@ function openKeeper(){const m=typeof nextMain==='function'?nextMain():null;
   for(const b of scr.querySelectorAll('[data-rk]'))b.onclick=()=>{const t=+b.dataset.rk;if(intelBuy(m,t)){sfx('coin');saveCamp();$('#tGold').textContent=CAMP.gold;render('He leans in and lowers his voice.');}};
   $('#rkDone').onclick=closePanel;};
  render();}
+
+// T-A03 painted town rooms (Brianna 2026-12-02 mockup docs/mockups/town-interiors-mockup.html; Steven 2026-12-03 "go ahead with all").
+// Room data: ROOMS / ROOM_SAY in 32_town.js. Pictures: ROOMIMG (ROOM_IN from maps/bg_rooms.js): room_<town>_<spot> (the room),
+// T-A03b (Steven 2026-12-04, cut-outs looked like they float): the keeper is painted into the room, and Hollis into every shop room;
+// ROOMS[k].hol = his tap area [left, top, width, height] in % of the painting. kp_hollis_face/_sly stay for the hint panel.
+// A spot opens its room only when the room painting and its keeper are loaded; otherwise the old panel (OWNER_TASTE: no code-drawn rooms).
+const ROOM={key:null,id:null,said:''};
+function roomKey(town,id){return town+'_'+id;}
+function roomPics(town,id){const r=ROOMS[roomKey(town,id)];if(!r)return null;
+ const bg=ROOMIMG['room_'+roomKey(town,id)];return (typeof imgOK==='function'?imgOK(bg):false)?{r,bg}:null;}
+function roomPreload(){if(typeof actPackLoad==='function'&&typeof ROOMS!=='undefined')actPackLoad('rooms');}
+// Hollis stands in one room per town visit: the shop room, else the smithy (the town button stays as well)
+function roomHollis(town,id){const r=ROOMS[roomKey(town,id)];return !!(r&&r.hol&&roomPics(town,id));}
+function roomButtons(r){return r.kind==='smith'||r.kind==='shop'?[['buy','Buy'],['sell','Sell'],['party','My Gear']]:[];}
+function roomPick(a){return a[Math.floor(Math.random()*a.length)];}
+function roomOpen(town,id){const P=roomPics(town,id);if(!P){roomPreload();return false;}
+ ROOM.key=town;ROOM.id=id;const r=P.r;let el=$('#room');
+ if(!el){el=document.createElement('div');el.id='room';el.className='ov';document.body.appendChild(el);}
+ const hol=roomHollis(town,id);
+ const hb=r.hol||[0,0,0,0];
+ el.innerHTML=`<div class="rstage"><img class="rbg" alt="" src="${P.bg.src}">${hol?`<button class="rho" aria-label="Hollis Greywing" style="left:${hb[0]}%;top:${hb[1]}%;width:${hb[2]}%;height:${hb[3]}%"><span>Hollis</span></button>`:''}</div>
+  <div class="rtop"><button class="b" id="rmBack">‹ ${esc(TOWNS[town].name)}</button><div class="rname">${esc(r.n)}</div><div class="gold"><i></i><span id="rmGold">${CAMP.gold}</span></div></div>
+  <div class="rsay"><b>${esc(r.who)}</b><span id="rmSay">${esc(roomPick(r.hello))}</span></div>
+  <div class="rbtns">${roomButtons(r).map(([t,l])=>`<button class="b gold" data-rt="${t}">${l}</button>`).join('')}</div>`;
+ el.hidden=false;el.classList.remove('up');requestAnimationFrame(()=>el.classList.add('in'));
+ $('#rmBack').onclick=roomClose;
+ for(const b of el.querySelectorAll('[data-rt]'))b.onclick=()=>{sfx('tick');roomPanel(town,id,b.dataset.rt);};
+ const h=el.querySelector('.rho');if(h)h.onclick=()=>{sfx('tick');roomPanelOpen();openKeeper();};
+ return true;}
+function roomClose(){const el=$('#room');if(el){el.hidden=true;el.classList.remove('in','up');el.innerHTML='';}ROOM.key=ROOM.id=null;$('#tGold').textContent=CAMP.gold;saveCamp();}
+// a panel slides up over the lower room; the keeper's head stays above it and answers a buy or a sell
+function roomPanelOpen(){const el=$('#room');if(el)el.classList.add('up');scr.classList.add('inroom');}
+function roomPanel(town,id,tab){roomPanelOpen();openShop(town,id==='smith'?'gear':undefined);
+ if(tab!=='buy'){const t=scr.querySelector(`[data-t="${tab}"]`);if(t)t.click();}}
+let ROOM_GOLD=null;
+if(typeof MutationObserver!=='undefined'&&typeof scr!=='undefined'){
+ new MutationObserver(()=>{if(!ROOM.key)return;
+  if(scr.hidden){scr.classList.remove('inroom');const el=$('#room');if(el)el.classList.remove('up');const g=$('#rmGold');if(g)g.textContent=CAMP.gold;ROOM_GOLD=null;return;}
+  if(ROOM_GOLD!=null&&CAMP.gold!==ROOM_GOLD){const s=$('#rmSay');if(s)s.textContent=roomPick(CAMP.gold<ROOM_GOLD?ROOM_SAY.buy:ROOM_SAY.sell);}
+  ROOM_GOLD=CAMP.gold;}).observe(scr,{attributes:true,attributeFilter:['hidden'],childList:true,subtree:true});}
+// rooms load with the town, so the first tap already finds them
+if(typeof interlude==='function'){const _il=interlude;interlude=function(k){const r=_il.apply(this,arguments);roomPreload();return r;};}
 
 /* ================= SHOPS (T-078a, 2026-12-02, Brianna playtest; rule R-125) =================
    One row per town. An item is a key (sold from the first visit) or [key, from, until]: `from` = mission that must be done
@@ -5028,7 +5126,12 @@ function ascToggle(){ASC_ON=!ASC_ON;LS.set('ec-asc',ASC_ON);return ASC_ON;}
 /* ================= GEAR: comparisons, shop with confirm, party gear (2026-11-15) ================= */
 const SLOT_OF={weapon:'w',armor:'a',acc:'x'},SLOT_N={w:'Weapon',a:'Armor',x:'Accessory'};
 const recName=r=>r.hero?HERO[r.hero].n:r.name;
-function canWear(r,k){const it=IT[k];if(!it)return false;if(it.type==='weapon')return CLS[r.cls].wt.includes(it.wt);return it.type==='armor'||it.type==='acc';}
+function canWear(r,k){const it=IT[k];if(!it)return false;if(it.only&&!it.only.includes(r.hero))return false;if(it.type==='weapon')return CLS[r.cls].wt.includes(it.wt);
+ if(CLS[r.cls].shape==='beast'&&!it.only)return false;   // R-140: no human armour or trinkets on Oakheart, the golem or Tala
+ return it.type==='armor'||it.type==='acc';}
+// R-140: old saves: gear that no longer fits goes back to the convoy (nothing lost)
+function gearFitFix(){if(typeof CAMP==='undefined'||!CAMP||!CAMP.roster)return;for(const r of CAMP.roster)for(const s of ['a','x'])if(r.eq&&r.eq[s]&&!canWear(r,r.eq[s])){BAG.add(r.eq[s]);r.eq[s]=null;}}
+if(typeof interlude==='function'){const _ilG=interlude;interlude=function(){gearFitFix();return _ilG.apply(this,arguments);};}
 // the numbers that matter in battle for a roster record wearing `eq` (no terrain, no buffs)
 function gearStats(r,eq){const m={s:r.s,eq,buffs:{},cls:r.cls,sk:r.sk||[],frozen:0},w=eq.w?IT[eq.w]:null,o={};
  if(w&&w.wt==='staff')o.heal=(w.mt||0)+Math.floor(stat(m,'mag')/2);   // T-076: same as healAmt (staff power + half MAG)
@@ -5110,6 +5213,7 @@ function openShop(key,filter){
 // what a record's gear adds to each stat: weapon might goes on ATK (or MAG for tomes and spellblades), a staff's might is healing
 function gearBonus(r){const o={atk:0,mag:0,def:0,res:0,spd:0,hp:0,mov:0,heal:0},w=r.eq.w?IT[r.eq.w]:null;
  for(const s of ['a','x']){const it=r.eq[s]?IT[r.eq[s]]:null;if(!it)continue;for(const k of ['atk','mag','def','res','spd','hp'])if(it[k])o[k]+=it[k];if(it.mov)o.mov+=it.mov;}
+ for(const k of ['def','res'])o[k]+=natArmor(r,k);   // R-140 natural armour shows as a bonus
  if(w){if(w.wt==='staff')o.heal+=w.mt||0;else{const g0=gearStats(r,Object.assign({},r.eq,{w:null})),g1=gearStats(r,r.eq);if(g1.mpow!=null)o.mag+=w.mt||0;else o.atk+=w.mt||0;}}
  return o;}
 const gb=n=>n?`<small class="${n>0?'gup':'gdn'}">(${n>0?'+':'−'}${Math.abs(n)})</small>`:'';
@@ -7399,7 +7503,7 @@ MISSIONS.push({
  chests:[
   {r:7,c:4,kind:'wood',loot:{item:'lucky'}},   // T-074: on the chest painted on the west wreck (was 8,4)
   {r:7,c:10,kind:'wood',loot:{item:'tonic'}},   // T-074: the middle wreck's painted chest is now real
-  {r:8,c:17,kind:'wood',loot:{gold:250}}   // T-074: on the east wreck's painted chest (was 9,17)
+  {r:8,c:17,kind:'wood',loot:{item:'heartbark'}}   // T-074: on the east wreck's painted chest (was 9,17)
  ],
  win:{type:'escape',who:'civ',need:3},
  events:[
@@ -8683,7 +8787,7 @@ ACT3.push({
   ['vaultguard',16,12,24,{pal:'R',ai:'sleep',name:'Guildmaster’s Captain',tag:'gcaptain',gold:250}]
  ],
  chests:[
-  {r:2,c:2,kind:'wood',loot:{gold:300}},
+  {r:2,c:2,kind:'wood',loot:{item:'firstacorn'}},
   {r:2,c:16,kind:'wood',loot:{item:'rekindlingember'}},
   {r:7,c:12,kind:'wood',loot:{gear:4}},
   {r:11,c:9,kind:'wood',loot:{gold:150}},
@@ -9239,7 +9343,7 @@ ACT3.push({
   ['wraith',15,1,20,{pal:'hollow',ai:'guard'}]
  ],
  chests:[
-  {r:12,c:8,kind:'hidden',loot:{item:'elixir'}},
+  {r:12,c:8,kind:'hidden',loot:{item:'copperplate'}},
   {r:11,c:24,kind:'wood',loot:{item:'warmcloak'}}
  ],
  win:{type:'reach',who:'any',at:[2,24],adj:true,msg:'Kael is found, half frozen, in the old watchtower.'},
@@ -9424,7 +9528,7 @@ ACT3.push({
  ],
  chests:[
   {r:1,c:3,kind:'wood',loot:{item:'steelgreaves'}},
-  {r:1,c:24,kind:'wood',loot:{item:'elixir'}}
+  {r:1,c:24,kind:'wood',loot:{item:'governor'}}
  ],
  win:{type:'survive',turns:8},
  lose:{protect:['maelis'],tiles:[[7,13],[7,14],[8,13],[8,14]],aim:true,msg:'The enemy has broken the ritual circle.'},
@@ -10164,7 +10268,8 @@ ACT4.push({
   {w:'narr',x:'The Silverwood burns behind the river for three days. The children are counted on the far bank.'},
   {w:'lyra',x:'You came. You didn’t argue. I wanted you to argue, so I could leave.'},
   {w:'rowan',x:'You still can. Nobody here has sworn to anyone. Not any more.'},
-  {w:'lyra',x:'Then I’m going with my people. Not because of you. Because of them. Look after yourself, Rowan.',if:'lyraleft'},
+  {w:'lyra',x:'Then I will. Not every child came out of those trees, Rowan. I counted. Did you?',if:'lyraleft'},
+  {w:'lyra',x:'You brought a crown’s war into a wood that never wanted one. I’m going with my people. Don’t follow me.',if:'lyraleft'},
   {w:'narr',x:'Lyra Moonbough goes west with the elves of the Silverwood, and does not look back.',if:'lyraleft'},
   {w:'lyra',x:'Then I’m staying. Not for a king. For the one who asked where the children were.',unless:'lyraleft'}
  ],
@@ -10490,7 +10595,7 @@ ACT4.push({
  ],
  chests:[
   {r:3,c:3,kind:'wood',loot:{item:'jadecharm'}},
-  {r:3,c:24,kind:'wood',loot:{gold:500}}
+  {r:3,c:24,kind:'wood',loot:{item:'dawnscale'}}
  ],
  win:{type:'seize',tiles:[[1,8],[1,19],[6,13]],what:'a helm',msg:'All three Hollow ships are taken.'},
  lose:{protect:['jin'],turns:11,tmsg:'The eastern fleet arrives. The ships are lost.'},
@@ -10562,7 +10667,7 @@ ACT4.push({
   ['ghoul',23,9,19,{pal:'hollow',ai:'aggr'}]
  ],
  chests:[
-  {r:9,c:6,kind:'wood',loot:{item:'elixir'}},
+  {r:9,c:6,kind:'wood',loot:{item:'chainlink'}},
   {r:2,c:16,kind:'hidden',loot:{item:'ember_feather'}}
  ],
  win:{type:'boss'},
