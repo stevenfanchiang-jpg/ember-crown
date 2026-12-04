@@ -12,7 +12,7 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
 <script>
-window.EC_VERSION="d767aaa271";window.EC_BUILT="Dec 4, 1:25 pm";
+window.EC_VERSION="ee3f473cfe";window.EC_BUILT="Dec 4, 3:36 pm";
 if("serviceWorker" in navigator){addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})})}
 (function(){var shown=false;function check(){if(shown||!navigator.onLine)return;
 fetch("version.txt?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(v){v=(v||"").trim();
@@ -178,6 +178,46 @@ html.rot #room .rtop{padding-left:max(14px,env(safe-area-inset-top,0px));padding
 .list{display:flex;flex-direction:column;gap:6px}
 .li{display:grid;grid-template-columns:48px 1fr auto;gap:2px 12px;align-items:center;text-align:left;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:rgba(0,0,0,.2);color:var(--ink);cursor:pointer;font:inherit;width:100%}
 .li:hover:not(:disabled){background:rgba(220,178,90,.08);border-color:#6d5a2c}
+/* T-172a (Steven 2026-12-04): a panel scrolls inside itself and its last button row (Done, Back) stays on screen;
+   a .tophead keeps the title and Done pinned at the top instead */
+#screen:not(.armyfull):not(.titlebg) .sc{max-height:calc(var(--vh,100vh) - 16px);overflow:auto;overscroll-behavior:contain}
+#screen .sc>.row:last-child{position:sticky;bottom:-22px;margin:0 -20px -22px;padding:10px 20px 14px;background:linear-gradient(180deg,rgba(19,27,24,0),rgba(19,27,24,.96) 30%);z-index:2}
+.tophead{position:sticky;top:-22px;margin:-22px -20px 0;padding:14px 20px 10px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:rgba(24,34,30,.97);border-bottom:1px solid var(--line);z-index:3}
+.tophead .th{flex:1 1 180px;min-width:0}.tophead h2{font-size:26px}.tophead .b{min-height:44px}
+/* T-172b campfire: new talks as cards, past talks by act */
+.tklab{font-size:13px}
+.tcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px}
+.tcard{display:flex;flex-direction:column;align-items:flex-start;gap:6px;text-align:left;padding:12px;border-radius:12px;border:1px solid #8f7434;background:rgba(220,178,90,.07);color:var(--ink);font:inherit;cursor:pointer}
+.tcard:hover{background:rgba(220,178,90,.13)}.tcard .tf{display:flex}.tcard canvas{width:56px;height:56px;border-radius:50%;border:2px solid #1b2622;background:#24332d}.tcard canvas+canvas{margin-left:-14px}
+.tcard .nm{font-family:var(--font-display);font-size:19px}.tcard .ds{font-size:13.5px;color:var(--muted)}.tcard .go{font-size:13px;font-weight:800;color:var(--gold-2)}
+.tpast{display:flex;gap:12px;align-items:flex-start}.tacts{display:flex;flex-direction:column;gap:6px;flex:0 0 118px;position:sticky;top:64px}
+.tacts .b{display:flex;justify-content:space-between;align-items:center;min-height:44px}.tacts .b small{color:var(--muted)}.tacts .b.on{border-color:var(--gold);color:var(--gold-2);background:rgba(220,178,90,.12)}
+.tlist{flex:1;display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:6px}
+.tl{display:flex;align-items:center;gap:8px;min-height:50px;padding:6px 12px;text-align:left;border-radius:10px;border:1px solid var(--line);background:rgba(0,0,0,.2);color:var(--ink);font:inherit;cursor:pointer}
+.tl span{flex:1;display:flex;flex-direction:column}.tl b{font-size:15px}.tl small{font-size:12.5px;color:var(--muted)}.tl i{font-style:normal;color:var(--gold)}
+/* T-172c shop: two panes under the pinned top bar */
+.shophead .seg{display:flex;gap:4px}.shophead .seg .b{padding:8px 14px}.shophead .gold{margin:0 4px}
+.ksay{font-size:13px;color:#e8dcc0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}.ksay b{color:var(--gold);font-weight:600}
+.shop2{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:12px;min-height:0}
+.spl{display:flex;flex-direction:column;gap:8px;min-width:0}.stabs{display:flex;gap:5px}.stabs .b{flex:1 1 0;padding:8px 4px;font-size:13.5px;min-height:44px}
+.stabs .b.on{border-color:var(--gold);color:var(--gold-2);background:rgba(220,178,90,.12)}.stabs .b:disabled{opacity:.35}
+.slist,.spr{max-height:calc(var(--vh,100vh) - 190px);overflow:auto;overscroll-behavior:contain}
+#screen.inroom .sc.shopsc{max-height:calc(var(--rh,100vh)*.92)}#screen.inroom .shopsc .slist,#screen.inroom .shopsc .spr{max-height:calc(var(--rh,100vh)*.92 - 170px)}
+.slist{display:flex;flex-direction:column;gap:5px}
+.sit{display:grid;grid-template-columns:40px 1fr auto;gap:0 10px;align-items:center;min-height:52px;padding:5px 9px;text-align:left;border-radius:10px;border:1px solid var(--line);background:rgba(0,0,0,.2);color:var(--ink);font:inherit;cursor:pointer}
+.sit.on{border-color:var(--gold);background:rgba(220,178,90,.10)}.sit canvas{grid-row:span 2;width:40px;height:40px}.sit .nm{font-weight:700;font-size:15px}.sit .ds{font-size:12.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sit .rt{grid-row:1/span 2;grid-column:3;font-weight:800;color:var(--gold-2)}.sit .good{color:#8fd18a}.sit .bad{color:var(--bad)}.newb{color:var(--gold);font-size:11px}
+.spr{border:1px solid var(--line);border-radius:12px;background:rgba(0,0,0,.18);padding:10px;display:flex;flex-direction:column;gap:8px}
+.sbig{display:flex;gap:12px;align-items:flex-start}.sbig canvas{width:104px;height:104px;flex:0 0 104px;border-radius:12px;border:1px solid var(--line)}
+.sinfo{display:flex;flex-direction:column;gap:5px;min-width:0}.sinfo .nm{font-family:var(--font-display);font-size:22px}.sinfo .ds{font-size:13.5px;color:#cfd4c6}.sinfo>.b{align-self:flex-start;min-height:44px}
+.sqty{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.sqty .b{min-width:44px;min-height:44px}.sqty b{min-width:22px;text-align:center;font-size:18px}
+.swl{font-size:12.5px}.swho{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:6px}
+.swr{display:grid;grid-template-columns:36px 1fr auto auto;gap:0 8px;align-items:center;padding:5px 8px;border-radius:10px;border:1px solid var(--line);background:rgba(0,0,0,.2)}
+.swr canvas{width:36px;height:36px;border-radius:50%}.swr .nm{font-weight:700;font-size:14px;display:flex;flex-direction:column}.swr small{font-weight:500;color:var(--muted);font-size:12px}.swr .ds{font-weight:400;font-size:12px;color:var(--muted)}
+.swr .sg{font-size:12.5px}.swr .b{padding:6px 10px;font-size:13px;min-height:36px}.swno{font-size:12.5px;color:var(--muted);padding:8px;border:1px dashed var(--line);border-radius:10px;text-align:center}
+/* T-172c: in a painted room the shop's bar replaces the room bar and the keeper's bubble (one gold counter, nothing clipped) */
+#room.up .rsay{display:none}#room.up.shop .rtop{display:none}
+@media (max-width:600px){.shop2{grid-template-columns:1fr}.tpast{flex-direction:column}.tacts{flex-direction:row;position:static;flex:none;overflow-x:auto}}
 .li:disabled{opacity:.45;cursor:default}
 .li.on{border-color:var(--gold);background:rgba(220,178,90,.12)}
 .gslots{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}.gslot{font-size:12px;padding:5px 9px;min-height:0}.gslot b{color:var(--gold-2);margin-right:4px}
@@ -259,6 +299,8 @@ html.rot #toast{top:12px}
  #dpor{width:64px;height:64px}.dtext{font-size:15px}.dname{font-size:18px}.dbox{gap:12px;padding:10px 12px}
  .ov{padding-block:max(8px,env(safe-area-inset-top,0px)) max(8px,env(safe-area-inset-bottom,0px))}
  .sc{padding:14px 16px;gap:10px}.sc.wide{max-width:760px}
+ .shop2{gap:8px}.sbig canvas{width:84px;height:84px;flex-basis:84px}.sinfo .nm{font-size:19px}.swho{grid-template-columns:1fr}
+ #screen .sc>.row:last-child{bottom:-14px;margin:0 -16px -14px;padding:8px 16px 10px}.tophead{top:-14px;margin:-14px -16px 0;padding:8px 16px}.tophead h2{font-size:22px}.tophead .eyebrow{display:none}
  .ttitle{font-size:20px}.tbar{display:none}
  .sc .list{display:grid;grid-template-columns:1fr 1fr;gap:6px}.sc h2{font-size:24px}.sc p{margin:0}.sc .li{padding:6px 8px}.li canvas{width:40px;height:40px}
  .split .list{grid-template-columns:1fr}
@@ -900,6 +942,35 @@ const WICON={sword:'⚔',lance:'↟',bow:'➶',xbow:'➶',tome:'✦',staff:'✚'
 /* ================= BAG (shared convoy) ================= */
 const BAG={items:{},has(k){return (this.items[k]||0)>0;},add(k,n=1){this.items[k]=(this.items[k]||0)+n;},take(k,n=1){if(!this.has(k))return false;this.items[k]-=n;if(this.items[k]<=0)delete this.items[k];return true;}};
 
+/* ================= STORY LOOKS (T-170a R-160) =================
+   A hero can wear a story look over the class art: after mission `after` is won, until `until` is won, unless the
+   class is in `not` (it has its own art). Look only; class, stats and skills stay. */
+const HERO_LOOKS=[
+ {hero:'rowan',key:'hero_rowan_emberking',after:'m34',until:'m35',not:['embersovereign']},      // crowned (m35)
+ {hero:'rowan',key:'hero_rowan_wanderingking',after:'m35',not:['embersovereign']}               // exile, m36 until the Crown comes back (m52)
+];
+/* R-163 Legend tier (T-171a, 2026-12-04, Steven: "Build the legend tier"; story bible, Class trees). Six tier-3 classes promote
+   once more at level 25 with a relic (hidden until the relic is in the bag; used up like any class item); one Legend of each
+   kind per army (canPromote). Numbers drafted by Claude, tune in play. spr = the tier-3 body until the Legend art is wired. */
+for(const [id,n,from,sk,item,mv] of [
+ ['aegiscrown','Aegis of the Crown','kingsguard','crownaegis','shieldofsola'],
+ ['bladesovereign','Blade Sovereign','blademaster','sovereign','oathbladeshard'],
+ ['embersage','Ember Sage','archmage','cinders','dawnscale'],
+ ['dawnbringer','Dawnbringer','saint','dawn','sunstone'],
+ ['stormrider','Storm Rider','skymarshal','chainbolt','thunderbirdegg'],
+ ['phantom','Phantom','nightblade','phantom','crowmask']
+]){const f=CLS[from];CLS[id]={n,tier:4,legend:1,fam:f.fam,mt:f.mt,mv:f.mv,rng:f.rng.slice(),wt:f.wt.slice(),sk:f.sk.concat([sk]),
+  pb:[6,3,3,3,3,2],g:f.g.map(v=>v+5),look:Object.assign({},f.look),promo:[],from,spr:from};
+ f.promo=(f.promo||[]).concat([{to:id,lv:25,item,hidden:1,legend:1}]);}
+Object.assign(SK,{
+ crownaegis:{n:'Crown’s Aegis',kind:'passive',d:'While she stands, every ally takes 1 less damage from each hit (never below 1).'},
+ sovereign:{n:'Sovereign Flurry',kind:'passive',d:'Flurry becomes four strikes at 60% damage that ignore armor.'},
+ cinders:{n:'Cinders',kind:'passive',d:'Meteor leaves its 3×3 burning for 2 turns: a walker or rider standing there at the start of its turn takes fire damage. Flyers are safe.'},
+ dawn:{n:'Dawn',kind:'active',uses:1,tgt:'self',d:'Once per battle: every ally on the map is healed (heal power + half MAG) and cleansed of poison, burn, chill, freeze and roots.'},
+ chainbolt:{n:'Chain Lightning',kind:'passive',d:'After a hit, lightning jumps to up to 3 more enemies within 2 tiles of the target, each taking half of one strike.'},
+ phantom:{n:'Phantom Step',kind:'passive',d:'Every other attack from hiding leaves her hidden (the first, third, fifth...).'}
+});
+
 /* ================= T-167 TUTORIAL TEXT (data only; Steven or Brianna can reword any line here) =================
  COACH_M1: Sir Edric's lessons in mission 1 (R-157). Each step shows until its "done" fact is true, then the next shows.
   done: a fact name (or a list: any one of them). turn1: passed by once turn 2 starts.
@@ -1075,8 +1146,10 @@ const HERO_CAP={
 function promoList(r){const c=CLS[r.cls];const hc=r.hero&&HERO_CAP[r.hero];
  if(!hc||!hc.from.includes(r.cls))return c.promo||[];
  return (c.promo||[]).filter(p=>CLS[p.to].tier<3).concat(hc.to.map(to=>({to,lv:20,item:hc.item})));}
+// R-163 one Legend of each kind per army (T-171a)
+function legendTaken(to){return typeof CAMP!=='undefined'&&!!CAMP&&(CAMP.roster||[]).some(x=>x.cls===to);}
 function canPromote(r){const c=CLS[r.cls];const F=(typeof CAMP!=='undefined'&&CAMP&&CAMP.flags)||{};
- return promoList(r).filter(p=>r.lv>=p.lv&&(!p.hidden||BAG.has(p.item))&&(CLS[p.to].tier<3||F.tier3&&r.hero!=='rowan'));}   // R-120: tier 3 opens after m32; Rowan's line is fixed (Knight-Commander)
+ return promoList(r).filter(p=>r.lv>=p.lv&&(!p.hidden||BAG.has(p.item))&&(CLS[p.to].tier<3||F.tier3&&r.hero!=='rowan')&&!(p.legend&&legendTaken(p.to)));}   // R-120: tier 3 opens after m32; Rowan's line is fixed (Knight-Commander)
 
 /* ================= CAMPAIGN STATE ================= */
 let CAMP=null; // {roster:[], gold, bag, mi (next mission index), flags:{}, done:{}, feathers, act, place}
@@ -3098,19 +3171,21 @@ function hitDmg(a,d,o){
  if(d.defend)arm+=RULES.defend;
  if(alliesOf(d).some(x=>has(x,'guard')&&dist(x.r,x.c,o.dr,o.dc)===1))arm+=RULES.guard;
  if(!mag&&has(a,'pierce'))arm=Math.floor(arm/2);
- return halfWall(d,o.dr,o.dc,Math.max(1,Math.round(pow*multOf(a,d,o))-Math.max(0,arm)));   // R-095
+ if(has(a,'sovereign')&&has(a,'flurry'))arm=0;   // R-164 Blade Sovereign ignores armor
+ return crownCut(d,halfWall(d,o.dr,o.dc,Math.max(1,Math.round(pow*multOf(a,d,o))-Math.max(0,arm))));   // R-095
 }
 // R-095 Unbroken Wall (T-021b2): allies next to a unit whose wall is up (u.wall, until its side's next turn) take half damage
 function wallOn(d,r,c){return alliesOf(d).some(x=>x.wall&&!x.dead&&!x.gone&&dist(x.r,x.c,r,c)===1);}
 function halfWall(d,r,c,n){return wallOn(d,r,c)?Math.max(1,Math.floor(n/2)):n;}
 // T-077a (Brianna, option C): attacking reveals a hidden/revealed unit for the enemy's turn and its own next turn (counter 2)
-function revealOnAttack(a){if(a.hidden||a.revealed){a.hidden=false;a.revealed=2;}}
+function revealOnAttack(a){if(a.hidden&&has(a,'phantom')){a.phantomN=(a.phantomN||0)+1;if(a.phantomN%2)return;}   // R-164 Phantom: every other attack from hiding stays hidden
+ if(a.hidden||a.revealed){a.hidden=false;a.revealed=2;}}
 // at the start of its side's turn: count down; at 0 a Vanish unit hides again only with no enemy next to it
 function rehideTick(u){if(!u.revealed)return false;u.revealed--;if(u.revealed||!has(u,'vanish'))return false;
  if(G.units.some(e=>!e.dead&&!e.gone&&!friendly(e.side,u.side)&&dist(e.r,e.c,u.r,u.c)===1)){u.revealed=1;return false;}u.hidden=true;return true;}
 function hitsOf(a,d,o){
  if(o.sk==='twinfang')return {n:2,f:1};
- if(has(a,'flurry'))return {n:3,f:.6};
+ if(has(a,'flurry'))return {n:has(a,'sovereign')?4:3,f:.6};   // R-164 Blade Sovereign: four strikes
  return {n:stat(a,'spd')>=stat(d,'spd')+RULES.doubleSpd?2:1,f:1};
 }
 function knockInfo(a,d,ar,ac){if(!has(a,'knockback'))return null;const dr=Math.sign(d.r-ar),dc=Math.sign(d.c-ac);const nr=d.r+dr,nc=d.c+dc;
@@ -3151,6 +3226,7 @@ function resolveStrike(a,d,o={}){
   if(f.ctr.cancel){ev.push({t:'cancel',u:a});return {f,events:ev,msg:m+`; ${a.name}'s attack is cut short.`};}
   const R2=resolveStrike(a,d,Object.assign({},o,{noIaido:1}));R2.events=ev.concat([{t:'swing',a,d,sk:o.sk}],R2.events);R2.msg=m+'. '+R2.msg;R2.f=f;return R2;}
  for(let i=0;i<f.n;i++){d.hp-=f.per;ev.push({t:'hit',u:d,n:f.per,gap:f.n>1&&i<f.n-1});if(d.hp<=0||leaveCheck(d,a))break;}
+ if(f.n&&f.per>0)ev.push(...chainBolt(a,d,f.per));   // R-164 Storm Rider
  if(isFireHit(a)&&burnAt(d.r,d.c))ev.push({t:'burn',r:d.r,c:d.c});   // R-078
  let m=`${a.name} hits ${d.name} for ${f.total}`+(f.n>1?` (×${f.n})`:'');
  if((has(a,'drain')||has(a,'dread'))&&!a.dead){const hl=Math.floor(f.total/2);const was=a.hp;a.hp=Math.min(a.s.hp,a.hp+hl);ev.push({t:'drain',u:a,n:hl,was});}
@@ -3179,6 +3255,30 @@ function gainXP(u,n){
  r.xp+=n;u.xpGained=(u.xpGained||0)+n;
  while(r.xp>=RULES.xp.perLevel){r.xp-=RULES.xp.perLevel;const hp0=r.s.hp;const gains=levelUp(r);u.lv=r.lv;u.hp+=r.s.hp-hp0;LVQ.push({u,gains});ftext(u.x,u.y-62,'LEVEL UP!','#ffd36b',true);sfx('lvl');}
 }
+
+/* ---------- Legend powers (R-164, T-171b, 2026-12-04, Steven: "Build the legend tier"; numbers drafted by Claude) ---------- */
+// Aegis of the Crown: while she stands, her side takes 1 less from every hit (never below 1; a hit that does 0 stays 0)
+function crownCut(d,n){if(n<=1||!d)return n;return live().some(x=>has(x,'crownaegis')&&friendly(x.side,d.side))?n-1:n;}
+// Storm Rider: after a hit, up to 3 more enemies within 2 tiles of the target, nearest first (ties: row, then column),
+// each take half of one strike (at least 1). Returns strike events (hit, then leave/kill).
+function chainBolt(a,d,per){if(!has(a,'chainbolt'))return [];const ev=[],n=Math.max(1,Math.floor(per/2));
+ const T=live().filter(v=>v!==d&&!friendly(v.side,a.side)&&!isStill(v)&&hurtOK(a,v)&&dist(v.r,v.c,d.r,d.c)<=2)
+  .sort((x,y)=>dist(x.r,x.c,d.r,d.c)-dist(y.r,y.c,d.r,d.c)||x.r-y.r||x.c-y.c).slice(0,3);
+ for(const v of T){const k=crownCut(v,n);v.hp-=k;ev.push({t:'hit',u:v,n:k,chain:1});
+  if(leaveCheck(v,a))ev.push(resolveLeave(v,a));else if(v.hp<=0)ev.push({t:'kill',u:v,by:a,how:'hit'});}
+ return ev;}
+// Ember Sage: Meteor leaves its 3x3 burning (G.cinders, kept in a saved battle) for 2 rounds. A walker or rider standing on
+// it at the start of its side's turn takes RULES.fire.dmg, never below 1 HP (like poison). Rounds count at the player's turn.
+function addCinders(u,tiles){if(!has(u,'cinders'))return 0;G.cinders=(G.cinders||[]).filter(x=>!tiles.some(([r,c])=>r===x.r&&c===x.c));
+ for(const [r,c] of tiles)if(inMap(r,c))G.cinders.push({r,c,turns:2});return tiles.length;}
+function onCinders(r,c){return (G.cinders||[]).some(x=>x.r===r&&x.c===c);}
+function cinderTick(u){if(!u||u.dead||u.gone||isFlyer(u)||!onCinders(u.r,u.c)||u.hp<=1)return 0;const n=Math.min(RULES.fire.dmg,u.hp-1);u.hp-=n;return n;}
+function cinderAge(side){if(side==='B'&&G.cinders)G.cinders=G.cinders.filter(x=>--x.turns>0);}
+// Dawnbringer: every ally on the map healed (heal power + half MAG) and cleansed. Returns [{v,n}] for those it touched.
+function resolveDawn(u){const out=[];for(const v of live().filter(x=>friendly(x.side,u.side)&&!isStill(x))){
+  const n=Math.min(healAmt(u,'heal'),v.s.hp-v.hp),bad=(!v.deep&&v.poison)||v.burned||v.chilled||v.frozen||v.rooted;
+  v.hp+=n;if(!v.deep)v.poison=0;v.burned=0;v.chilled=0;v.frozen=0;v.rooted=0;if(n>0||bad)out.push({v,n});}
+ return out;}
 
 /* ================= ANIMATIONS ================= */
 // T-021d (2026-11-25): a bomb going off. s = size (1 = Big Bang's 3×3); tiles = the area, so every tile gets its own burst
@@ -3260,7 +3360,8 @@ async function strike(a,d,o={}){
  if(!sc&&!first)await animAttack(a,d,kind);
  const a0=a.hp,d0=d.hp,R=resolveStrike(a,d,o);a.vhp=a0;d.vhp=d0;   // HP bars show the old value until each hit lands
  for(const e of R.events){
-  if(e.t==='hit'){e.u.vhp=(e.u.vhp??e.u.hp)-e.n;hitFx(e.u,e.n);if(e.gap&&!sc)await wait(140);}
+  if(e.t==='hit'){if(e.chain){sfx('clang');ring(e.u.x,e.u.y,'#bfe3ff');parts(e.u.x,e.u.y-30,10,['#ffffff','#bfe3ff','#7fb8ff'],{spd:120,life:300,size:2});}   // R-164 Storm Rider's lightning
+   e.u.vhp=(e.u.vhp??e.u.hp)-e.n;hitFx(e.u,e.n);if(e.gap&&!sc)await wait(140);}
   else if(e.t==='drain'){e.u.vhp=Math.min(e.u.s.hp,(e.u.vhp??e.was)+e.n);ftext(e.u.x,e.u.y-56,'+'+e.n,'#c9f5b0');if(!sc&&!e.u.hidden)stillFx('fx_shade_burst',e.u.x,e.u.y+4,60,800);}   // T-088 painted drain
   else if(e.t==='knock'){const u=e.u,x0=u.x,y0=u.y,x1=e.c*TS+24,y1=e.r*TS+TS*.78;await tween(140,p=>{u.x=x0+(x1-x0)*p;u.y=y0+(y1-y0)*p;});place(u);}
   else if(e.t==='counter'){if(!sc){if(e.first){ftext(e.a.x,e.a.y-62,has(e.a,'moonless')?'Moonless Cut!':'Iaido!','#f3d488',true);FX.push({k:'boom',pic:'fx_iaido_x',still:1,pico:1,x:e.d.x,y:e.d.y-24,h:58,age:-180,life:480});await wait(120);}else await wait(180);await animAttack(e.a,e.d);}}
@@ -3435,9 +3536,9 @@ function skillPreview(u,k,t){ // tiles affected + per-unit effects for drawing
  if(d.area)return areaTiles(d.area,u.r,u.c);return [[t.r,t.c]];
 }
 function aoeDamage(u,k,tgt){if(!hurtOK(u,tgt))return 0;const d=SK[k],w=W(u);   // R-107   // R-100: ATK skills (Big Bang) use ATK + weapon might against DEF and full ground cover
- if(d.dmg==='atk')return halfWall(tgt,tgt.r,tgt.c,Math.max(1,Math.round((stat(u,'atk')+(w?w.mt:0))*(d.mult||1)*(isUndead(tgt)&&d.el==='fire'?1.5:1))-(stat(tgt,'def')+terDef(tgt,tgt.r,tgt.c)+(tgt.defend?3:0))));
+ if(d.dmg==='atk')return crownCut(tgt,halfWall(tgt,tgt.r,tgt.c,Math.max(1,Math.round((stat(u,'atk')+(w?w.mt:0))*(d.mult||1)*(isUndead(tgt)&&d.el==='fire'?1.5:1))-(stat(tgt,'def')+terDef(tgt,tgt.r,tgt.c)+(tgt.defend?3:0)))));   // R-164 Crown's Aegis
  const pow=stat(u,'mag')+(w&&w.wt==='tome'?w.mt:4);
- return halfWall(tgt,tgt.r,tgt.c,Math.max(1,Math.round(pow*(d.mult||1)*(isUndead(tgt)&&d.el==='fire'?1.5:1))-(stat(tgt,'res')+Math.floor(terDef(tgt,tgt.r,tgt.c)/2)+(tgt.defend?3:0))));}   // R-095
+ return crownCut(tgt,halfWall(tgt,tgt.r,tgt.c,Math.max(1,Math.round(pow*(d.mult||1)*(isUndead(tgt)&&d.el==='fire'?1.5:1))-(stat(tgt,'res')+Math.floor(terDef(tgt,tgt.r,tgt.c)/2)+(tgt.defend?3:0)))));}   // R-095, R-164
 // R-121 (T-075a): choosing a skill in the menu only aims it (info box + highlighted tiles); a second tap or Use confirms.
 function menuSkillStep(k,n){return SK[k]&&SK[k].kind==='active'?'aim':'none';}
 function aimSkill(u,k){G.aim={sk:k};G.target=null;const ts=skillTargets(u,k);if(SK[k].tgt==='self'&&ts.length)G.aim.t=ts[0];if(SK[k].tgt==='fallen'&&ts.length)G.aim.who=ts[0].fallen;}
@@ -3478,6 +3579,7 @@ async function useSkill(u,k,t){
    if(k!=='bigbang')for(const [r,c] of tiles)parts(c*TS+24,r*TS+26,8,d.el==='frost'?['#e8f6ff','#9fd3ff']:['#ffcf6a','#ff7a2e','#d9451f'],{spd:90,grav:-10,life:500});
    {let broke=false;for(const [r,c] of tiles){if(!inMap(r,c)||!isWallT(tile(r,c)))continue;const n=wallAoe(u,k),R=hitWall(r,c,n);if(!R)continue;ftext(c*TS+24,r*TS+TS*.78-48,'−'+n,'#ffd9cf',true);if(R.broke){broke=true;logm(TER[tile(r,c)]&&tile(r,c)==='G'?'The barred gate bursts open.':'The cracked wall crumbles into rubble.','B');}}if(broke){bakeTerrain();await gateCheck();}}   // R-073: blasts hit cracked walls
    for(const [r,c] of tiles){const v=unitAt(r,c);if(!v||v===u||!hurtOK(u,v))continue;const dmg=aoeDamage(u,k,v);   /* R-107 */v.hp-=dmg;hitFx(v,dmg);if(d.el==='frost')v.frozen=2;if(d.el==='fire'){v.burned=1;if(burnAt(r,c))burnFx(r,c);}if(!friendly(v.side,u.side))gainXP(u,6);}
+   if(k==='meteor'&&addCinders(u,tiles.filter(([r,c])=>inMap(r,c)))){for(const [r,c] of tiles)if(inMap(r,c))stillFx('fx_burnground',c*TS+24,r*TS+TS*.78+8,34,1500,.8);logm('The ground stays burning for 2 turns.','N');}   // R-164 Ember Sage
    await wait(300);for(const [r,c] of tiles){const v=unitAt(r,c);if(v&&leaveCheck(v,friendly(v.side,u.side)?null:u)){const Lv=resolveLeave(v,friendly(v.side,u.side)?null:u);await leaveFx(v,Lv.m,true);}else if(v&&v.hp<=0)await kill(v,friendly(v.side,u.side)?null:u,d.el==='fire'?'fire':'hit');}break;}
   case 'embersov':{sfx('fire');const ps4=poseSet(u);if(t.c*TS+24!==u.x)u.face=t.c*TS+24>u.x?1:-1;if(ps4)u.pose=ps4.wind;await wait(180);if(ps4)u.pose=ps4.hit;   // T-164 R-155: painted dragonfire bloom on the 3x3, golden heal on allies
    const tiles=areaTiles('sq3',t.r,t.c);FX.push({k:'glowcast',x:u.x,y:u.y-40,age:0,life:400});await wait(160);
@@ -3501,6 +3603,8 @@ async function useSkill(u,k,t){
    for(const [r,c] of areaTiles('sq3',t.r,t.c)){FX.push({k:'vine',x:c*TS+24,y:r*TS+38,age:-vi*70,life:900,seed:r*13+c});vi++;const v=unitAt(r,c);if(v&&!friendly(v.side,u.side)){v.rooted=2;n++;ftext(v.x,v.y-62,'Rooted','#c9f5b0');}}
    setTimeout(()=>{u.pose=null;},260);logm(`Roots seize ${n} foe${n===1?'':'s'}: they can't move on their next turn.`,u.side==='R'?'R':'B');gainXP(u,6*n);await wait(350);break;}
   case 'snare':{G.traps.push({r:t.r,c:t.c,side:u.side,lv:u.lv});sfx('tick');gainXP(u,8);break;}
+  case 'dawn':{sfx('holy');shake=4;const H=resolveDawn(u);for(const h of H){FX.push({k:'pillar',x:h.v.x,y:h.v.y,c:'holy',age:0,life:1000});if(h.n)ftext(h.v.x,h.v.y-48,'+'+h.n,'#c9f5b0',true);ring(h.v.x,h.v.y,'#fff3c4');}   // R-164 Dawnbringer
+   logm(`Dawn breaks over the field: ${H.length} all${H.length===1?'y':'ies'} healed and cleansed.`,'B');gainXP(u,10);await wait(500);break;}
   case 'sanctuary':{sfx('holy');FX.push({k:'pillar',x:u.x,y:u.y,c:'holy',age:0,life:1000});FX.push({k:'shock',x:u.x,y:u.y,s:110,age:0,life:900,c:'holy'});for(const [r,c] of areaTiles('sq3',u.r,u.c)){const a=unitAt(r,c);if(a&&friendly(a.side,u.side)){const amt=Math.min(healAmt(u,'heal'),a.s.hp-a.hp);a.hp+=amt;if(amt)ftext(a.x,a.y-48,'+'+amt,'#c9f5b0');}}gainXP(u,14);await wait(400);break;}
  }
  checkEnd();
@@ -3619,7 +3723,7 @@ function trackHp(){if(!G||!G.units)return;const W=((G.m&&G.m.onWin)||[]).filter(
 function resolveOnWin(m){const out=[];if(typeof G!=='undefined'&&G&&G.units)trackHp();const SC=(typeof G!=='undefined'&&G&&G.scratched)||{};
  for(const o of (m&&m.onWin)||[]){
   if(o.learn){const r=heroBy(o.learn.hero);if(r&&!r.sk.includes(o.learn.sk)){r.sk.push(o.learn.sk);out.push(`${HERO[o.learn.hero].n} learned ${SK[o.learn.sk].n}.`);}}
-  if(o.promote){const r=heroBy(o.promote.hero),to=o.promote.to;if(r&&r.cls!==to){const from=CLS[to].from;
+  if(o.promote){const r=heroBy(o.promote.hero),to=o.promote.to;if(r&&r.cls!==to&&!(CLS[r.cls]&&CLS[r.cls].legend)){const from=CLS[to].from;   // R-163: a Legend keeps its class
     for(let i=0;i<3&&from&&r.cls!==from;i++){const P=CLS[r.cls].promo||[];const nx=P.find(p=>p.to===from)||P.find(p=>(CLS[p.to].promo||[]).some(q=>q.to===from));
      const step=nx?nx.to:(r.cls==='militia'?'squire':null);if(!step)break;promote(r,step);}   // a Militia/Squire Rowan goes through Knight (a Banneret stays on his line)
     promote(r,to);out.push(`${HERO[o.promote.hero].n} is now ${CLS[to].n}.`);}}
@@ -3720,11 +3824,12 @@ async function startSide(side){trackHp();
   if(has(u,'regen')&&!u.burned&&u.hp<u.s.hp){const a=Math.min(5,u.s.hp-u.hp);u.hp+=a;ftext(u.x,u.y-48,'+'+a,'#c9f5b0');if(!u.hidden)stillFx('fx_regen',u.x,u.y+4,58,1000);}   // T-040b2 leaf spiral
   u.burned=0;
   {const cb=crownTick(u);if(cb){ftext(u.x,u.y-48,'−'+cb,'#ffb347');stillFx('fx_crownburn',u.x,u.y-34,30,760,.6);stillFx('fx_crown_embers',u.x,u.y-40,28,640);if(!(typeof fxImg==='function'&&fxImg('fx_crownburn')))parts(u.x,u.y-40,8,['#ffcf6a','#ff7a2e'],{spd:40,grav:-30,life:600});logm(`The Crown burns ${u.name} (−${cb}).`,'R');}}   // R-139
+  {const cn=cinderTick(u);if(cn){ftext(u.x,u.y-48,'−'+cn,'#ffb347');stillFx('fx_burnground',u.x,u.y+8,34,900,.8);logm(`${u.name} is burned by the cinders (−${cn}).`,u.side==='R'?'R':'B');if(leaveCheck(u)){ring(u.x,u.y,'#ff9a8a');logm(resolveLeave(u,null).m,'B');}}}   // R-164 Ember Sage
   {const P=poisonTick(u);if(P){if(P.n){ftext(u.x,u.y-48,'−'+P.n,'#c9a6ff');if(!u.hidden)stillFx('fx_poison',u.x,u.y+4,30,700);}if(P.left){ring(u.x,u.y,'#ff9a8a');logm(P.left.m,'B');}}}   // R-077
   for(const a of alliesOf(u))if(has(a,'aegis')&&dist(a.r,a.c,u.r,u.c)===1&&u.hp<u.s.hp){u.hp=Math.min(u.s.hp,u.hp+2);}
  }
  for(const u of live())u.countered=false;
- G.vines=G.vines.filter(v=>--v.turns>0||side!=='B');
+ G.vines=G.vines.filter(v=>--v.turns>0||side!=='B');cinderAge(side);
  ui();
  if(side==='G'){const WF=wakeFollowers('G');for(const u of WF){ftext(u.x,u.y-56,'Found!','#ffe9b0',true);ring(u.x,u.y,'#ffe9b0');logm(`${u.name} is found and follows.`,'B');}}   // R-134
  if(side==='R')await graveTick();
@@ -4131,6 +4236,7 @@ function draw(now){
  {const nx=G.started&&!G.over&&tideNext();if(nx&&nx.turn<=G.turn+1){const a=.18+.1*Math.sin(now/300);for(let c=0;c<G.cols;c++)if(tile(nx.row,c)==='Q')fillT(nx.row,c,`rgba(80,170,230,${a.toFixed(3)})`,'rgba(150,215,255,.8)');}}   // R-087 sand the tide floods next turn
  if(G.started&&!G.over&&G.m&&G.m.erupt){const a=.2+.12*Math.sin(now/220);for(const [r,c] of eruptGlow())fillT(r,c,`rgba(255,110,30,${a.toFixed(3)})`,'rgba(255,190,90,.85)');}   // R-105 crust that melts next turn
  if(G.started&&!G.over&&G.m&&G.m.levers&&G.inspect&&G.inspect.r!=null){const k=leverLinks(G.inspect.r,G.inspect.c);if(k){const a=.22+.1*Math.sin(now/250);for(const [r,c] of k.drain)fillT(r,c,`rgba(120,220,140,${a.toFixed(3)})`,'rgba(170,240,180,.85)');for(const [r,c] of k.flood)fillT(r,c,`rgba(70,140,255,${a.toFixed(3)})`,'rgba(150,200,255,.85)');for(const [r,c] of k.levers)fillT(r,c,`rgba(255,211,107,${a.toFixed(3)})`,'rgba(255,225,150,.9)');}}   // R-106 lever links
+ if(G.cinders&&G.cinders.length){const a=.22+.1*Math.sin(now/180);for(const x of G.cinders)fillT(x.r,x.c,`rgba(255,110,30,${a.toFixed(3)})`,'#ff8a3a');}   // R-164 Ember Sage cinders
  {const ms=liveMarks();if(ms.length){const a=.3+.14*Math.sin(now/220);g.save();g.lineWidth=2.5;for(const m of ms){for(const [r,c] of m.tiles)fillT(r,c,`rgba(255,70,30,${a.toFixed(3)})`,'#ff7a3a');
   const x=m.mid[1]*TS+TS/2,y=m.mid[0]*TS+TS/2;g.strokeStyle='rgba(255,235,200,.9)';g.beginPath();g.arc(x,y,12,0,7);g.moveTo(x-18,y);g.lineTo(x-6,y);g.moveTo(x+6,y);g.lineTo(x+18,y);g.moveTo(x,y-18);g.lineTo(x,y-6);g.moveTo(x,y+6);g.lineTo(x,y+18);g.stroke();}g.restore();}}   // R-082 marked areas glow (with a target mark) until they are hit
  const items=[];
@@ -5201,13 +5307,32 @@ function talkParty(){return new Set(CAMP.roster.filter(r=>r.hero&&!r.guest).map(
 function talksOpen(){const p=talkParty();return CAMPTALK.filter(t=>CAMP.done[t.after]&&t.who.every(w=>p.has(w)));}
 function talksNew(){return talksOpen().filter(t=>!CAMP.seen['ct_'+t.id]);}
 function talkMark(){const b=document.querySelector('#tbar [data-spot="talk"]');if(!b)return;const n=talksNew().length;let d=b.querySelector('.newdot');if(n&&!d){d=document.createElement('span');d.className='newdot';d.textContent=' ●';d.style.color='var(--gold-2)';b.appendChild(d);}else if(!n&&d)d.remove();}
+// T-172b R-161 (Steven 2026-12-04): new talks up front; heard ones in Past talks, by act (newest first)
+function talksPast(){return talksOpen().filter(t=>CAMP.seen['ct_'+t.id]);}
+function talkAct(t){const m=MISSIONS.find(x=>x.id===t.after);return m&&m.act||1;}
+function talksByAct(){const g={};for(const t of talksPast().reverse()){const a=talkAct(t);(g[a]=g[a]||[]).push(t);}
+ return Object.keys(g).map(Number).sort((a,b)=>b-a).map(a=>({act:a,talks:g[a]}));}
+const ACT_N=['','I','II','III','IV','V'];
 function openTalk(){
- const p=talkParty(),small=BANTER.filter(b=>CAMP.done[b.after]&&b.lines.every(l=>l.w==='narr'||p.has(l.w)));
- const render=()=>{const list=talksOpen().reverse().sort((x,y)=>(CAMP.seen['ct_'+x.id]?1:0)-(CAMP.seen['ct_'+y.id]?1:0)); // unread first, newest on top
-  show(`<div class="eyebrow">${esc(TOWNS[SCENE.key].name)}</div><h2>${esc(talkTitle(SCENE.key))}</h2><p class="muted">Sit with your companions. New conversations open as the journey goes on.</p>
-  ${list.length?`<div class="list">${list.map(t=>{const seen=CAMP.seen['ct_'+t.id],r=heroBy(t.who[0]);return `<button class="li ${seen?'':'on'}" data-t="${t.id}"><canvas width="96" height="96" data-rec="${r.uid}"></canvas><span class="nm">${esc(t.title)}</span><span class="ds">${t.who.map(w=>esc(HERO[w].n)).join(' and ')}</span><span class="rt">${seen?'':'New'}</span></button>`;}).join('')}</div>`:'<p class="obj">Nobody has much to say yet. Give it a battle or two.</p>'}
-  <div class="row">${small.length?'<button class="b" id="tkSmall">Small talk</button>':''}<button class="b gold" id="tkDone">Done</button></div>`,true);miniPortraits();
-  for(const b of scr.querySelectorAll('.li[data-t]'))b.onclick=async()=>{const t=CAMPTALK.find(x=>x.id===b.dataset.t);sfx('tick');hideScreen();await playSceneP(t.lines);CAMP.seen['ct_'+t.id]=1;saveCamp();talkMark();render();};
+ const p=talkParty(),small=BANTER.filter(b=>CAMP.done[b.after]&&b.lines.every(l=>l.w==='narr'||p.has(l.w)));let view='new',act=null;
+ const play=async t=>{sfx('tick');hideScreen();await playSceneP(t.lines);CAMP.seen['ct_'+t.id]=1;saveCamp();talkMark();render();};
+ const faces=t=>t.who.slice(0,2).map(w=>{const r=heroBy(w);return r?`<canvas width="96" height="96" data-rec="${r.uid}"></canvas>`:'';}).join('');
+ const render=()=>{const fresh=talksNew().reverse(),groups=talksByAct(),nPast=groups.reduce((n,g)=>n+g.talks.length,0);
+  if(view==='past'&&!nPast)view='new';
+  if(view==='new'){
+   show(`<div class="tophead"><div class="th"><div class="eyebrow">${esc(TOWNS[SCENE.key].name)}</div><h2>${esc(talkTitle(SCENE.key))}</h2></div>
+    ${nPast?`<button class="b" id="tkPast">Past talks · ${nPast}</button>`:''}${small.length?'<button class="b" id="tkSmall">Small talk</button>':''}<button class="b gold" id="tkDone">Done</button></div>
+    ${fresh.length?`<div class="muted tklab">New tonight · ${fresh.length}</div><div class="tcards">${fresh.map(t=>`<button class="tcard" data-t="${t.id}"><span class="tf">${faces(t)}</span><span class="nm">${esc(t.title)}</span><span class="ds">${t.who.map(w=>esc(HERO[w].n)).join(' and ')}</span><span class="go">Sit and listen</span></button>`).join('')}</div>`
+     :`<p class="obj">${nPast?'Nobody has much to say tonight. Past talks are there if you want to hear one again.':'Nobody has much to say yet. Give it a battle or two.'}</p>`}`,true);}
+  else{if(act==null||!groups.some(g=>g.act===act))act=groups[0].act;const cur=groups.find(g=>g.act===act);
+   show(`<div class="tophead"><button class="b" id="tkBack">Back</button><div class="th"><h2>Past talks</h2><div class="muted">Talks you have heard. Tap one to hear it again.</div></div><button class="b gold" id="tkDone">Done</button></div>
+    <div class="tpast"><div class="tacts">${groups.map(g=>`<button class="b${g.act===act?' on':''}" data-act="${g.act}"><span>Act ${ACT_N[g.act]||g.act}</span><small>${g.talks.length}</small></button>`).join('')}</div>
+    <div class="tlist">${cur.talks.map(t=>`<button class="tl" data-t="${t.id}"><span><b>${esc(t.title)}</b><small>${t.who.map(w=>esc(HERO[w].n)).join(' and ')} · after ${esc(missionById(t.after)?missionById(t.after).num:t.after)}</small></span><i aria-hidden="true">↻</i></button>`).join('')}</div></div>`,true);}
+  miniPortraits();
+  for(const b of scr.querySelectorAll('[data-t]'))b.onclick=()=>play(CAMPTALK.find(x=>x.id===b.dataset.t));
+  for(const b of scr.querySelectorAll('[data-act]'))b.onclick=()=>{act=+b.dataset.act;sfx('tick');render();};
+  const pa=$('#tkPast');if(pa)pa.onclick=()=>{view='past';sfx('tick');render();};
+  const bk=$('#tkBack');if(bk)bk.onclick=()=>{view='new';sfx('tick');render();};
   const sm=$('#tkSmall');if(sm)sm.onclick=async()=>{const pick=small[(CAMP.talkN=(CAMP.talkN||0)+1)%small.length];hideScreen();await playSceneP(pick.lines);saveCamp();render();};
   $('#tkDone').onclick=closePanel;};
  render();
@@ -5356,19 +5481,20 @@ function roomOpen(town,id){const P=roomPics(town,id);if(!P){roomPreload();return
  for(const b of el.querySelectorAll('[data-rt]'))b.onclick=()=>{sfx('tick');roomPanel(town,id,b.dataset.rt);};
  const h=el.querySelector('.rho');if(h)h.onclick=()=>{sfx('tick');roomPanelOpen();openKeeper();};
  return true;}
-function roomClose(){const el=$('#room');if(el){el.hidden=true;el.classList.remove('in','up');el.innerHTML='';}ROOM.key=ROOM.id=null;$('#tGold').textContent=CAMP.gold;saveCamp();}
+function roomClose(){const el=$('#room');if(el){el.hidden=true;el.classList.remove('in','up','shop');el.innerHTML='';}ROOM.key=ROOM.id=null;$('#tGold').textContent=CAMP.gold;saveCamp();}
 // a panel slides up over the lower room; the keeper's head stays above it and answers a buy or a sell
 function roomPanelOpen(){const el=$('#room');if(el)el.classList.add('up');scr.classList.add('inroom');}
 function roomPanel(town,id,tab){roomPanelOpen();if(tab==='heal')return openChapel();if(tab==='hire')return openTavern();   // T-A03c
  if(tab==='army')return openArmy(closePanel);if(tab==='talk')return openTalk();if(tab==='promote')return openYard();if(tab==='train')return openTrain(closePanel);   // T-A03d
+ {const el=$('#room');if(el)el.classList.add('shop');}   // T-172c: the shop's own top bar replaces the room bar and bubble
  openShop(town,id==='smith'?'gear':undefined);
  if(tab!=='buy'){const t=scr.querySelector(`[data-t="${tab}"]`);if(t)t.click();}}
 let ROOM_GOLD=null;
 if(typeof MutationObserver!=='undefined'&&typeof scr!=='undefined'){
  new MutationObserver(()=>{if(!ROOM.key)return;
-  if(scr.hidden){scr.classList.remove('inroom');const el=$('#room');if(el)el.classList.remove('up');const g=$('#rmGold');if(g)g.textContent=CAMP.gold;ROOM_GOLD=null;return;}
+  if(scr.hidden){scr.classList.remove('inroom');const el=$('#room');if(el)el.classList.remove('up','shop');const g=$('#rmGold');if(g)g.textContent=CAMP.gold;ROOM_GOLD=null;return;}
   roomPanelOpen();   // T-A03d: a panel shown again (after a camp talk scene) slides back up over the room
-  if(ROOM_GOLD!=null&&CAMP.gold!==ROOM_GOLD){const s=$('#rmSay'),kd=(ROOMS[roomKey(ROOM.key,ROOM.id)]||{}).kind;if(s)s.textContent=roomPick(kd==='chapel'?ROOM_SAY.heal:kd==='tavern'?ROOM_SAY.hire:CAMP.gold<ROOM_GOLD?ROOM_SAY.buy:ROOM_SAY.sell);}
+  if(ROOM_GOLD!=null&&CAMP.gold!==ROOM_GOLD){const s=$('#rmSay'),kd=(ROOMS[roomKey(ROOM.key,ROOM.id)]||{}).kind;if(s){s.textContent=roomPick(kd==='chapel'?ROOM_SAY.heal:kd==='tavern'?ROOM_SAY.hire:CAMP.gold<ROOM_GOLD?ROOM_SAY.buy:ROOM_SAY.sell);const ks=$('#kSay span');if(ks)ks.textContent=s.textContent;}}
   ROOM_GOLD=CAMP.gold;}).observe(scr,{attributes:true,attributeFilter:['hidden'],childList:true,subtree:true});}
 // rooms load with the town, so the first tap already finds them
 if(typeof interlude==='function'){const _il=interlude;interlude=function(k){const r=_il.apply(this,arguments);roomPreload();return r;};}
@@ -5453,6 +5579,13 @@ function shopBought(key,k){if(shopVisit(key).rare!==k)return;if(!CAMP.shopSold)C
  for(const o of Object.keys(CAMP.shopSold))if(o.startsWith(key+'|')&&o!==sk)delete CAMP.shopSold[o];(CAMP.shopSold[sk]=CAMP.shopSold[sk]||{})[k]=1;}
 // "New" badge: an item that appeared after the first visit (it has a `from`) and hasn't been seen in this town yet.
 function shopIsNew(key,k){const row=shopRows(key).find(r=>r.k===k);return !!(row&&row.from)&&!(CAMP.seen||{})['shop_'+key+'_'+k];}
+
+/* ---------- T-172c R-162 (Steven 2026-12-04): shop tabs and buying several ---------- */
+const SHOP_CATS=[['weapon','Weapons'],['armor','Armor'],['acc','Trinkets'],['use','Supplies']];
+function shopCat(k){const t=IT[k]&&IT[k].type;return t==='weapon'||t==='armor'||t==='acc'?t:'use';}   // tomes and staffs are weapons
+function shopCats(list){const have=new Set(list.map(shopCat));return SHOP_CATS.map(c=>c[0]).filter(c=>have.has(c));}
+function shopStartCat(list,fresh){const cs=shopCats(list);if(!cs.length)return 'use';const nw=cs.find(c=>list.some(k=>shopCat(k)===c&&fresh&&fresh.has(k)));return nw||cs[0];}
+function shopMaxQty(k,price,gold,rare){if(rare)return gold>=price?1:0;return Math.max(0,Math.min(9,Math.floor(gold/Math.max(1,price))));}
 
 /* ================= EMBER ASCENSION (T-022 option A, T-095, 2026-12-03) =================
    A short full-screen moment when a unit changes class: glow and reveal, ~4.5 s, tap anywhere to skip or close.
@@ -5591,6 +5724,8 @@ function rankItems(r,items,slot){return items.map((k,i)=>({k,i,g:gearGain(r,k,sl
 // small faces of who could use an item, best first (up to 4, then +N)
 function whoFaces(k){if(!SLOT_OF[IT[k].type])return '';const w=rankWearers(CAMP.roster.filter(r=>!r.guest),k).filter(x=>x.ok);if(!w.length)return '';
  return `<span class="whof">${w.slice(0,4).map(x=>`<canvas width="96" height="96" data-rec="${x.r.uid}" title="${esc(recName(x.r))}"></canvas>`).join('')}${w.length>4?`<i>+${w.length-4}</i>`:''}</span>`;}
+// T-172c: how many of the party can use a piece of gear and how many would gain from it; null for supplies
+function shopGainInfo(k){if(!SLOT_OF[IT[k].type])return null;const w=rankWearers(CAMP.roster.filter(r=>!r.guest),k);return {can:w.filter(x=>x.ok).length,gain:w.filter(x=>x.ok&&x.gain>0).length,list:w};}
 function gearLine(r){return ['w','a','x'].map(s=>`<span class="gq"><b>${{w:'Weapon',a:'Armor',x:'Acc.'}[s]}</b> ${r.eq[s]?esc(IT[r.eq[s]].n):'<span class="muted">—</span>'}</span>`).join('');}
 // Smithy "Gear" tab (owner 2026-11-24: show what's in the convoy and let me equip / take off gear right here).
 // Convoy items: tap one to put it on someone (with the stat comparison). Party: tap a slot to swap or take it off.
@@ -5613,35 +5748,54 @@ function wirePartyGear(render){for(const b of scr.querySelectorAll('[data-inv]')
 // T-078c: badges on the buy list: today's wares, a one-of rare find, a sale
 function shopBadge(key,k){const t=shopTag(key,k);return t==='rare'?' <b class="sbadge rare">Rare find</b>':t==='sale'?' <b class="sbadge sale">−25%</b>':t==='ware'?' <b class="sbadge ware">Today</b>':'';}
 function openShop(key,filter){
- let tab='buy',pick=null;const stock=shopStock(key,!!filter);if(!CAMP.seen)CAMP.seen={};const fresh=new Set(stock.filter(k=>shopIsNew(key,k)));for(const k of fresh)CAMP.seen['shop_'+key+'_'+k]=1;if(fresh.size)saveCamp();
- const sellPrice=k=>Math.floor(IT[k].price/2);
- const head=()=>`<div class="eyebrow">${esc(TOWNS[SCENE.key].name)}</div><h2>${filter?'Smithy':(townHasSmith(key)?'General Store':'Supplies')}</h2>`;
- const goldChip=()=>`<div class="gold" style="margin-left:auto"><i></i><span>${CAMP.gold}</span></div>`;
- const render=()=>{if(pick)return detail();
-  const keep=k=>!(IT[k].price>0);   // keepsake: starting gear with no shop price (2026-11-16, owner: shown, never sold)
-  const list=tab==='buy'?shopStock(key,!!filter):Object.keys(BAG.items).sort((a,b)=>keep(a)-keep(b));
-  const tabs=`<div class="row"><button class="b ${tab==='buy'?'gold':''}" data-t="buy">Buy</button><button class="b ${tab==='sell'?'gold':''}" data-t="sell">Sell</button><button class="b ${tab==='party'?'gold':''}" data-t="party">Gear</button>${goldChip()}</div>`;
-  const body=tab==='party'?partyGear():`<p class="muted" style="font-size:12.5px">Tap an item to compare it on your party, then confirm.</p><div class="list">${list.length?list.map(k=>{const it=IT[k],price=tab==='buy'?shopPrice(key,k):sellPrice(k),ks=tab==='sell'&&keep(k);const own=BAG.items[k]||0;const eq=CAMP.roster.filter(r=>r.eq.w===k||r.eq.a===k||r.eq.x===k).length;
-   const users=SLOT_OF[it.type]?CAMP.roster.filter(r=>!r.guest&&canWear(r,k)).length:-1;
-   return `<button class="li" data-k="${k}"><canvas width="96" height="96" data-item="${k}"></canvas><span class="nm">${esc(it.n)}${tab==='buy'&&fresh.has(k)?' <b style="color:var(--gold,#e8b84a);font-size:11px">NEW</b>':''}${tab==='buy'?shopBadge(key,k):''}</span><span class="ds">${esc(itemDesc(k))}${own?` · have ${own}`:''}${eq?` · ${eq} equipped`:''}${users===0?' · <b style="color:var(--bad)">nobody can use</b>':''}${tab==='buy'&&users>0?whoFaces(k):''}</span><span class="rt" ${tab==='buy'&&CAMP.gold<price?'style="opacity:.45"':''}>${ks?'<span class="muted" style="font-size:12px">Keepsake</span>':(tab==='buy'&&price<it.price?`<s class="muted" style="font-size:11px">${it.price}</s> `:'')+price+'g'}</span></button>`;}).join(''):'<p class="muted">Nothing to sell.</p>'}</div>`;
-  show(`${head()}${tabs}${body}<div class="row"><button class="b gold" id="spDone">Done</button></div>`,true);itemIcons();miniPortraits();
-  for(const b of scr.querySelectorAll('[data-t]'))b.onclick=()=>{tab=b.dataset.t;sfx('tick');render();};
-  for(const b of scr.querySelectorAll('.li[data-k]'))b.onclick=()=>{pick=b.dataset.k;sfx('tick');render();};
-  if(tab==='party')wirePartyGear(render);
-  $('#spDone').onclick=closePanel;};
- const detail=()=>{const k=pick,it=IT[k],slot=SLOT_OF[it.type],buying=tab==='buy',price=buying?shopPrice(key,k):sellPrice(k),afford=CAMP.gold>=price,own=BAG.items[k]||0;
-  const rows=slot?rankWearers(CAMP.roster.filter(x=>!x.guest),k).map(({r,ok},i,arr)=>{const cur=r.eq[slot],same=cur===k;
-   const div=!ok&&(i===0||arr[i-1].ok)?`<div class="cantdiv">Can’t use</div>`:'';
-   return div+`<div class="li${ok?'':' cant'}" style="cursor:default;grid-template-columns:48px 1fr auto"><canvas width="96" height="96" data-rec="${r.uid}"></canvas><span class="nm">${esc(recName(r))} <span class="lv">${esc(CLS[r.cls].n)}</span></span>
-    <span class="ds">${ok?`Now: ${cur?esc(IT[cur].n):'nothing'}${same?' (same item)':''}<br>${same?'':gearCmp(r,k,slot)}`:`<b class="canttag">Can’t use</b> <span class="muted">${esc(CLS[r.cls].n)}s don’t use ${esc(it.wt?it.wt+'s':it.type)}</span>`}</span>
-    <span class="rt">${buying&&ok&&!same?`<button class="b" data-eq="${r.uid}" ${afford?'':'disabled'} style="padding:6px 10px;font-size:12.5px">Buy &amp; equip</button>`:''}</span></div>`;}).join(''):'';
-  show(`${head()}<div class="row" style="align-items:center"><span class="eyebrow">${buying?'Buy':'Sell'}</span>${goldChip()}</div>
-   <div class="li" style="cursor:default"><canvas width="96" height="96" data-item="${k}"></canvas><span class="nm">${esc(it.n)}${buying?shopBadge(key,k):''}</span><span class="ds">${esc(itemDesc(k))}${own?` · you have ${own}`:''}</span><span class="rt">${!buying&&!(IT[k].price>0)?'Keepsake':price+'g'}</span></div>
-   <div class="row"><button class="b" id="spBack">Back</button>${buying?`<button class="b gold" id="spOk" ${afford?'':'disabled'}>${afford?`Buy for ${price}g`:'Not enough gold'}</button>`:(IT[k].price>0?`<button class="b gold" id="spOk" ${own?'':'disabled'}>Sell for ${price}g</button>`:`<button class="b" id="spOk" disabled>Keepsake – can’t be sold</button>`)}</div>
-   ${slot?`<h3 style="margin:4px 0 0">${buying?'On your party':'Who could wear it'}</h3><div class="list">${rows}</div>`:''}`,true);itemIcons();miniPortraits();
-  $('#spBack').onclick=()=>{pick=null;sfx('tick');render();};
-  $('#spOk').onclick=()=>{if(buying){if(CAMP.gold<price)return;CAMP.gold-=price;BAG.add(k);shopBought(key,k);toast(`Bought ${it.n}. It’s in the convoy.`);if(shopTag(key,k)==='rare')pick=null;}else{if(!(IT[k].price>0)||!BAG.take(k))return;CAMP.gold+=price;toast(`Sold ${it.n} for ${price}g.`);if(!BAG.has(k))pick=null;}sfx('coin');saveCamp();render();};
-  for(const b of scr.querySelectorAll('[data-eq]'))b.onclick=()=>{const r=recBy(+b.dataset.eq);if(CAMP.gold<price)return;CAMP.gold-=price;shopBought(key,k);const old=r.eq[slot];if(old)BAG.add(old);r.eq[slot]=k;sfx('coin');toast(`${recName(r)} now has the ${it.n}.`+(old?` The ${IT[old].n} is in the convoy`+(IT[old].price>0?' (sell it on the Sell tab).':' as a keepsake.'):''),3200);saveCamp();render();};};
+ // T-172c R-162 (Steven 2026-12-04, "Redesign is good"): one screen, two panes. Pinned top bar (title, keeper's line in a room,
+ // Buy/Sell/Gear, one gold counter, Done); left: tabs (Weapons, Armor, Trinkets, Supplies) over the item list; right: the picked
+ // item big, its stats and Buy, then who gains (Equip = buy and hand over) or, for supplies, how many to buy.
+ let tab='buy',pick=null,cat=null,qty=1;const stock=shopStock(key,!!filter);if(!CAMP.seen)CAMP.seen={};const fresh=new Set(stock.filter(k=>shopIsNew(key,k)));for(const k of fresh)CAMP.seen['shop_'+key+'_'+k]=1;if(fresh.size)saveCamp();
+ const sellPrice=k=>Math.floor(IT[k].price/2),keep=k=>!(IT[k].price>0);   // keepsake: starting gear with no shop price (2026-11-16, owner: shown, never sold)
+ const title=filter?'Smithy':(townHasSmith(key)?'General Store':'Supplies');
+ const say=()=>{const s=typeof ROOM!=='undefined'&&ROOM.key&&$('#rmSay');if(!s)return '';const who=s.previousElementSibling&&s.previousElementSibling.tagName==='B'?s.previousElementSibling.textContent:'';return `<div class="ksay" id="kSay">${who?`<b>${esc(who)}</b> `:''}<span>${esc(s.textContent)}</span></div>`;};
+ const top=()=>`<div class="tophead shophead"><div class="th"><div class="eyebrow">${esc(TOWNS[SCENE.key].name)}</div><h2>${title}</h2>${say()}</div>
+  <div class="seg">${[['buy','Buy'],['sell','Sell'],['party','Gear']].map(([t,n])=>`<button class="b ${tab===t?'gold':''}" data-t="${t}">${n}</button>`).join('')}</div>
+  <div class="gold"><i></i><span>${CAMP.gold}</span></div><button class="b gold" id="spDone">Done</button></div>`;
+ const render=()=>{
+  if(tab==='party'){show(`${top()}${partyGear()}`,true);scr.firstElementChild.classList.add('shopsc');itemIcons();miniPortraits();wire();wirePartyGear(render);return;}
+  const buying=tab==='buy',all=buying?shopStock(key,!!filter):Object.keys(BAG.items).sort((a,b)=>keep(a)-keep(b));
+  const cats=shopCats(all);if(!cat||!cats.includes(cat))cat=shopStartCat(all,buying?fresh:null);
+  // gear someone gains from first, nobody-can-use last
+  const rank=k=>{if(!buying)return 0;const g=shopGainInfo(k);return !g?0:g.gain?0:g.can?1:2;},list=all.filter(k=>shopCat(k)===cat).map((k,i)=>[k,i]).sort((x,y)=>rank(x[0])-rank(y[0])||x[1]-y[1]).map(x=>x[0]);if(!pick||!list.includes(pick)){pick=list[0]||null;qty=1;}
+  const rows=list.map(k=>{const it=IT[k],price=buying?shopPrice(key,k):sellPrice(k),gi=shopGainInfo(k),own=BAG.items[k]||0;
+   const sub=gi?(gi.can===0?'<b class="bad">Nobody can use</b>':gi.gain?`<span class="good">${gi.gain===1?'1 hero gains':gi.gain+' heroes gain'}</span>`:'Nobody gains'):esc(itemDesc(k));
+   return `<button class="sit${k===pick?' on':''}" data-k="${k}"><canvas width="96" height="96" data-item="${k}"></canvas><span class="nm">${esc(it.n)}${buying&&fresh.has(k)?' <b class="newb">NEW</b>':''}${buying?shopBadge(key,k):''}</span><span class="ds">${sub}${own&&!buying?` · ×${own}`:''}</span><span class="rt">${!buying&&keep(k)?'<small>Keepsake</small>':price+'g'}</span></button>`;}).join('');
+  show(`${top()}<div class="shop2"><div class="spl"><div class="stabs">${SHOP_CATS.map(([c,n])=>`<button class="b${c===cat?' on':''}" data-c="${c}" ${cats.includes(c)?'':'disabled'}>${n}</button>`).join('')}</div>
+   <div class="slist">${rows||`<p class="muted">${buying?'Nothing here today.':'Nothing to sell.'}</p>`}</div></div><div class="spr">${pick?detail(pick,buying):''}</div></div>`,true);
+  scr.firstElementChild.classList.add('shopsc');itemIcons();miniPortraits();wire();
+  const sel=scr.querySelector('.sit.on');if(sel&&sel.scrollIntoView)sel.scrollIntoView({block:'nearest'});};
+ const detail=(k,buying)=>{const it=IT[k],slot=SLOT_OF[it.type],price=buying?shopPrice(key,k):sellPrice(k),own=BAG.items[k]||0,rare=buying&&shopTag(key,k)==='rare';
+  const eqd=CAMP.roster.filter(r=>r.eq.w===k||r.eq.a===k||r.eq.x===k).length;
+  let act='';
+  if(buying&&!slot){const mx=shopMaxQty(k,price,CAMP.gold,rare);qty=Math.max(1,Math.min(qty,mx||1));
+   act=`<div class="sqty">${rare?'':`<span class="muted">How many</span><button class="b" id="spMinus" aria-label="One fewer" ${qty>1?'':'disabled'}>−</button><b>${qty}</b><button class="b" id="spPlus" aria-label="One more" ${qty<mx?'':'disabled'}>+</button>`}
+    <button class="b gold" id="spOk" ${mx?'':'disabled'}>${mx?`Buy ${qty>1?qty+' ':''}for ${price*qty}g`:'Not enough gold'}</button></div>`;}
+  else if(buying)act=`<button class="b gold" id="spOk" ${CAMP.gold>=price?'':'disabled'}>${CAMP.gold>=price?`Buy for ${price}g`:'Not enough gold'}</button>`;
+  else act=keep(k)?`<button class="b" disabled>Keepsake – can’t be sold</button>`:`<button class="b gold" id="spOk" ${own?'':'disabled'}>Sell for ${price}g</button>`;
+  let who='';
+  if(slot){const gi=shopGainInfo(k),ok=gi.list.filter(x=>x.ok),no=gi.list.filter(x=>!x.ok);
+   who=`<div class="muted swl">${!ok.length?'':buying?'Who gains · Equip buys it and hands it over':'Who could wear it'}</div><div class="swho">${ok.map(({r})=>{const cur=r.eq[slot],same=cur===k;
+    return `<div class="swr"><canvas width="96" height="96" data-rec="${r.uid}"></canvas><span class="nm">${esc(recName(r))} <small>${esc(CLS[r.cls].n)}</small><span class="ds">Now: ${cur?esc(IT[cur].n):'nothing'}</span></span><span class="sg">${same?'<small>Has it</small>':gearCmp(r,k,slot)}</span>${buying&&!same?`<button class="b" data-eq="${r.uid}" ${CAMP.gold>=price?'':'disabled'}>Equip</button>`:''}</div>`;}).join('')}
+    ${no.length?`<div class="swno">${!ok.length?'Nobody in your party can use '+esc(it.wt?it.wt+'s':'this'):no.length===1?esc(recName(no[0].r))+' can’t use it':no.length+' more can’t use '+esc(it.wt?it.wt+'s':'it')}</div>`:''}</div>`;}
+  return `<div class="sbig"><canvas width="96" height="96" data-item="${k}"></canvas><div class="sinfo"><div class="nm">${esc(it.n)}${buying?shopBadge(key,k):''}</div><div class="ds">${esc(itemDesc(k))}</div><div class="muted">${own?`In the convoy: ${own}`:''}${eqd?`${own?' · ':''}${eqd} equipped`:''}</div>${act}</div></div>${who}`;};
+ const wire=()=>{
+  for(const b of scr.querySelectorAll('[data-t]'))b.onclick=()=>{tab=b.dataset.t;pick=null;cat=null;sfx('tick');render();};
+  for(const b of scr.querySelectorAll('[data-c]'))b.onclick=()=>{cat=b.dataset.c;pick=null;sfx('tick');render();};
+  for(const b of scr.querySelectorAll('.sit[data-k]'))b.onclick=()=>{pick=b.dataset.k;qty=1;sfx('tick');render();};
+  $('#spDone').onclick=closePanel;
+  const mi=$('#spMinus'),pl=$('#spPlus');if(mi)mi.onclick=()=>{qty--;sfx('tick');render();};if(pl)pl.onclick=()=>{qty++;sfx('tick');render();};
+  const ok=$('#spOk');if(ok)ok.onclick=()=>{const k=pick,it=IT[k];if(tab==='buy'){const price=shopPrice(key,k),n=SLOT_OF[it.type]?1:qty;if(CAMP.gold<price*n)return;
+    CAMP.gold-=price*n;BAG.add(k,n);shopBought(key,k);toast(n>1?`Bought ${n} × ${it.n}. They’re in the convoy.`:`Bought ${it.n}. It’s in the convoy.`);qty=1;}
+   else{if(keep(k)||!BAG.take(k))return;const price=sellPrice(k);CAMP.gold+=price;toast(`Sold ${it.n} for ${price}g.`);}
+   sfx('coin');saveCamp();render();};
+  for(const b of scr.querySelectorAll('[data-eq]'))b.onclick=()=>{const k=pick,it=IT[k],slot=SLOT_OF[it.type],price=shopPrice(key,k),r=recBy(+b.dataset.eq);if(CAMP.gold<price)return;CAMP.gold-=price;shopBought(key,k);const old=r.eq[slot];if(old)BAG.add(old);r.eq[slot]=k;sfx('coin');toast(`${recName(r)} now has the ${it.n}.`+(old?` The ${IT[old].n} is in the convoy`+(IT[old].price>0?' (sell it on the Sell tab).':' as a keepsake.'):''),3200);saveCamp();render();};};
  render();
 }
 
@@ -5745,12 +5899,18 @@ const imgOK=im=>im&&im.complete&&im.naturalWidth>0;
 const BOSS_ART={lichgen:'boss_lichgeneral',tala:'hero_tala',kael:'boss_kael_crown'};   // art thread 2026-12-03: Crowned Kael (Act IV) uses his painted body
 const bossKey=t=>BOSS_ART[t]||'boss_'+t;
 // T-100 tier-3 fallback (kept above spriteFor so tests that cut spriteFor out up to "// draw" still parse)
-function t3Back(u,mine){const c=CLS[u.cls];if(!c||c.tier!==3||!c.from)return null;const f=c.from;
+function t3Back(u,mine){const c=CLS[u.cls];if(!c||!c.from)return null;const f=c.from;
+ if(c.tier===4){if(!mine)return null;const p=SPR['hero_'+u.hero+'_'+f];return p&&imgOK(p.map)?'hero_'+u.hero+'_'+f:t3Back({hero:u.hero,cls:f},true);}   // R-163 a hero Legend: own tier-3 form, else tier 2
+ if(c.tier!==3)return null;
  if(mine){const h=SPR['hero_'+u.hero];if(h&&h.cls===f&&imgOK(h.map))return 'hero_'+u.hero;const p=SPR['hero_'+u.hero+'_'+f];return p&&imgOK(p.map)?'hero_'+u.hero+'_'+f:null;}
  const g=SPR['cls_'+f];if(g&&imgOK(g.map))return 'cls_'+f;const s=CLS[f]&&CLS[f].spr;return s&&SPR['cls_'+s]&&imgOK(SPR['cls_'+s].map)?'cls_'+s:null;}
+// T-170a R-160: a story look (HERO_LOOKS in 20_data.js) over the class art, e.g. Rowan as the Ember King; null when none applies
+function heroLook(u){if(!u||!u.hero||typeof HERO_LOOKS==='undefined'||typeof CAMP==='undefined'||!CAMP||!CAMP.done)return null;
+ for(const L of HERO_LOOKS)if(L.hero===u.hero&&CAMP.done[L.after]&&!(L.until&&CAMP.done[L.until])&&!(L.not||[]).includes(u.cls)&&SPR[L.key]&&imgOK(SPR[L.key].map))return L.key;
+ return null;}
 function spriteFor(u){
  if(!u)return null;
- if(u.hero){const h=SPR['hero_'+u.hero];if(h&&h.cls===u.cls&&imgOK(h.map))return h;
+ if(u.hero){const lk=heroLook(u);if(lk)return SPR[lk];const h=SPR['hero_'+u.hero];if(h&&h.cls===u.cls&&imgOK(h.map))return h;
   const p=SPR['hero_'+u.hero+'_'+u.cls];if(p&&imgOK(p.map))return p;
   const k=typeof t3Back==='function'&&t3Back(u,true);if(k)return SPR[k];}   // promoted: the hero's own art for that class; T-100: tier 3 without it -> the hero's tier-2 form
  if(u.tag){const b=SPR[bossKey(u.tag)];if(b&&b.cls===u.cls&&imgOK(b.map))return b;}   // T-035: named enemies (Morrow, Skarn, Mother Raven); T-127: side-B tagged units too (Egg Clutch = boss_clutch)
@@ -5865,7 +6025,7 @@ function animFetch(k){if(ANIM_RAW[k]||(SPR[k]&&SPR[k].anim))return Promise.resol
  const r={};r.p=new Promise(res=>{r.res=res;const el=document.createElement('script');el.src='anim/'+k+'.js';
   el.onerror=()=>{delete ANIM_REQ[k];res();};document.head.appendChild(el);});ANIM_REQ[k]=r;return r.p;}
 // animKeyOf: T-100 tier-3 fallback via t3Back (one line on purpose: art tests cut it out line by line)
-function animKeyOf(u){if(!u)return null;if(u.hero){const h=SPR['hero_'+u.hero];if(h&&h.cls===u.cls)return 'hero_'+u.hero;if(SPR['hero_'+u.hero+'_'+u.cls])return 'hero_'+u.hero+'_'+u.cls;const k=typeof t3Back==='function'&&t3Back(u,true);if(k)return k;}if(u.tag&&u.side!=='B'){const b=SPR[bossKey(u.tag)];if(b&&b.cls===u.cls)return bossKey(u.tag);}const c=CLS[u.cls];if(!SPR['cls_'+u.cls]&&!(c&&c.spr)){const k=typeof t3Back==='function'&&t3Back(u,false);if(k)return k;}return 'cls_'+(c&&c.spr&&!SPR['cls_'+u.cls]?c.spr:u.cls);}
+function animKeyOf(u){if(!u)return null;if(u.hero){const lk=typeof heroLook==='function'&&heroLook(u);if(lk)return lk;const h=SPR['hero_'+u.hero];if(h&&h.cls===u.cls)return 'hero_'+u.hero;if(SPR['hero_'+u.hero+'_'+u.cls])return 'hero_'+u.hero+'_'+u.cls;const k=typeof t3Back==='function'&&t3Back(u,true);if(k)return k;}if(u.tag&&u.side!=='B'){const b=SPR[bossKey(u.tag)];if(b&&b.cls===u.cls)return bossKey(u.tag);}const c=CLS[u.cls];if(!SPR['cls_'+u.cls]&&!(c&&c.spr)){const k=typeof t3Back==='function'&&t3Back(u,false);if(k)return k;}return 'cls_'+(c&&c.spr&&!SPR['cls_'+u.cls]?c.spr:u.cls);}
 function animNeed(){const ks=new Set();if(typeof G==='undefined'||!G)return [];
  for(const u of G.units||[]){const k=animKeyOf(u);if(k)ks.add(k);}
  let txt='';try{txt=JSON.stringify(G.m||{});}catch(e){}
@@ -5915,7 +6075,7 @@ function mapLoad(k){if(!k)return Promise.resolve();MAP_WANT=k;
 // 2026-12-02 (Brianna: promoted heroes must stay recognizable): a promoted hero whose form has no face picture of its own
 // (head swaps, or no hero form at all, e.g. Rowan as Squire) showed the generic class face; use the hero's own face instead.
 function faceOf(u){const S=typeof spriteFor==='function'?spriteFor(u):null,ok=im=>im&&im.complete&&im.naturalWidth;
- if(u&&u.hero){const own=S&&S===SPR['hero_'+u.hero+'_'+u.cls]||S===SPR['hero_'+u.hero];if(own&&ok(S.face))return S.face;
+ if(u&&u.hero){const lk=heroLook(u),own=S&&(S===SPR['hero_'+u.hero+'_'+u.cls]||S===SPR['hero_'+u.hero]||lk&&S===SPR[lk]);if(own&&ok(S.face))return S.face;
   const H=SPR['hero_'+u.hero];if(H&&ok(H.face))return H.face;}
  return S&&ok(S.face)?S.face:null;}
 
