@@ -12,7 +12,7 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
 <script>
-window.EC_VERSION="32672902b2";window.EC_BUILT="Dec 4, 11:35 am";
+window.EC_VERSION="d767aaa271";window.EC_BUILT="Dec 4, 1:25 pm";
 if("serviceWorker" in navigator){addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})})}
 (function(){var shown=false;function check(){if(shown||!navigator.onLine)return;
 fetch("version.txt?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(v){v=(v||"").trim();
@@ -2345,7 +2345,33 @@ const ROOMS={
  silverwood_chapel:{n:'Moon Shrine',keeper:'ithiel',who:'Ithiel Moonwell',hello:['The moonwater remembers how a body should be.','Rest here, friends of the wood.'],kind:'chapel',hol:[6,20,12,45]},
  deepforge_chapel:{n:'Shrine of the Anvil',keeper:'orsk',who:'Father Orsk Coalbrow',hello:['Broken things can be mended. Ask any smith.','The mountain’s fire heals as well as it burns.'],kind:'chapel'},
  skyreach_chapel:{n:'Chapel',keeper:'aveline',who:'Mother Aveline Skye',hello:['The wind brought you here. Let it carry the pain away.','Mind the edge. We’ve lost cots to the sky before.'],kind:'chapel'},
- cinderhold_chapel:{n:'Chapel',keeper:'edda',who:'Chaplain Edda Varne',hello:['Wounded to the left, prayers to the right.','The fort holds because its people do. Come in.'],kind:'chapel'}
+ cinderhold_chapel:{n:'Chapel',keeper:'edda',who:'Chaplain Edda Varne',hello:['Wounded to the left, prayers to the right.','The fort holds because its people do. Come in.'],kind:'chapel'},
+ // T-A03d (2026-12-04, Steven "paint away"): batch 3, every town's barracks, talk spot and yard; the sergeant or range master is
+ // painted in. Talk spots have no keeper: the party gathers there, so the line under the painting is the place, not a person.
+ hollowmere_army:{n:'Keep Barracks',keeper:'corwin',who:'Sergeant Corwin Dace',hello:['Bunks are made, boots are polished. Mostly.','Sir Edric says you lot are mine when you’re not his. Line up.'],kind:'army'},
+ hollowmere_talk:{n:'Village Well',hello:['Cold water, warm stones. Your companions gather round the well.','The bucket creaks. Someone has a story to tell.'],kind:'talk'},
+ hollowmere_yard:{n:'Drill Ground',keeper:'mags',who:'Old Mags Tolliver',hello:['Shields up! I’ve seen goats hold a line better.','Thirty years a pikewoman. Let’s see what you’ve got.'],kind:'yard'},
+ brackenford_army:{n:'Barracks',keeper:'ottilie',who:'Sergeant Ottilie Crane',hello:['City Watch barracks. Sign the roll and mind the mud.','Your lot again? Cots are at the back.'],kind:'army'},
+ brackenford_talk:{n:'Fountain',hello:['The fountain splashes. The square is quiet for once.','Coins glint in the water. Your companions find a bench.'],kind:'talk'},
+ brackenford_yard:{n:'Training Yard',keeper:'desmond',who:'Master-at-Arms Desmond Vale',hello:['Footwork first, swordwork second. Always.','The tourney knights train here. So can you.'],kind:'yard'},
+ camp_army:{n:'Tents',keeper:'abel',who:'Quartermaster Abel Flint',hello:['Blankets, boots, bedrolls. Sign for them.','Every tent pegged and every name counted.'],kind:'army'},
+ camp_talk:{n:'Campfire',hello:['The fire crackles. Your companions draw close to the warmth.','Someone puts the kettle on. It’s a night for talking.'],kind:'talk'},
+ camp_yard:{n:'Drill Ground',keeper:'hettie',who:'Sergeant Hettie Marsh',hello:['On the road or not, we drill at dusk.','Again! Slower is smoother, smoother is faster.'],kind:'yard'},
+ tower_army:{n:'Tents',keeper:'abel',who:'Quartermaster Abel Flint',hello:['Keep your boots off the ground. The fen creeps in.','Dry socks are worth more than gold out here.'],kind:'army'},
+ tower_talk:{n:'Campfire',hello:['The fire hisses in the damp air. The tower looms in the mist.','Frogs sing in the reeds. Your companions sit close.'],kind:'talk'},
+ tower_yard:{n:'Drill Ground',keeper:'hettie',who:'Sergeant Hettie Marsh',hello:['Mud makes you strong. Or it drowns you. Drill!','Watch your footing. The tower won’t wait.'],kind:'yard'},
+ silverwood_army:{n:'Elven Halls',keeper:'ilsevar',who:'Hall-Warden Ilsevar',hello:['Rest beneath the silver boughs, friends of the wood.','Your arms and armour wait in the hall, cleaned and oiled.'],kind:'army'},
+ silverwood_talk:{n:'Moon Pool',hello:['Moonlight trembles on the still water.','The pool is quiet. It is a good place to speak plainly.'],kind:'talk'},
+ silverwood_yard:{n:'Archery Range',keeper:'aelys',who:'Range-Mistress Aelys Fernwhistle',hello:['Breathe out, then loose. The arrow knows the way.','The targets are old oaks. Do not miss.'],kind:'yard'},
+ deepforge_army:{n:'Barracks',keeper:'durgan',who:'Sergeant Durgan Ironmantle',hello:['Stone bunks. Good for the back. Dwarf backs, anyway.','Your gear’s in the racks. Count it twice.'],kind:'army'},
+ deepforge_talk:{n:'Forge Well',hello:['Warm water rises from deep below. Steam curls in the lamplight.','The hammers ring far off. Your companions gather at the well.'],kind:'talk'},
+ deepforge_yard:{n:'Training Yard',keeper:'kolla',who:'Drillmaster Kolla Flintbraid',hello:['Axes high! The mountain is watching.','Hit the post like it owes you money.'],kind:'yard'},
+ skyreach_army:{n:'Gryphon Stables',keeper:'petra',who:'Stablemaster Petra Windhollow',hello:['Mind the beaks. They like shiny buckles.','Your riders and their gear are bedded down in the straw.'],kind:'army'},
+ skyreach_talk:{n:'Compass Plaza',hello:['The wind sings through the plaza. The clouds roll below.','The compass rose points every way at once. So do your companions.'],kind:'talk'},
+ skyreach_yard:{n:'Training Ground',keeper:'joss',who:'Captain Joss Highcliff',hello:['Up here, a slip is a long way down. Train like it.','Spears up, wings out, eyes on the sky!'],kind:'yard'},
+ cinderhold_army:{n:'Barracks',keeper:'garreth',who:'Sergeant-at-Arms Garreth Coldmoor',hello:['Bunks by the wall, armour by the bunks. Ash in everything.','The fort’s full of soldiers. There’s room for yours.'],kind:'army'},
+ cinderhold_talk:{n:'War Room',hello:['Maps cover the great table. Candles burn low.','The fort’s captains have gone to bed. The table is yours.'],kind:'talk'},
+ cinderhold_yard:{n:'Drill Ground',keeper:'una',who:'Drillmaster Una Kettleby',hello:['The ash lands are past that wall. Train like it.','Shield wall! Again! Until the ash stops falling.'],kind:'yard'}
 };
 const ROOM_SAY={heal:['There. Rest now, and walk carefully.','Good as new, or near enough.','Go gently with that one.'],hire:['A good blade. Treat them fair.','They’ll fight for you now. Pay them on time.'],buy:['A fine choice.','That one\u2019s served others well.','Use it in good health.'],sell:['I\u2019ll find it a new home.','Fair trade.','Hm. It\u2019s seen some use.']};
 const ROOMIMG={};function ROOM_IN(k,s){if(ROOMIMG[k])return;const im=new Image();im.decoding='async';im.src=s;ROOMIMG[k]=im;}
@@ -4242,7 +4268,13 @@ function fxImg(n){if(typeof FX_DATA==='undefined'||!FX_DATA[n]||typeof Image==='
  if(!i){i=FXIMG[n]=new Image();i.src=FX_DATA[n];}return i.complete&&i.naturalWidth?i:null;}
 // T-040b1: start decoding every painted piece a few seconds after the page opens, so an effect's first use (a sapper's
 // blast, Skarn's breath) shows the painting and not the code stand-in. Small pictures (FX_DATA ~2 MB).
-if(typeof window!=='undefined'&&typeof setTimeout!=='undefined')setTimeout(()=>{if(typeof FX_DATA!=='undefined')for(const n in FX_DATA)fxImg(n);},2500);
+function fxPreloadAll(){if(typeof FX_DATA!=='undefined')for(const n in FX_DATA)fxImg(n);}
+// T-169b (Steven 2026-12-04): in the web build the effects come in fx.js (not on the loading screen); it is fetched once,
+// just after the page opens, and decoded when it lands. A single-file build has FX_DATA inline and fetches nothing.
+let FX_REQ=0;
+function fxPackLoad(){if(FX_REQ||typeof FX_DATA!=='undefined'||typeof document==='undefined'||!document.querySelector('script[src="art1.js"]'))return;FX_REQ=1;
+ const el=document.createElement('script');el.src='fx.js';el.onload=fxPreloadAll;el.onerror=()=>{FX_REQ=0;};document.head.appendChild(el);}
+if(typeof window!=='undefined'&&typeof setTimeout!=='undefined')setTimeout(()=>{fxPreloadAll();fxPackLoad();},2500);
 // draw a painted piece: h = height in the caller's pixels, (ax,ay) = anchor as a fraction of the picture, flip = mirror
 // top/bottom (flame flicker), a = alpha
 function drawFxPic(g,im,x,y,ang,h,ax,ay,flip,a){const s=h/im.height;g.save();g.globalAlpha*=a==null?1:a;g.translate(x,y);g.rotate(ang||0);
@@ -4987,7 +5019,7 @@ function closePanel(){hideScreen();$('#tGold').textContent=CAMP.gold;saveCamp();
 function openSpot(id){
  if(id==='depart')return openWorld();
  if(id==='how')return showHow('town');   // T-167 R-159
- if((id==='shop'||id==='smith'||id==='chapel'||id==='tavern')&&typeof roomOpen==='function'&&roomOpen(SCENE.key,id))return;   // T-A03 painted room when its painting is loaded (T-A03c: chapels, tavern)
+ if((id==='shop'||id==='smith'||id==='chapel'||id==='tavern'||id==='army'||id==='talk'||id==='yard')&&typeof roomOpen==='function'&&roomOpen(SCENE.key,id))return;   // T-A03 painted room when its painting is loaded (T-A03c: chapels, tavern; T-A03d: barracks, talk spots, yards)
  if(id==='shop')return openShop(SCENE.key);
  if(id==='smith')return openShop(SCENE.key,'gear');
  if(id==='chapel')return openChapel();
@@ -5307,7 +5339,8 @@ function roomPreload(){if(typeof actPackLoad==='function'&&typeof ROOMS!=='undef
 function townHollisSpot(town){for(const k in ROOMS)if(ROOMS[k].hol&&k.startsWith(town+'_'))return k.slice(town.length+1);return null;}
 function roomHollis(town,id){const r=ROOMS[roomKey(town,id)];return !!(r&&r.hol&&roomPics(town,id));}
 function roomButtons(r){return r.kind==='smith'||r.kind==='shop'?[['buy','Buy'],['sell','Sell'],['party','My Gear']]:
- r.kind==='chapel'?[['heal','Heal the Wounded']]:r.kind==='tavern'?[['hire','Sellswords']]:[];}   // T-A03c
+ r.kind==='chapel'?[['heal','Heal the Wounded']]:r.kind==='tavern'?[['hire','Sellswords']]:   // T-A03c
+ r.kind==='army'?[['army','Army & Gear']]:r.kind==='talk'?[['talk','Sit and Talk']]:r.kind==='yard'?[['promote','Promote'],['train','Train']]:[];}   // T-A03d
 function roomPick(a){return a[Math.floor(Math.random()*a.length)];}
 function roomOpen(town,id){const P=roomPics(town,id);if(!P){roomPreload();return false;}
  ROOM.key=town;ROOM.id=id;const r=P.r;let el=$('#room');
@@ -5316,7 +5349,7 @@ function roomOpen(town,id){const P=roomPics(town,id);if(!P){roomPreload();return
  const hb=r.hol||[0,0,0,0];
  el.innerHTML=`<div class="rstage"><img class="rbg" alt="" src="${P.bg.src}">${hol?`<button class="rho" aria-label="Hollis Greywing" style="left:${hb[0]}%;top:${hb[1]}%;width:${hb[2]}%;height:${hb[3]}%"><span>Hollis</span></button>`:''}</div>
   <div class="rtop"><button class="b" id="rmBack">‹ ${esc(TOWNS[town].name)}</button><div class="rname">${esc(r.n)}</div><div class="gold"><i></i><span id="rmGold">${CAMP.gold}</span></div></div>
-  <div class="rsay"><b>${esc(r.who)}</b><span id="rmSay">${esc(roomPick(r.hello))}</span></div>
+  <div class="rsay">${r.who?`<b>${esc(r.who)}</b>`:''}<span id="rmSay">${esc(roomPick(r.hello))}</span></div>
   <div class="rbtns">${roomButtons(r).map(([t,l])=>`<button class="b gold" data-rt="${t}">${l}</button>`).join('')}</div>`;
  el.hidden=false;el.classList.remove('up');requestAnimationFrame(()=>el.classList.add('in'));
  $('#rmBack').onclick=roomClose;
@@ -5327,12 +5360,14 @@ function roomClose(){const el=$('#room');if(el){el.hidden=true;el.classList.remo
 // a panel slides up over the lower room; the keeper's head stays above it and answers a buy or a sell
 function roomPanelOpen(){const el=$('#room');if(el)el.classList.add('up');scr.classList.add('inroom');}
 function roomPanel(town,id,tab){roomPanelOpen();if(tab==='heal')return openChapel();if(tab==='hire')return openTavern();   // T-A03c
+ if(tab==='army')return openArmy(closePanel);if(tab==='talk')return openTalk();if(tab==='promote')return openYard();if(tab==='train')return openTrain(closePanel);   // T-A03d
  openShop(town,id==='smith'?'gear':undefined);
  if(tab!=='buy'){const t=scr.querySelector(`[data-t="${tab}"]`);if(t)t.click();}}
 let ROOM_GOLD=null;
 if(typeof MutationObserver!=='undefined'&&typeof scr!=='undefined'){
  new MutationObserver(()=>{if(!ROOM.key)return;
   if(scr.hidden){scr.classList.remove('inroom');const el=$('#room');if(el)el.classList.remove('up');const g=$('#rmGold');if(g)g.textContent=CAMP.gold;ROOM_GOLD=null;return;}
+  roomPanelOpen();   // T-A03d: a panel shown again (after a camp talk scene) slides back up over the room
   if(ROOM_GOLD!=null&&CAMP.gold!==ROOM_GOLD){const s=$('#rmSay'),kd=(ROOMS[roomKey(ROOM.key,ROOM.id)]||{}).kind;if(s)s.textContent=roomPick(kd==='chapel'?ROOM_SAY.heal:kd==='tavern'?ROOM_SAY.hire:CAMP.gold<ROOM_GOLD?ROOM_SAY.buy:ROOM_SAY.sell);}
   ROOM_GOLD=CAMP.gold;}).observe(scr,{attributes:true,attributeFilter:['hidden'],childList:true,subtree:true});}
 // rooms load with the town, so the first tap already finds them
