@@ -12,7 +12,7 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
 <script>
-window.EC_VERSION="ee3f473cfe";window.EC_BUILT="Dec 4, 3:36 pm";
+window.EC_VERSION="af200d1f71";window.EC_BUILT="Dec 4, 7:36 pm";
 if("serviceWorker" in navigator){addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})})}
 (function(){var shown=false;function check(){if(shown||!navigator.onLine)return;
 fetch("version.txt?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(v){v=(v||"").trim();
@@ -4783,7 +4783,7 @@ setInterval(()=>{if(G&&G.started&&!G.over&&!$('#app').hidden)tutTick();},500);
 /* ================= DIALOGUE ================= */
 const dlg=$('#dlg');let DL=null;
 function speaker(w){if(w==='narr')return null;if(HERO[w]){const h=HERO[w];const rec=CAMP&&heroBy(w);return {n:h.n,cls:rec?rec.cls:h.cls,side:h.side==='G'?'G':'B',look:Object.assign({},h.look),hero:w,oath:rec&&rec.oath};}
- if(typeof SPK!=='undefined'&&SPK[w]){const s=SPK[w];return {n:s.n,cls:s.cls,side:s.side||'R',pal:s.pal,look:s.look||{}};}return {n:w,cls:'civ',side:'G',look:{}};}
+ if(typeof SPK!=='undefined'&&SPK[w]){const s=SPK[w];return {n:s.n,cls:s.cls,side:s.side||'R',pal:s.pal,look:s.look||{},tag:s.tag||(s.cls==='civ'&&typeof SPR!=='undefined'&&SPR[bossKey(w)]&&SPR[bossKey(w)].cls===s.cls?w:undefined)};}return {n:w,cls:'civ',side:'G',look:{}};}
 function playSceneP(lines,onLine){return new Promise(res=>playScene(lines,res,onLine));}
 // a line may carry if:'flag' / unless:'flag' (flags set by earlier player choices)
 function playScene(lines,done,onLine){const F=(typeof CAMP!=='undefined'&&CAMP&&CAMP.flags)||{};lines=(lines||[]).filter(l=>(!l.if||F[l.if])&&(!l.unless||!F[l.unless]));if(!lines.length){done&&done();return;}DL={lines,i:0,done,typing:null,onLine};$('#dskip').textContent=typeof IN!=='undefined'&&IN?'Skip intro':'Skip scene';dlg.hidden=false;amenu.hidden=true;showLine();}
@@ -4792,7 +4792,7 @@ function showLine(){
  $('#dbox').className='dbox'+(c?' '+c.side:' narr');
  const nm=$('#dname');nm.textContent=c?c.n:'';nm.className='dname '+(c?c.side:'');nm.hidden=!c;
  if(c){const p=$('#dpor').getContext('2d');p.setTransform(1,0,0,1,0,0);p.clearRect(0,0,200,200);const gr=p.createRadialGradient(100,80,10,100,110,150);gr.addColorStop(0,{B:'#2f5597',G:'#2f6a44',R:'#8f3326'}[c.side]);gr.addColorStop(1,'#0f1613');p.fillStyle=gr;p.fillRect(0,0,200,200);
-  const tmp={id:hash(c.n)%97,cls:c.cls,side:c.side==='G'?'G':c.side,pal:c.pal,look:c.look,hero:c.hero,oath:c.oath,x:0,y:0,face:c.side==='R'?-1:1,hp:1,ox:0,oy:0,flash:0};
+  const tmp={id:hash(c.n)%97,cls:c.cls,side:c.side==='G'?'G':c.side,pal:c.pal,look:c.look,hero:c.hero,oath:c.oath,tag:c.tag,x:0,y:0,face:c.side==='R'?-1:1,hp:1,ox:0,oy:0,flash:0};
   const FI=typeof faceOf==='function'&&faceOf(tmp);if(FI)p.drawImage(FI,0,0,200,200);else{
   const Lk=lookOf(tmp),big=Lk.mount||Lk.body==='ogre'||Lk.body==='troll'||Lk.body==='halfogre',k=big?2.9:4.4;p.setTransform(k,0,0,k,0,0);tmp.x=200/k/2+(Lk.mount?-4:0);tmp.y=big?200/k*.92:50;drawUnit(p,tmp,performance.now(),{portrait:true});}}
  const el=$('#dtext'),ch=$('#dchoices');clearInterval(DL.typing);DL.typing=null;ch.hidden=true;ch.innerHTML='';$('#dhint').hidden=false;
@@ -6025,7 +6025,7 @@ function animFetch(k){if(ANIM_RAW[k]||(SPR[k]&&SPR[k].anim))return Promise.resol
  const r={};r.p=new Promise(res=>{r.res=res;const el=document.createElement('script');el.src='anim/'+k+'.js';
   el.onerror=()=>{delete ANIM_REQ[k];res();};document.head.appendChild(el);});ANIM_REQ[k]=r;return r.p;}
 // animKeyOf: T-100 tier-3 fallback via t3Back (one line on purpose: art tests cut it out line by line)
-function animKeyOf(u){if(!u)return null;if(u.hero){const lk=typeof heroLook==='function'&&heroLook(u);if(lk)return lk;const h=SPR['hero_'+u.hero];if(h&&h.cls===u.cls)return 'hero_'+u.hero;if(SPR['hero_'+u.hero+'_'+u.cls])return 'hero_'+u.hero+'_'+u.cls;const k=typeof t3Back==='function'&&t3Back(u,true);if(k)return k;}if(u.tag&&u.side!=='B'){const b=SPR[bossKey(u.tag)];if(b&&b.cls===u.cls)return bossKey(u.tag);}const c=CLS[u.cls];if(!SPR['cls_'+u.cls]&&!(c&&c.spr)){const k=typeof t3Back==='function'&&t3Back(u,false);if(k)return k;}return 'cls_'+(c&&c.spr&&!SPR['cls_'+u.cls]?c.spr:u.cls);}
+function animKeyOf(u){if(!u)return null;if(u.hero){const lk=typeof heroLook==='function'&&heroLook(u);if(lk)return lk;const h=SPR['hero_'+u.hero];if(h&&h.cls===u.cls)return 'hero_'+u.hero;if(SPR['hero_'+u.hero+'_'+u.cls])return 'hero_'+u.hero+'_'+u.cls;const k=typeof t3Back==='function'&&t3Back(u,true);if(k)return k;}if(u.tag&&(u.side!=='B'||u.cls==='civ')){const b=SPR[bossKey(u.tag)];if(b&&b.cls===u.cls)return bossKey(u.tag);}const c=CLS[u.cls];if(!SPR['cls_'+u.cls]&&!(c&&c.spr)){const k=typeof t3Back==='function'&&t3Back(u,false);if(k)return k;}return 'cls_'+(c&&c.spr&&!SPR['cls_'+u.cls]?c.spr:u.cls);}
 function animNeed(){const ks=new Set();if(typeof G==='undefined'||!G)return [];
  for(const u of G.units||[]){const k=animKeyOf(u);if(k)ks.add(k);}
  let txt='';try{txt=JSON.stringify(G.m||{});}catch(e){}
