@@ -12,7 +12,7 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
 <script>
-window.EC_VERSION="5183e05073";window.EC_BUILT="Dec 7, 8:30 am";
+window.EC_VERSION="cb61b8c6dd";window.EC_BUILT="Dec 7, 11:39 am";
 if("serviceWorker" in navigator){addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})})}
 (function(){var shown=false;function check(){if(shown||!navigator.onLine)return;
 fetch("version.txt?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(v){v=(v||"").trim();
@@ -1587,7 +1587,13 @@ function patchOn(PT,r,c,chg,lit){const A=PT.a||[],on=(a,b)=>chg(a,b)||lit(a,b)||
 // R-135: a brazier on the mission's unlit list that has since been lit
 function litBrazier(r,c){const U=G&&G.m&&G.m.unlit;return !!(U&&U.some(([a,b])=>a===r&&b===c)&&G.lit&&G.lit[r+','+c]);}
 // R-092 siege ladder over the painting: two rails and rungs, warm wood with a dark edge
-function drawLadder(t,x,y){t.save();t.fillStyle='rgba(0,0,0,.28)';t.fillRect(x+12,y+2,26,46);
+// T-A08 (Steven 2026-12-07: paint what was still drawn in code): a painted map object from OBJIMG (art/maps/obj), fitted in a
+// w x h box with its foot at (x,y) (ay = foot as a share of its height). False when the build has no painting (code drawing
+// then); true while the painting is still loading, so nothing is drawn (T-173: never the code stand-in).
+function objPic(g,k,x,y,w,h,ay,a){const I=typeof OBJIMG!=='undefined'&&OBJIMG[k];if(!I)return false;if(!imgOK(I))return !I.complete;
+ const s=Math.min(w/I.naturalWidth,h/I.naturalHeight),W=I.naturalWidth*s,H=I.naturalHeight*s;g.save();if(a!=null)g.globalAlpha*=a;
+ g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';g.drawImage(I,x-W/2,y-H*(ay==null?1:ay),W,H);g.restore();return true;}
+function drawLadder(t,x,y){if(objPic(t,'ladder',x+24,y+TS/2,TS*.8,TS*1.05,.5))return;t.save();t.fillStyle='rgba(0,0,0,.28)';t.fillRect(x+12,y+2,26,46);
  t.strokeStyle='#3a2616';t.lineWidth=5;t.beginPath();t.moveTo(x+15,y);t.lineTo(x+15,y+TS);t.moveTo(x+33,y);t.lineTo(x+33,y+TS);t.stroke();
  t.strokeStyle='#9a6a3c';t.lineWidth=3;t.beginPath();t.moveTo(x+15,y);t.lineTo(x+15,y+TS);t.moveTo(x+33,y);t.lineTo(x+33,y+TS);
  for(let k=6;k<TS;k+=9){t.moveTo(x+15,y+k);t.lineTo(x+33,y+k);}t.stroke();t.restore();}
@@ -1746,7 +1752,7 @@ function drawFence(g,x,y,L,Rr,U,Dn){g.strokeStyle=OL;g.lineWidth=3.2;const cx=x+
 function drawChasm(t,x,y,eu,ed,el,er){t.fillStyle='#120e0c';t.fillRect(x,y,TS,TS);const gr=t.createLinearGradient(x,y,x,y+TS);gr.addColorStop(0,'rgba(60,48,40,.9)');gr.addColorStop(.45,'rgba(20,16,14,0)');t.fillStyle=gr;if(eu)t.fillRect(x,y,TS,TS);
  t.fillStyle='#6b6052';if(eu)t.fillRect(x,y,TS,5);if(ed)t.fillRect(x,y+TS-3,TS,3);if(el)t.fillRect(x,y,4,TS);if(er)t.fillRect(x+TS-4,y,4,TS);
  t.fillStyle='rgba(255,255,255,.04)';t.fillRect(x+10,y+30,1.5,1.5);t.fillRect(x+33,y+18,1.5,1.5);}
-function drawRubble(t,x,y,r,c){const R=rng(hash('rubble'+r+','+c));t.fillStyle='rgba(60,55,45,.35)';t.beginPath();t.ellipse(x+24,y+30,22,13,0,0,7);t.fill();
+function drawRubble(t,x,y,r,c){if(objPic(t,'rubble',x+24,y+TS*.92,TS*.95,TS*.92))return;const R=rng(hash('rubble'+r+','+c));t.fillStyle='rgba(60,55,45,.35)';t.beginPath();t.ellipse(x+24,y+30,22,13,0,0,7);t.fill();
  for(let i=0;i<9;i++){t.fillStyle=['#8f8a7c','#a39d8f','#7a7568'][(R()*3)|0];t.beginPath();t.ellipse(x+5+R()*38,y+12+R()*30,3+R()*5,2+R()*3,R(),0,7);t.fill();}}
 function drawCracked(g,x,y,front,k){drawWall(g,x,y,front);g.strokeStyle='#2e2a24';g.lineWidth=1.8;g.lineCap='round';
  g.beginPath();g.moveTo(x+10,y-16);g.lineTo(x+18,y-4);g.lineTo(x+14,y+6);g.lineTo(x+24,y+18);g.lineTo(x+21,y+30);g.moveTo(x+38,y-14);g.lineTo(x+31,y-2);g.lineTo(x+36,y+10);g.moveTo(x+18,y-4);g.lineTo(x+28,y-6);g.stroke();
@@ -1760,7 +1766,9 @@ function drawBallista(g,x,y){const cx=x+24,cy=y+30;g.save();g.lineCap='round';
  g.strokeStyle='#c9a46a';g.lineWidth=2;g.beginPath();g.moveTo(cx-12,cy-1);g.lineTo(cx+20,cy-11);g.stroke();g.fillStyle='#9aa0a6';g.beginPath();g.moveTo(cx+24,cy-12.5);g.lineTo(cx+18,cy-14);g.lineTo(cx+19,cy-9);g.closePath();g.fill();
  g.restore();}
 // R-136 seal door stand-in: a pale spirit veil with a turning rune ring, until a painted seal follows the Pack L rule
-function drawSeal(g,x,y,tm){const cx=x+24,cy=y+20,p=.55+.2*Math.sin((tm||0)/300);g.save();
+function drawSeal(g,x,y,tm){const cx=x+24,cy=y+20,p=.55+.2*Math.sin((tm||0)/300);
+ {const im=typeof fxImg==='function'&&fxImg('fx_seal_glow');if(im){drawFxPic(g,im,cx,y+TS*.86,0,TS*1.5,.5,.93,false,Math.min(1,p+.3));return;}}   // T-A08 painted seal
+ g.save();
  const gr=g.createLinearGradient(x,y-18,x,y+TS);gr.addColorStop(0,'rgba(200,220,255,0)');gr.addColorStop(.5,`rgba(190,210,255,${p*.7})`);gr.addColorStop(1,'rgba(200,220,255,.15)');
  g.fillStyle=gr;g.fillRect(x+3,y-18,TS-6,TS+16);g.strokeStyle=`rgba(235,242,255,${p})`;g.lineWidth=2;g.beginPath();g.arc(cx,cy,12,0,7);g.stroke();
  const a=(tm||0)/900;for(let i=0;i<6;i++){const q=a+i*Math.PI/3;line(g,cx+Math.cos(q)*8,cy+Math.sin(q)*8,cx+Math.cos(q)*15,cy+Math.sin(q)*15);}g.restore();}
@@ -1780,7 +1788,8 @@ function drawThrone(g,x,y){g.fillStyle='rgba(0,0,0,.25)';ell(g,x+24,y+22,12,4);g
 function drawIceFall(g,x,y,sd,tm){const gr=g.createLinearGradient(x,y-20,x,y+TS);gr.addColorStop(0,'#e8f6ff');gr.addColorStop(1,'#8fc4e6');g.beginPath();g.moveTo(x,y+TS);g.lineTo(x,y-14+sd*6);g.lineTo(x+12,y-20);g.lineTo(x+26,y-12+sd*4);g.lineTo(x+38,y-18);g.lineTo(x+TS,y-10);g.lineTo(x+TS,y+TS);g.closePath();g.fillStyle=gr;g.fill();g.strokeStyle='rgba(60,110,150,.6)';g.lineWidth=1.2;g.stroke();
  g.strokeStyle='rgba(255,255,255,.75)';g.lineWidth=1.6;for(const dx of [8,20,33,42])line(g,x+dx,y-8,x+dx-2,y+TS-6);
  if(!RM){g.fillStyle='rgba(255,255,255,.8)';const p=(tm/60+sd*100)%TS;g.beginPath();g.arc(x+18,y-10+p,1.3,0,7);g.fill();}}
-function drawExit(g,x,y,tm){const w=RM?0:Math.sin(tm/260)*2;pole(g,x+8,y+40,x+8,y-6,WOOD,2.2);g.beginPath();g.moveTo(x+8,y-6);g.quadraticCurveTo(x+18,y-4+w,x+28,y-6);g.lineTo(x+28,y+8);g.quadraticCurveTo(x+18,y+10-w,x+8,y+8);g.closePath();sh(g,GOLD,1.3);g.fillStyle='#6b4c17';g.font='bold 9px sans-serif';g.textAlign='center';g.fillText('EXIT',x+18,y+5);}
+function drawExit(g,x,y,tm){if(objPic(g,'exit_banner',x+12,y+TS*.85,TS*.6,TS*1.35))return;   // T-A08 painted exit banner
+ const w=RM?0:Math.sin(tm/260)*2;pole(g,x+8,y+40,x+8,y-6,WOOD,2.2);g.beginPath();g.moveTo(x+8,y-6);g.quadraticCurveTo(x+18,y-4+w,x+28,y-6);g.lineTo(x+28,y+8);g.quadraticCurveTo(x+18,y+10-w,x+8,y+8);g.closePath();sh(g,GOLD,1.3);g.fillStyle='#6b4c17';g.font='bold 9px sans-serif';g.textAlign='center';g.fillText('EXIT',x+18,y+5);}
 function drawChest(g,ch,tm){const x=ch.c*TS+24,y=ch.r*TS+30;
  if(ch.kind==='hidden'&&!ch.found){if(!RM&&Math.sin(tm/700+ch.c*3+ch.r)>.96){g.fillStyle='rgba(255,250,220,.9)';const s=3;g.beginPath();g.moveTo(x,y-10-s);g.lineTo(x+1,y-10);g.lineTo(x+s,y-10);g.lineTo(x+1,y-9);g.lineTo(x,y-10+s);g.lineTo(x-1,y-9);g.lineTo(x-s,y-10);g.lineTo(x-1,y-10);g.closePath();g.fill();}return;}
  // painted maps get painted chests (2026-11-17, owner: the old chest looked out of place there)
@@ -1810,10 +1819,13 @@ function drawCat(g,cat,tm){if(drawCatImg(g,cat,tm))return;const x=cat.c*TS+28,y=
  g.strokeStyle='#2a1d17';g.lineWidth=.9;line(g,x+6,y-9+b,x+7.5,y-9+b);line(g,x+9,y-9+b,x+10.5,y-9+b);
  g.strokeStyle=OL;g.lineWidth=2.2;g.beginPath();g.moveTo(x-8,y-4);g.quadraticCurveTo(x-14,y-6,x-12,y-12+(RM?0:Math.sin(tm/300)*1.5));g.stroke();g.strokeStyle='#e7a24a';g.lineWidth=1.2;g.stroke();
  if(!RM&&Math.sin(tm/900)>.7){g.fillStyle='rgba(255,255,255,.8)';g.font='bold 9px sans-serif';g.fillText('z',x+12,y-18-((tm/80)%6));}}
-function drawGrave(g,gr,tm){const x=gr.c*TS+24,y=gr.r*TS+32;g.fillStyle='rgba(60,80,70,.6)';ell(g,x,y,11,4);g.fill();g.strokeStyle='rgba(180,255,200,.55)';g.lineWidth=1.4;const p=(Math.sin(tm/300)+1)/2;ell(g,x,y,8+p*3,3+p);g.stroke();
+function drawGrave(g,gr,tm){const x=gr.c*TS+24,y=gr.r*TS+32;
+ if(!objPic(g,'grave',x,y+12,TS*.75,TS*.95)){g.fillStyle='rgba(60,80,70,.6)';ell(g,x,y,11,4);g.fill();g.strokeStyle='rgba(180,255,200,.55)';g.lineWidth=1.4;const p=(Math.sin(tm/300)+1)/2;ell(g,x,y,8+p*3,3+p);g.stroke();}   // T-A08 painted grave
  g.fillStyle='rgba(200,255,210,.8)';g.font='bold 11px sans-serif';g.textAlign='center';g.fillText(String(gr.turns),x,y-4);}
-function drawTrap(g,tr){const x=tr.c*TS+24,y=tr.r*TS+32;g.strokeStyle='#8a8f96';g.lineWidth=1.6;ell(g,x,y,9,3.5);g.stroke();for(let i=0;i<6;i++){const a=i/6*Math.PI*2;line(g,x+Math.cos(a)*9,y+Math.sin(a)*3.5,x+Math.cos(a)*6,y+Math.sin(a)*2-3);}}
-function drawVine(g,v,tm){const x=v.c*TS+24,y=v.r*TS+36;g.strokeStyle='#3d6a2a';g.lineWidth=3;g.lineCap='round';for(let i=0;i<5;i++){const dx=-14+i*7;g.beginPath();g.moveTo(x+dx,y);g.quadraticCurveTo(x+dx+6,y-14,x+dx-2,y-24+(RM?0:Math.sin(tm/400+i)*2));g.stroke();}g.fillStyle='#6aa34f';for(let i=0;i<6;i++){g.beginPath();g.ellipse(x-12+i*5,y-10-((i*7)%12),2.6,1.4,i,0,7);g.fill();}}
+function drawTrap(g,tr){const x=tr.c*TS+24,y=tr.r*TS+32;if(objPic(g,'trap',x,y+8,TS*.62,TS*.62))return;   // T-A08 painted trap
+ g.strokeStyle='#8a8f96';g.lineWidth=1.6;ell(g,x,y,9,3.5);g.stroke();for(let i=0;i<6;i++){const a=i/6*Math.PI*2;line(g,x+Math.cos(a)*9,y+Math.sin(a)*3.5,x+Math.cos(a)*6,y+Math.sin(a)*2-3);}}
+function drawVine(g,v,tm){const x=v.c*TS+24,y=v.r*TS+36;if(objPic(g,'vines',x,y+4,TS*.9,TS*.9))return;   // T-A08 painted vine patch
+ g.strokeStyle='#3d6a2a';g.lineWidth=3;g.lineCap='round';for(let i=0;i<5;i++){const dx=-14+i*7;g.beginPath();g.moveTo(x+dx,y);g.quadraticCurveTo(x+dx+6,y-14,x+dx-2,y-24+(RM?0:Math.sin(tm/400+i)*2));g.stroke();}g.fillStyle='#6aa34f';for(let i=0;i<6;i++){g.beginPath();g.ellipse(x-12+i*5,y-10-((i*7)%12),2.6,1.4,i,0,7);g.fill();}}
 
 /* ---------- Blender ground textures (art/tiles; packed as TILE_DATA) ----------
    Each texture is seamless and covers 4x4 tiles at 384 px, so it is laid as a world-aligned
@@ -3392,7 +3404,8 @@ async function strike(a,d,o={}){
  if(!sc&&!first)await animAttack(a,d,kind);
  const a0=a.hp,d0=d.hp,R=resolveStrike(a,d,o);a.vhp=a0;d.vhp=d0;   // HP bars show the old value until each hit lands
  for(const e of R.events){
-  if(e.t==='hit'){if(e.chain){sfx('clang');ring(e.u.x,e.u.y,'#bfe3ff');parts(e.u.x,e.u.y-30,10,['#ffffff','#bfe3ff','#7fb8ff'],{spd:120,life:300,size:2});}   // R-164 Storm Rider's lightning
+  if(e.t==='hit'){if(e.chain){sfx('clang');stillFx('fx_chain_burst',e.u.x,e.u.y-8,58,460,.6);}   // R-164 Storm Rider's lightning (T-A08 painted)
+   else if(!sc&&has(a,'sovereign')&&has(a,'flurry')&&e.u===d)stillFx('fx_ghost_slash',d.x,d.y-6,54,380,.7);   // T-A08 Blade Sovereign's spectral blades
    e.u.vhp=(e.u.vhp??e.u.hp)-e.n;hitFx(e.u,e.n);if(e.gap&&!sc)await wait(140);}
   else if(e.t==='drain'){e.u.vhp=Math.min(e.u.s.hp,(e.u.vhp??e.was)+e.n);ftext(e.u.x,e.u.y-56,'+'+e.n,'#c9f5b0');if(!sc&&!e.u.hidden)stillFx('fx_shade_burst',e.u.x,e.u.y+4,60,800);}   // T-088 painted drain
   else if(e.t==='knock'){const u=e.u,x0=u.x,y0=u.y,x1=e.c*TS+24,y1=e.r*TS+TS*.78;await tween(140,p=>{u.x=x0+(x1-x0)*p;u.y=y0+(y1-y0)*p;});place(u);}
@@ -4293,6 +4306,7 @@ function draw(now){
   else if(f.k==='proj'){const p=f.p||0,[x,y]=projPos(f,p),[x2,y2]=projPos(f,Math.min(1,p+.03));const a=Math.atan2(y2-y,x2-x);
    if(f.sub==='bolt'&&drawBolt(g,x,y,a,40)){}   // T-040b1 painted ballista bolt
    else if(f.sub==='boulder')drawBoulder(g,x,y,14,p*2.5*(f.x1>=f.x0?1:-1));   // T-040b1 tumbling catapult boulder
+   else if(f.sub==='arrow'&&typeof fxImg==='function'&&fxImg('fx_arrow'))drawFxPic(g,fxImg('fx_arrow'),x,y,a,7,.9,.5,false);   // T-A08 painted arrow (head at the point)
    else if(f.sub==='arrow'||f.sub==='bolt'){g.save();g.translate(x,y);g.rotate(a);pole(g,f.sub==='bolt'?-5:-9,0,6,0,'#c9a46a',f.sub==='bolt'?1.8:1.3);g.fillStyle=METAL;g.beginPath();g.moveTo(9,0);g.lineTo(4,-2.5);g.lineTo(4,2.5);g.closePath();g.fill();g.restore();}
    else if(f.sub==='fire'||f.sub==='meteor')drawFireball(g,x,y,a,f.sub==='meteor'?17:10,f.sub==='meteor');
    else if(f.sub==='bomb')drawBomb(g,x,y,7.5,p*Math.PI*3*(f.x1>=f.x0?1:-1));   // T-021d
@@ -4510,6 +4524,8 @@ function drawFxExtra(g,f){const p=Math.min(1,f.age/f.life);
   g.globalAlpha=1;}
  else if(f.k==='flash'){const a=p<.15?p/.15:1-(p-.15)/.85,w=f.w,h=f.h,gr=g.createRadialGradient(f.x,f.y,0,f.x,f.y,Math.max(w,h)*.75);   // T-021d blast flash over the whole area
   gr.addColorStop(0,`rgba(255,250,225,${.85*a})`);gr.addColorStop(.5,`rgba(255,190,90,${.55*a})`);gr.addColorStop(1,'rgba(255,110,40,0)');g.fillStyle=gr;g.fillRect(f.x-w*.75,f.y-h*.75,w*1.5,h*1.5);}
+ else if(f.k==='flames'&&fxImg('fx_tile_flames')){const fade=p<.12?p/.12:p>.55?1-(p-.55)/.45:1,t=performance.now(),fl=1+Math.sin(t/70+(f.seed||0))*.05;   // T-A08 painted tile flames
+  drawFxPic(g,fxImg('fx_tile_flames'),f.x,f.y+4,0,30*fl,.5,.9,false,fade);}
  else if(f.k==='flames'){const fade=p<.12?p/.12:p>.55?1-(p-.55)/.45:1,t=performance.now(),sd=f.seed;   // T-021d fire left burning on a blasted tile: a glow on the ground, soft tongues with a bright core
   const gw=g.createRadialGradient(f.x,f.y-4,0,f.x,f.y-4,26);gw.addColorStop(0,`rgba(255,150,50,${.42*fade})`);gw.addColorStop(1,'rgba(255,90,20,0)');g.fillStyle=gw;g.beginPath();g.ellipse(f.x,f.y-4,26,13,0,0,7);g.fill();
   g.globalAlpha=fade;g.globalCompositeOperation='lighter';
@@ -4518,6 +4534,7 @@ function drawFxExtra(g,f){const p=Math.min(1,f.age/f.life);
     const gr=g.createLinearGradient(0,yb-hh,0,yb);gr.addColorStop(0,c1);gr.addColorStop(.45,c0);gr.addColorStop(1,c0);g.fillStyle=gr;
     g.beginPath();g.moveTo(f.x+dx-ww,yb);g.bezierCurveTo(f.x+dx-ww*1.1,yb-hh*.45,f.x+dx+sw-ww*.2,yb-hh*.7,f.x+dx+sw,yb-hh);g.bezierCurveTo(f.x+dx+sw+ww*.2,yb-hh*.7,f.x+dx+ww*1.1,yb-hh*.45,f.x+dx+ww,yb);g.closePath();g.fill();}}
   g.globalCompositeOperation='source-over';g.globalAlpha=1;if(Math.random()<.3)parts(f.x+(Math.random()-.5)*24,f.y-12,1,['#ffcf6a','#ff9a3a','#fff1b0'],{spd:16,grav:-70,life:700,size:1.6});}
+ else if(f.k==='glowcast'&&fxImg('fx_cast_orb')){drawFxPic(g,fxImg('fx_cast_orb'),f.x,f.y,performance.now()/260,18+p*16,.5,.5,false,1-p*p);}   // T-A08 painted cast orb
  else if(f.k==='glowcast'){g.globalAlpha=1-p;const r=10+p*16,gr=g.createRadialGradient(f.x,f.y,0,f.x,f.y,r);gr.addColorStop(0,'rgba(255,230,160,.95)');gr.addColorStop(1,'rgba(255,140,60,0)');g.fillStyle=gr;g.beginPath();g.arc(f.x,f.y,r,0,7);g.fill();g.globalAlpha=1;}
 }
 
@@ -5392,13 +5409,17 @@ function worldLayout(){const w=wcv.clientWidth,h=wcv.clientHeight,d=Math.min(win
 function nodeOf(id){return curWorld().nodes[id];}
 function drawWorld(now){
  const L=worldLayout(),W1=curWorld();wg.setTransform(L.d,0,0,L.d,0,0);wg.fillStyle='#0b120f';wg.fillRect(0,0,L.w,L.h);
- if(SCENE.wbase&&SCENE.wbase.__wait){drawArtWait(wg,L.w,L.h,now,'Loading map…');return;}   // T-173: painted map still loadingwg.save();if(SCENE.wclip){wg.beginPath();wg.rect(0,SCENE.wclip[0]-4,L.w,L.h);wg.clip();}wg.drawImage(SCENE.wbase,L.ox,L.oy,W1.w*L.s,W1.h*L.s);
+ if(SCENE.wbase&&SCENE.wbase.__wait){drawArtWait(wg,L.w,L.h,now,'Loading map…');return;}   // T-173: painted map still loading
+ wg.save();if(SCENE.wclip){wg.beginPath();wg.rect(0,SCENE.wclip[0]-4,L.w,L.h);wg.clip();}wg.drawImage(SCENE.wbase,L.ox,L.oy,W1.w*L.s,W1.h*L.s);
  wg.setTransform(L.d*L.s,0,0,L.d*L.s,L.d*L.ox,L.d*L.oy);
  const opts=openMissions().map(m=>m.id);
  for(const m of MISSIONS){const n=nodeOf(m.id);if(!n)continue;const st=CAMP.done[m.id]?'won':opts.includes(m.id)?'open':'locked';if(!worldSeen(m.id))continue;   // R-093 under the fog
   const pulse=.5+.5*Math.sin(now/300);wg.fillStyle='rgba(0,0,0,.3)';ell(wg,n.x,n.y+2,13,5);wg.fill();
   if(st==='open'&&!RM){wg.strokeStyle=`rgba(255,214,110,${.9-pulse*.6})`;wg.lineWidth=2.5;ell(wg,n.x,n.y+2,12+pulse*12,5+pulse*4);wg.stroke();}
   if(SCENE.sel===m.id){wg.strokeStyle='#fff3c4';wg.lineWidth=2.2;ell(wg,n.x,n.y+2,17,7);wg.stroke();}
+  {const fk=st==='won'?'wflag_blue':st==='open'?'wflag_gold':'wflag_grey',FI=typeof OBJIMG!=='undefined'&&OBJIMG[fk];   // T-A08 painted pennants (grey locked, gold open, blue won)
+   if(FI&&imgOK(FI)){const h=46,w=h*FI.naturalWidth/FI.naturalHeight,sw=RM?0:Math.sin(now/700+n.x)*.03;wg.save();wg.translate(n.x,n.y+1);wg.rotate(sw);wg.drawImage(FI,-w*.09,-h,w,h);wg.restore();continue;}
+   if(FI&&!FI.complete)continue;}   // T-173: still loading, draw nothing
   pole(wg,n.x,n.y,n.x,n.y-30,WOOD,1.8);const col=st==='won'?PAL.B.main:st==='open'?GOLD:'#8a877e',w=RM?0:Math.sin(now/260+n.x)*1.4;
   wg.beginPath();wg.moveTo(n.x,n.y-30);wg.quadraticCurveTo(n.x+9,n.y-29+w,n.x+19,n.y-30);wg.lineTo(n.x+15,n.y-24);wg.lineTo(n.x+19,n.y-18);wg.quadraticCurveTo(n.x+9,n.y-19-w,n.x,n.y-18);wg.closePath();sh(wg,col,1.1);
   if(st==='won'){wg.strokeStyle='#fff';wg.lineWidth=2;wg.lineCap='round';wg.beginPath();wg.moveTo(n.x+4,n.y-24);wg.lineTo(n.x+7,n.y-21);wg.lineTo(n.x+12,n.y-27);wg.stroke();}}
