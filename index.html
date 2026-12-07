@@ -12,7 +12,7 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
 <script>
-window.EC_VERSION="af200d1f71";window.EC_BUILT="Dec 4, 7:36 pm";
+window.EC_VERSION="5183e05073";window.EC_BUILT="Dec 7, 8:30 am";
 if("serviceWorker" in navigator){addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})})}
 (function(){var shown=false;function check(){if(shown||!navigator.onLine)return;
 fetch("version.txt?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(v){v=(v||"").trim();
@@ -941,6 +941,20 @@ const WICON={sword:'⚔',lance:'↟',bow:'➶',xbow:'➶',tome:'✦',staff:'✚'
 
 /* ================= BAG (shared convoy) ================= */
 const BAG={items:{},has(k){return (this.items[k]||0)>0;},add(k,n=1){this.items[k]=(this.items[k]||0)+n;},take(k,n=1){if(!this.has(k))return false;this.items[k]-=n;if(this.items[k]<=0)delete this.items[k];return true;}};
+
+/* ================= CIVILIAN LOOKS (T-A06, 2026-12-04, Steven: "do them all") =================
+   Mission civilians who used to share Old Tam's body get their own painted body (art key boss_<look>). Per mission, by
+   unit name; a list gives one look per unit of that name, in the order they were placed. Look only; tags and rules stay. */
+const CIV_LOOKS={
+ m4:{'Widow Hesk':'hesk','Young Pell':'youngpell'},
+ m6:{'Cook Marra':'marra','Farrier Dunn':'dunn','Little Bree':'bree','Old Wynn':'wynn','Groom Fen':'fen'},
+ m17:{'Sailor':['sailor1','sailor2','sailor3','sailor4','sailor5']},
+ m20:{'Refugee':['refugee1','refugee2','refugee3']},
+ m26:{'Bride':'bride','Groom':'groom','Wedding Guest':['guest1','guest2','guest3','guest4']},
+ m36:{'Townsfolk':['town1','town2','town3','town4']},
+ m38:{'Elf Child':['elfchild1','elfchild2','elfchild3','elfchild4','elfchild5']},
+ m49:{'Child':['child','child2','child3','child4','child5','child6']}
+};
 
 /* ================= STORY LOOKS (T-170a R-160) =================
    A hero can wear a story look over the class art: after mission `after` is won, until `until` is won, unless the
@@ -2390,6 +2404,17 @@ const TOWNS={
   {id:'depart',label:'Fort Gate',x:910,y:180,r:60,ly:75}]}
 };
 const TOWN_ACT={silverwood:'act2',deepforge:'act2',skyreach:'act2',cinderhold:'act2'};   // T-039a: which act file holds the painting
+// T-173 (Steven 2026-12-07: "the code-drawn town renders briefly before painted art loads over it"): players only see painted
+// art. In a build that carries paintings, a scene whose painting is still loading shows this dark Loading card instead of the
+// code drawing. Test builds with no art at all (smoke builds) keep the code drawing.
+function paintedBuild(){return typeof SPRITE_DATA!=='undefined'||typeof TOWN_DATA!=='undefined';}
+function townReady(key){return typeof TOWNIMG!=='undefined'&&imgOK(TOWNIMG[key]);}
+function townWaiting(key){return paintedBuild()&&!townReady(key);}
+const TZ_ASKED={};   // when a waiting town last asked for its act pack (once per 3 s, so an offline phone doesn't ask every frame)
+function drawArtWait(g,w,h,t,txt){g.save();g.fillStyle='#0b120f';g.fillRect(0,0,w,h);g.font='600 20px "Alegreya Sans",system-ui,sans-serif';
+ g.textAlign='center';g.textBaseline='middle';g.fillStyle='#dcb25a';g.fillText(txt||'Loading…',w/2,h/2-12);
+ const bw=Math.min(240,w*.5),x=w/2-bw/2,y=h/2+10,q=RM?.5:Math.abs((((t||0)/1000)%1)*2-1);g.fillStyle='#24322b';g.fillRect(x,y,bw,6);
+ g.fillStyle='#dcb25a';g.fillRect(x+q*bw*.6,y,bw*.4,6);g.restore();}
 function TOWN_IN(k,s){if(TOWNIMG[k])return;const im=new Image();im.decoding='async';im.src=s;TOWNIMG[k]=im;}
 // T-A03 (Brianna 2026-12-02, mockup OK 10:43 PT; Steven 2026-12-03 "go ahead with all"): painted rooms behind a town's shop and
 // smithy spots. Tapping the spot fades into the room: the keeper greets you behind the counter, 2-3 big buttons, the shop panel
@@ -2474,11 +2499,15 @@ function tzHover(g,s,t){const p=.5+.5*Math.sin(t/260);g.save();g.globalComposite
  const by=s.y+s.r*.62;g.strokeStyle=`rgba(255,226,140,${(.6+.35*p).toFixed(3)})`;g.lineWidth=2.6;ell(g,s.x,by,s.r*(.92+.06*p),s.r*.24);g.stroke();g.strokeStyle='rgba(255,246,210,.5)';g.lineWidth=1;ell(g,s.x,by,s.r*(.8+.06*p),s.r*.19);g.stroke();
  for(let i=0;i<5;i++){const q=((t/1400)+i/5)%1,a=i*1.3+t/2000;const x=s.x+Math.cos(a)*s.r*.75,y=by-q*s.r*.9;tzDot(g,x,y,1.6*(1-q)+.4,`rgba(255,236,170,${(1-q).toFixed(3)})`);}}
 function drawTown(g,key,t,hover){
- if(!TOWNS[key])key='camp';const T=TOWNS[key];let C=TZ_CACHE[key];if(!C)C=TZ_CACHE[key]=tzBake(key);
- const tm=RM?0:t,A=C.A;
+ if(!TOWNS[key])key='camp';const T=TOWNS[key];
  // a painted town (Tripo, 2026-11-16): the painting has every spot drawn in; only the glow and labels go on top
- if(typeof TOWNIMG!=='undefined'&&imgOK(TOWNIMG[key])){g.save();g.drawImage(TOWNIMG[key],0,0,TZW,TZH);
+ if(townReady(key)){g.save();g.drawImage(TOWNIMG[key],0,0,TZW,TZH);
   for(const s of T.spots)if(s.id===hover)tzHover(g,s,t);for(const s of T.spots)tzPlate(g,s,s.id===hover);g.restore();return;}
+ if(townWaiting(key)){   // T-173: the painting is still on its way; never the code-drawn town in a build with paintings
+  if(TOWN_ACT[key]&&typeof actPackLoad==='function'&&!(TZ_ASKED[key]&&t-TZ_ASKED[key]<3000)){TZ_ASKED[key]=t||1;actPackLoad(TOWN_ACT[key]);}
+  drawArtWait(g,TZW,TZH,t);return;}
+ let C=TZ_CACHE[key];if(!C)C=TZ_CACHE[key]=tzBake(key);
+ const tm=RM?0:t,A=C.A;
  g.save();g.drawImage(C.c,0,0,TZW,TZH);
  if(A.twinkle)tzTwinkle(g,A.twinkle,tm);
  for(const b of A.birds)tzBirds(g,b,tm);
@@ -2600,9 +2629,12 @@ function bakeWorldPainted(k,WD,im){const W=WD.w,H=WD.h,cv=document.createElement
  for(const s of WD.segs){if(!segShown(s))continue;const c=s.c;g.beginPath();g.moveTo(c[0].x,c[0].y);g.bezierCurveTo(c[1].x,c[1].y,c[2].x,c[2].y,c[3].x,c[3].y);
   g.strokeStyle='rgba(40,26,12,.45)';g.lineWidth=4.6;g.stroke();g.strokeStyle='rgba(255,236,190,.95)';g.lineWidth=2.2;g.setLineDash(s.to==='m15b'||s.opt?[2,4]:[7,5]);g.stroke();g.setLineDash([]);}
  return cv;}
+// T-173: stands in for a world map whose painting is still loading; drawWorld shows the Loading card (no flags) over it
+function worldWaitCanvas(){const cv=document.createElement('canvas');cv.width=cv.height=1;cv.__wait=true;return cv;}
 function bakeWorld1(k){
  {const WD=curWorld();if(WD!==WORLD1){const im=WORLDIMG['act'+WD.act];if(imgOK(im))return bakeWorldPainted(k,WD,im);   // T-039b
-  if(WD.pack!==false&&typeof actPackLoad==='function')actPackLoad('act'+WD.act);return bakeWorldPlain(k,WD);}}
+  if(WD.pack!==false&&typeof actPackLoad==='function')actPackLoad('act'+WD.act);return paintedBuild()?worldWaitCanvas():bakeWorldPlain(k,WD);}}
+ if(paintedBuild()&&!(typeof WORLDIMG!=='undefined'&&imgOK(WORLDIMG.act1)))return worldWaitCanvas();   // T-173: re-baked when it loads
  const W=WORLD1.w,H=WORLD1.h,cv=document.createElement('canvas');cv.width=Math.max(1,Math.round(W*k));cv.height=Math.max(1,Math.round(H*k));const g=cv.getContext('2d');g.scale(k,k);const R=rng(hash('world1'));
  const N=WORLD1.nodes;
  // painted world map (2026-11-17): the painting is the whole land; only the mission road is drawn over it
@@ -4374,12 +4406,17 @@ function fxImg(n){if(typeof FX_DATA==='undefined'||!FX_DATA[n]||typeof Image==='
  if(!i){i=FXIMG[n]=new Image();i.src=FX_DATA[n];}return i.complete&&i.naturalWidth?i:null;}
 // T-040b1: start decoding every painted piece a few seconds after the page opens, so an effect's first use (a sapper's
 // blast, Skarn's breath) shows the painting and not the code stand-in. Small pictures (FX_DATA ~2 MB).
-function fxPreloadAll(){if(typeof FX_DATA!=='undefined')for(const n in FX_DATA)fxImg(n);}
+function fxPreloadAll(){if(typeof FX_DATA==='undefined')return Promise.resolve();const ps=[];
+ for(const n in FX_DATA){const i=fxImg(n)||FXIMG[n];if(i&&!i.complete)ps.push(i.decode?i.decode().catch(()=>{}):new Promise(r=>{i.onload=i.onerror=r;}));}
+ return Promise.all(ps);}
 // T-169b (Steven 2026-12-04): in the web build the effects come in fx.js (not on the loading screen); it is fetched once,
 // just after the page opens, and decoded when it lands. A single-file build has FX_DATA inline and fetches nothing.
-let FX_REQ=0;
-function fxPackLoad(){if(FX_REQ||typeof FX_DATA!=='undefined'||typeof document==='undefined'||!document.querySelector('script[src="art1.js"]'))return;FX_REQ=1;
- const el=document.createElement('script');el.src='fx.js';el.onload=fxPreloadAll;el.onerror=()=>{FX_REQ=0;};document.head.appendChild(el);}
+let FX_REQ=0,FX_P=null;
+function fxPackLoad(){if(FX_REQ)return FX_P;if(typeof FX_DATA!=='undefined'||typeof document==='undefined'||!document.querySelector('script[src="art1.js"]'))return null;FX_REQ=1;
+ FX_P=new Promise(res=>{const el=document.createElement('script');el.src='fx.js';el.onload=()=>fxPreloadAll().then(res);
+  el.onerror=()=>{FX_REQ=0;res();};document.head.appendChild(el);});return FX_P;}   // a failed fetch lets the battle go on (stand-ins)
+// T-173: a promise that settles when the painted effects are in and read (null when there is nothing to wait for)
+function fxReady(){if(typeof FX_DATA!=='undefined')return fxPreloadAll();return fxPackLoad();}
 if(typeof window!=='undefined'&&typeof setTimeout!=='undefined')setTimeout(()=>{fxPreloadAll();fxPackLoad();},2500);
 // draw a painted piece: h = height in the caller's pixels, (ax,ay) = anchor as a fraction of the picture, flip = mirror
 // top/bottom (flame flicker), a = alpha
@@ -4622,15 +4659,14 @@ function openEquip(u){const SN={w:'Weapon',a:'Armor',x:'Accessory'};amenu.hidden
 function hpCls(f){return f>.6?'':f>.3?'mid':'low';}
 // T-168 (Steven 2026-12-04: barracks and camp portraits showed the old code drawing on his phone): the phone can still be
 // loading the painted pictures when a screen draws its portraits once; redraw a portrait when its painted picture is ready.
-function portraitWait(cnv,u,big){if(typeof SPR==='undefined'||!u||cnv.__pw)return;
- const ks=(u.hero?['hero_'+u.hero+'_'+u.cls,'hero_'+u.hero]:[]).concat(['cls_'+u.cls]),ims=[];
- for(const k of ks){const S=SPR[k];if(S)for(const im of [S.face,S.map])if(im&&!(im.complete&&im.naturalWidth))ims.push(im);}
- if(!ims.length)return;cnv.__pw=1;const go=()=>{if(!cnv.__pw)return;cnv.__pw=0;if(cnv.isConnected!==false)portrait(cnv,u,big);};
- for(const im of ims)im.addEventListener('load',go,{once:true});}
+// T-173 (Steven 2026-12-07): while it waits, the portrait shows only its coloured backdrop, never the code face.
+function portraitWait(cnv,u,big){if(typeof artPending!=='function'||!u)return false;const ims=artPending(u,true);
+ if(!ims.length)return false;if(cnv.__pw)return true;cnv.__pw=1;const go=()=>{if(!cnv.__pw)return;cnv.__pw=0;if(cnv.isConnected!==false)portrait(cnv,u,big);};
+ for(const im of ims){im.addEventListener('load',go,{once:true});im.addEventListener('error',go,{once:true});}return true;}
 function portrait(cnv,u,big){const p=cnv.getContext('2d');p.setTransform(1,0,0,1,0,0);p.clearRect(0,0,cnv.width,cnv.height);
  const gr=p.createRadialGradient(cnv.width/2,cnv.height*.55,8,cnv.width/2,cnv.height*.55,cnv.width*.7);gr.addColorStop(0,{B:'#2c4f8f',G:'#2f6a44',R:'#8a2f24'}[u.side]||'#3a3f48');gr.addColorStop(1,'#101814');p.fillStyle=gr;p.fillRect(0,0,cnv.width,cnv.height);
  const FI=typeof faceOf==='function'&&faceOf(u);if(FI){p.drawImage(FI,0,0,cnv.width,cnv.height);return;}   // painted face portrait
- portraitWait(cnv,u,big);
+ if(portraitWait(cnv,u,big))return;
  const L=lookOf(u),s=L.scale||1,k=(big?4.2:2.5)*(cnv.width/128)/(L.mount?1.25:s);p.setTransform(k,0,0,k,0,0);
  const tmp=Object.assign({},u,{x:(cnv.width/k)/2-(L.mount?4:0),y:big?(cnv.height/k)*.95:(cnv.height/k)*.6+16*(L.mount?1:0)+(L.mount?6:0),ox:0,oy:0,walk:false,flash:0,dead:false,face:1,done:false,frozen:0});
  if(!big)tmp.y=(cnv.height/k)*(L.mount?1.12:1.08);
@@ -5115,7 +5151,7 @@ function drawScene(now){
  if(SCENE.mode==='town'){const L=townLayout();tg.setTransform(L.d,0,0,L.d,0,0);tg.fillStyle='#0b120f';tg.fillRect(0,0,L.w,L.h);try{tzVis(L);tg.setTransform(L.d*L.s,0,0,L.d*L.s,L.d*L.ox,L.d*L.oy);drawTown(tg,SCENE.key,now,SCENE.hover);}catch(e){console.error(e);SCENE.on=false;}}
  else if(SCENE.mode==='world')drawWorld(now);
 }
-function spotAt(x,y){const L=townLayout();const vx=(x-L.ox)/L.s,vy=(y-L.oy)/L.s;
+function spotAt(x,y){if(typeof townWaiting==='function'&&townWaiting(SCENE.key))return null;const L=townLayout();const vx=(x-L.ox)/L.s,vy=(y-L.oy)/L.s;
  // a tap on a spot's label always opens it (owner 2026-11-21: Break Camp's label sat outside its tap circle)
  for(const s of TOWNS[SCENE.key].spots){const b=s._pl;if(b&&vx>=b[0]-6&&vx<=b[0]+b[2]+6&&vy>=b[1]-6&&vy<=b[1]+b[3]+6)return s;}
  let best=null,bd=1e9;for(const s of TOWNS[SCENE.key].spots){const d=Math.hypot(s.x-vx,s.y-vy);if(d<s.r&&d<bd){bd=d;best=s;}}return best;}
@@ -5355,7 +5391,8 @@ function worldLayout(){const w=wcv.clientWidth,h=wcv.clientHeight,d=Math.min(win
  const k=Math.min(3,s*d);const fk=worldFogKey();if(!SCENE.wbase||Math.abs(SCENE.wk-k)>.01||SCENE.wid!==curWorld()||SCENE.wfk!==fk){SCENE.wbase=bakeWorld1(k);SCENE.wk=k;SCENE.wid=curWorld();SCENE.wfk=fk;}return {w,h,d,s,ox,oy};}
 function nodeOf(id){return curWorld().nodes[id];}
 function drawWorld(now){
- const L=worldLayout(),W1=curWorld();wg.setTransform(L.d,0,0,L.d,0,0);wg.fillStyle='#0b120f';wg.fillRect(0,0,L.w,L.h);wg.save();if(SCENE.wclip){wg.beginPath();wg.rect(0,SCENE.wclip[0]-4,L.w,L.h);wg.clip();}wg.drawImage(SCENE.wbase,L.ox,L.oy,W1.w*L.s,W1.h*L.s);
+ const L=worldLayout(),W1=curWorld();wg.setTransform(L.d,0,0,L.d,0,0);wg.fillStyle='#0b120f';wg.fillRect(0,0,L.w,L.h);
+ if(SCENE.wbase&&SCENE.wbase.__wait){drawArtWait(wg,L.w,L.h,now,'Loading map…');return;}   // T-173: painted map still loadingwg.save();if(SCENE.wclip){wg.beginPath();wg.rect(0,SCENE.wclip[0]-4,L.w,L.h);wg.clip();}wg.drawImage(SCENE.wbase,L.ox,L.oy,W1.w*L.s,W1.h*L.s);
  wg.setTransform(L.d*L.s,0,0,L.d*L.s,L.d*L.ox,L.d*L.oy);
  const opts=openMissions().map(m=>m.id);
  for(const m of MISSIONS){const n=nodeOf(m.id);if(!n)continue;const st=CAMP.done[m.id]?'won':opts.includes(m.id)?'open':'locked';if(!worldSeen(m.id))continue;   // R-093 under the fog
@@ -5376,7 +5413,7 @@ let wdrag=null;wcv.addEventListener('pointerdown',e=>{wdrag={y:e.clientY,p:SCENE
 wcv.addEventListener('pointermove',e=>{if(!wdrag||!SCENE.wclip)return;const dy=e.clientY-wdrag.y;if(Math.abs(dy)>6)wdrag.moved=true;if(wdrag.moved)SCENE.wpan=wdrag.p+dy;});
 window.addEventListener('pointerup',()=>{setTimeout(()=>{wdrag=null;},0);});
 wcv.addEventListener('wheel',e=>{if(!SCENE.wclip)return;SCENE.wpan=(SCENE.wpan||0)-e.deltaY;e.preventDefault();},{passive:false});
-wcv.addEventListener('click',e=>{if(SCENE.mode!=='world')return;if(wdrag&&wdrag.moved)return;unlockAudio();const L=worldLayout(),rc=wcv.getBoundingClientRect();const x=(e.clientX-rc.left-L.ox)/L.s,y=(e.clientY-rc.top-L.oy)/L.s;const opts=openMissions();let best=null,bd=1e9;
+wcv.addEventListener('click',e=>{if(SCENE.mode!=='world')return;if(SCENE.wbase&&SCENE.wbase.__wait)return;if(wdrag&&wdrag.moved)return;unlockAudio();const L=worldLayout(),rc=wcv.getBoundingClientRect();const x=(e.clientX-rc.left-L.ox)/L.s,y=(e.clientY-rc.top-L.oy)/L.s;const opts=openMissions();let best=null,bd=1e9;
  for(const m of [...opts,...MISSIONS.filter(m=>CAMP.done[m.id])]){const n=nodeOf(m.id);if(!n)continue;const d=Math.hypot(n.x+6-x,n.y-14-y);if(d<bd){bd=d;best=m;}}
  if(best&&bd<46){if(CAMP.done[best.id]&&!opts.includes(best)){toast(`${best.name}: won.`);return;}SCENE.sel=best.id;sfx('tick');renderWInfo();}});
 
@@ -5908,11 +5945,18 @@ function t3Back(u,mine){const c=CLS[u.cls];if(!c||!c.from)return null;const f=c.
 function heroLook(u){if(!u||!u.hero||typeof HERO_LOOKS==='undefined'||typeof CAMP==='undefined'||!CAMP||!CAMP.done)return null;
  for(const L of HERO_LOOKS)if(L.hero===u.hero&&CAMP.done[L.after]&&!(L.until&&CAMP.done[L.until])&&!(L.not||[]).includes(u.cls)&&SPR[L.key]&&imgOK(SPR[L.key].map))return L.key;
  return null;}
+// T-A06: a mission civilian's own body from CIV_LOOKS (20_data.js): boss_<look> by mission + name; for several units of one
+// name, the n-th placed (lowest id first) takes the n-th look. Kept on the unit once found, so deaths don't reshuffle looks.
+function civLook(u){if(!u||u.cls!=='civ'||u.hero||typeof CIV_LOOKS==='undefined'||typeof G==='undefined'||!G)return null;
+ if(u._lk&&SPR[u._lk])return u._lk;const t=CIV_LOOKS[G.mid],v=t&&t[u.name];if(!v)return null;let k=v;
+ if(Array.isArray(v)){const same=(G.units||[]).filter(x=>x.cls==='civ'&&x.name===u.name).sort((a,b)=>a.id-b.id);k=v[Math.max(0,same.indexOf(u))%v.length];}
+ k='boss_'+k;if(!SPR[k])return null;u._lk=k;return k;}
 function spriteFor(u){
  if(!u)return null;
  if(u.hero){const lk=heroLook(u);if(lk)return SPR[lk];const h=SPR['hero_'+u.hero];if(h&&h.cls===u.cls&&imgOK(h.map))return h;
   const p=SPR['hero_'+u.hero+'_'+u.cls];if(p&&imgOK(p.map))return p;
   const k=typeof t3Back==='function'&&t3Back(u,true);if(k)return SPR[k];}   // promoted: the hero's own art for that class; T-100: tier 3 without it -> the hero's tier-2 form
+ {const ck=typeof civLook==='function'&&civLook(u);if(ck&&imgOK(SPR[ck].map))return SPR[ck];}   // T-A06: mission civilians' own bodies
  if(u.tag){const b=SPR[bossKey(u.tag)];if(b&&b.cls===u.cls&&imgOK(b.map))return b;}   // T-035: named enemies (Morrow, Skarn, Mother Raven); T-127: side-B tagged units too (Egg Clutch = boss_clutch)
  const c=SPR['cls_'+u.cls]||(CLS[u.cls]&&CLS[u.cls].spr&&SPR['cls_'+CLS[u.cls].spr]);if(c&&imgOK(c.map))return c;   // T-021c: spr = borrowed body
  const k=typeof t3Back==='function'&&t3Back(u,false);return k?SPR[k]:null;}
@@ -5967,7 +6011,7 @@ function drawSprite(g,S,u){
 // a Tripo map prop (Block 5): fitted inside a w x h box (world px) with its foot point at (x,y).
 // Returns false when the prop has no sprite, so the caller draws the old procedural shape.
 function drawProp(g,k,x,y,w,h){
- const P=PROPIMG[k];if(!P||!imgOK(P.map))return false;
+ const P=PROPIMG[k];if(!P)return false;if(!imgOK(P.map))return !!(P.map&&!P.map.complete);   // T-173: still loading = draw nothing (not the code prop)
  const im=P.map,s=Math.min(w/im.naturalWidth,h/im.naturalHeight),m=g.getTransform(),dev=Math.hypot(m.a,m.b);
  const sm=g.imageSmoothingEnabled;g.imageSmoothingEnabled=dev*s<1;
  g.drawImage(im,x-P.mapA[0]*s,y-P.mapA[1]*s,im.naturalWidth*s,im.naturalHeight*s);
@@ -5979,7 +6023,16 @@ function drawProp(g,k,x,y,w,h){
   b.title=b.ariaLabel='Retro map figures: '+(RETRO_ON?'on':'off');b.style.opacity=RETRO_ON?1:.6;};
  paint();b.onclick=()=>{RETRO_ON=RETRO_ON?0:1;LS.set('ec-retro2',RETRO_ON);paint();sfx('tick');toast('Retro map figures '+(RETRO_ON?'on':'off'));};
  const ref=$('#bMenu');if(ref)tools.insertBefore(b,ref);else tools.appendChild(b);})();
-function drawArt(g,u,t,P,L,ph){const S=spriteFor(u);if(S)drawSprite(g,S,u);else drawUnitArt(g,u,t,P,L,ph);}
+// T-173 (Steven 2026-12-07): never show the code figure for a unit whose painted body is only still being read; draw nothing
+// for that moment instead. artPending(u, faces) = the unit's painted pictures that exist but aren't ready yet (a broken
+// picture counts as done, so nothing waits forever). Units with no painting at all keep the code drawing (an art gap).
+function artPending(u,faces){if(!u||typeof SPR==='undefined')return [];const ks=[];
+ if(u.hero)ks.push('hero_'+u.hero+'_'+u.cls,'hero_'+u.hero);
+ {const ck=typeof civLook==='function'&&civLook(u);if(ck)ks.push(ck);}
+ if(u.tag)ks.push(bossKey(u.tag));ks.push('cls_'+u.cls);if(typeof CLS!=='undefined'&&CLS[u.cls]&&CLS[u.cls].spr)ks.push('cls_'+CLS[u.cls].spr);
+ const out=[];for(const k of ks){const S=SPR[k];if(!S)continue;for(const im of faces?[S.map,S.face]:[S.map])if(im&&!im.complete&&!out.includes(im))out.push(im);}
+ return out;}
+function drawArt(g,u,t,P,L,ph){const S=spriteFor(u);if(S)drawSprite(g,S,u);else if(!artPending(u).length)drawUnitArt(g,u,t,P,L,ph);}
 // the shared miniature base, tinted by side
 const BASECOL={B:['#3a6fd8','#1d3a78'],R:['#c23a2e','#6e1d16'],G:['#3f9a5a','#1f5a33']};
 function drawBase(g,u,wide,sc){
@@ -6025,7 +6078,7 @@ function animFetch(k){if(ANIM_RAW[k]||(SPR[k]&&SPR[k].anim))return Promise.resol
  const r={};r.p=new Promise(res=>{r.res=res;const el=document.createElement('script');el.src='anim/'+k+'.js';
   el.onerror=()=>{delete ANIM_REQ[k];res();};document.head.appendChild(el);});ANIM_REQ[k]=r;return r.p;}
 // animKeyOf: T-100 tier-3 fallback via t3Back (one line on purpose: art tests cut it out line by line)
-function animKeyOf(u){if(!u)return null;if(u.hero){const lk=typeof heroLook==='function'&&heroLook(u);if(lk)return lk;const h=SPR['hero_'+u.hero];if(h&&h.cls===u.cls)return 'hero_'+u.hero;if(SPR['hero_'+u.hero+'_'+u.cls])return 'hero_'+u.hero+'_'+u.cls;const k=typeof t3Back==='function'&&t3Back(u,true);if(k)return k;}if(u.tag&&(u.side!=='B'||u.cls==='civ')){const b=SPR[bossKey(u.tag)];if(b&&b.cls===u.cls)return bossKey(u.tag);}const c=CLS[u.cls];if(!SPR['cls_'+u.cls]&&!(c&&c.spr)){const k=typeof t3Back==='function'&&t3Back(u,false);if(k)return k;}return 'cls_'+(c&&c.spr&&!SPR['cls_'+u.cls]?c.spr:u.cls);}
+function animKeyOf(u){if(!u)return null;if(u.hero){const lk=typeof heroLook==='function'&&heroLook(u);if(lk)return lk;const h=SPR['hero_'+u.hero];if(h&&h.cls===u.cls)return 'hero_'+u.hero;if(SPR['hero_'+u.hero+'_'+u.cls])return 'hero_'+u.hero+'_'+u.cls;const k=typeof t3Back==='function'&&t3Back(u,true);if(k)return k;}{const ck=typeof civLook==='function'&&civLook(u);if(ck)return ck;}if(u.tag&&(u.side!=='B'||u.cls==='civ')){const b=SPR[bossKey(u.tag)];if(b&&b.cls===u.cls)return bossKey(u.tag);}const c=CLS[u.cls];if(!SPR['cls_'+u.cls]&&!(c&&c.spr)){const k=typeof t3Back==='function'&&t3Back(u,false);if(k)return k;}return 'cls_'+(c&&c.spr&&!SPR['cls_'+u.cls]?c.spr:u.cls);}
 function animNeed(){const ks=new Set();if(typeof G==='undefined'||!G)return [];
  for(const u of G.units||[]){const k=animKeyOf(u);if(k)ks.add(k);}
  let txt='';try{txt=JSON.stringify(G.m||{});}catch(e){}
@@ -6051,8 +6104,9 @@ function MAP_IN(k,s){MAP_RAW[k]=s;const r=MAP_REQ[k];if(r&&r.res){r.res();r.res=
 function mapFetch(k){if(MAP_RAW[k])return Promise.resolve();if(MAP_REQ[k])return MAP_REQ[k].p;
  const r={};r.p=new Promise(res=>{r.res=res;const el=document.createElement('script');el.src='maps/'+k+'.js';
   el.onerror=()=>{delete MAP_REQ[k];res();};document.head.appendChild(el);});MAP_REQ[k]=r;return r.p;}
+let MAP_HOLD=0;   // T-173: >0 while the painted effects are still coming; the cover stays up
 function mapCard(on){let e=document.getElementById('ecmapload');
- if(!on){if(e)e.remove();return;}
+ if(!on){if(e&&!MAP_HOLD)e.remove();return;}
  if(e)return;e=document.createElement('div');e.id='ecmapload';   // full cover: the plain tile ground never shows while the painting loads
  e.innerHTML='<div style="width:min(360px,70%)"><div style="font-size:20px;color:#dcb25a;margin-bottom:10px">Loading map\u2026</div>'+
   '<div style="height:6px;border-radius:3px;background:#24322b;overflow:hidden"><div style="height:100%;width:40%;background:#dcb25a;border-radius:3px;animation:eclm 1s ease-in-out infinite alternate"></div></div></div>'+
@@ -6060,7 +6114,12 @@ function mapCard(on){let e=document.getElementById('ecmapload');
  e.style.cssText='position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;text-align:center;background:#0e1512;color:#e8dcc0;font:600 16px "Alegreya Sans",system-ui,sans-serif';
  document.body.appendChild(e);}
 let MAP_WANT=null;
-function mapLoad(k){if(!k)return Promise.resolve();MAP_WANT=k;
+// T-173 (Steven 2026-12-07): a battle also waits for the painted effects (fx.js in the web build), so its first spell shows the
+// painting and not the code stand-in; the "Loading map..." cover stays up until both are in.
+function mapLoad(k){const fx=k&&typeof fxReady==='function'?fxReady():null,p=mapLoadPic(k);if(!fx)return p;
+ MAP_HOLD++;let done=0;const tm=setTimeout(()=>{if(!done)mapCard(true);},150);
+ return Promise.all([p,fx]).then(()=>{done=1;clearTimeout(tm);MAP_HOLD=Math.max(0,MAP_HOLD-1);mapCard(false);});}
+function mapLoadPic(k){if(!k)return Promise.resolve();MAP_WANT=k;
  for(const o of Object.keys(MAPIMG))if(o!==k)delete MAPIMG[o];   // keep only this mission's painting
  if(MAPIMG[k]){patchLoad(k);return Promise.resolve();}
  const tm=setTimeout(()=>{if(MAP_WANT===k&&!MAPIMG[k])mapCard(true);},150);
