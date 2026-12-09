@@ -12,7 +12,7 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
 <script>
-window.EC_VERSION="2204c017b1";window.EC_BUILT="Dec 7, 4:55 pm";
+window.EC_VERSION="5ab8dae8c3";window.EC_BUILT="Dec 9, 9:55 am";
 if("serviceWorker" in navigator){addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})})}
 (function(){var shown=false;function check(){if(shown||!navigator.onLine)return;
 fetch("version.txt?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(v){v=(v||"").trim();
@@ -151,6 +151,9 @@ button:focus-visible{outline:2px solid var(--gold-2);outline-offset:2px}
 #room .rname{font-family:var(--font-display);font-size:22px;color:#f1e6c8;text-shadow:0 2px 4px #000}#room .rtop .gold{margin-left:auto}
 #room .rsay{position:absolute;bottom:calc(max(16px,env(safe-area-inset-bottom,0px)) + 64px);left:50%;transform:translateX(-50%);max-width:min(62%,480px);text-align:center;background:rgba(19,27,24,.9);border:1px solid var(--line);border-radius:12px;padding:10px 14px;display:flex;flex-direction:column;gap:4px;color:#e8dcc0;font-size:15px}
 #room .rsay b{color:#dcb25a;font-weight:600}
+/* T-179 R-170: ROOMS[k].lay: top = show the painting from its top edge (crop the floor, not heads); right = name, bubble and buttons on the right */
+#room.ltop .rstage{top:0;transform:translate(-50%,0)}#room.lright .rtop .rname{margin-left:auto}#room.lright .rtop .gold{margin-left:0}
+#room.lright .rsay{left:auto;right:max(16px,env(safe-area-inset-right,0px));transform:none;max-width:min(46%,440px)}#room.lright .rbtns{justify-content:flex-end;padding-right:max(16px,env(safe-area-inset-right,0px))}
 #room .rbtns{position:absolute;left:0;right:0;bottom:max(16px,env(safe-area-inset-bottom,0px));display:flex;justify-content:center;gap:14px}#room .rbtns .b{min-width:120px;font-size:17px;padding:12px 18px}
 #room.up .rbtns{opacity:0;pointer-events:none}#room.up .rsay{top:46px;bottom:auto;left:max(16px,env(safe-area-inset-left,0px));transform:none;text-align:left;font-size:13px;padding:5px 10px;flex-direction:row;gap:8px}
 #screen.inroom{z-index:22;background:linear-gradient(180deg,rgba(7,10,9,0) 0 22%,rgba(7,10,9,.55) 30%);align-items:end}
@@ -188,7 +191,7 @@ html.rot #room .rtop{padding-left:max(14px,env(safe-area-inset-top,0px));padding
 .tklab{font-size:13px}
 .tcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px}
 .tcard{display:flex;flex-direction:column;align-items:flex-start;gap:6px;text-align:left;padding:12px;border-radius:12px;border:1px solid #8f7434;background:rgba(220,178,90,.07);color:var(--ink);font:inherit;cursor:pointer}
-.tcard:hover{background:rgba(220,178,90,.13)}.tcard .tf{display:flex}.tcard canvas{width:56px;height:56px;border-radius:50%;border:2px solid #1b2622;background:#24332d}.tcard canvas+canvas{margin-left:-14px}
+.tcard:hover{background:rgba(220,178,90,.13)}.tcard.heard{border-color:var(--line);background:rgba(255,255,255,.03)}.tcard.heard .go{color:var(--muted)}.tcard .tf{display:flex}.tcard canvas{width:56px;height:56px;border-radius:50%;border:2px solid #1b2622;background:#24332d}.tcard canvas+canvas{margin-left:-14px}
 .tcard .nm{font-family:var(--font-display);font-size:19px}.tcard .ds{font-size:13.5px;color:var(--muted)}.tcard .go{font-size:13px;font-weight:800;color:var(--gold-2)}
 .tpast{display:flex;gap:12px;align-items:flex-start}.tacts{display:flex;flex-direction:column;gap:6px;flex:0 0 118px;position:sticky;top:64px}
 .tacts .b{display:flex;justify-content:space-between;align-items:center;min-height:44px}.tacts .b small{color:var(--muted)}.tacts .b.on{border-color:var(--gold);color:var(--gold-2);background:rgba(220,178,90,.12)}
@@ -1198,20 +1201,25 @@ function trainRoom(r){if(!r||r.guest||!CAMP.roster.includes(r))return 0;const ca
 function trainHero(r,xp){const n=Math.max(0,Math.min(xp,CAMP.train||0,trainRoom(r))),ups=[];if(!n)return {given:0,ups};
  CAMP.train-=n;r.xp+=n;while(r.xp>=RULES.xp.perLevel){r.xp-=RULES.xp.perLevel;const gains=levelUp(r);ups.push({lv:r.lv,gains});}
  return {given:n,ups};}
-/* R-124 save slots (T-080, 2026-12-02, Brianna: "save progress in a few slots, say 4 slots ... act progress save").
-   'ec-camp' stays the save in play (Continue, Restart battle use it). Every save also goes to the slot in play
-   ('ec-slotcur', 1-4) as 'ec-slot<n>' with the time. "Save here" copies the journey to another slot and plays on there;
-   Load copies a slot back. The old single save becomes slot 1 (migrateSlots, once). In-battle resume ('ec-battle') is separate. */
-const SLOTS=4;
-const activeSlot=()=>LS.get('ec-slotcur',1);
+/* R-124 save slots (T-080, 2026-12-02, Brianna: "save progress in a few slots, say 4 slots ... act progress save";
+   T-175, 2026-12-07, Steven: "should just say "save" and let players choose a slot. Slot one will always be the most current
+   Auto-save and labeled as such"). 'ec-camp' stays the save in play (Continue, Restart battle use it). Slot 1 is the auto-save:
+   every save between battles also goes to 'ec-slot1' with the time. Save copies the journey into slot 2-4 and play goes on
+   (later saves still go to slot 1 only). Load copies a slot back and makes it the journey in play, so slot 1 becomes that
+   journey. New game replaces slot 1 and keeps 2-4. The old single save becomes slot 1; a player who was playing in slot 2-4
+   under the T-080 rules has that slot swapped with slot 1 once (migrateSlots). In-battle resume ('ec-battle') is separate. */
+const SLOTS=4,AUTO_SLOT=1;
+const activeSlot=()=>AUTO_SLOT;
 function slotData(){return {CAMP,BAG:BAG.items,UID,at:Date.now()};}
-function saveCamp(){const d=slotData();LS.set('ec-camp',d);LS.set('ec-slot'+activeSlot(),d);}
-function migrateSlots(){for(let n=1;n<=SLOTS;n++)if(LS.get('ec-slot'+n,null))return;const d=LS.get('ec-camp',null);if(!d)return;LS.set('ec-slot1',Object.assign({at:Date.now()},d));LS.set('ec-slotcur',1);}
-function saveToSlot(n){LS.set('ec-slotcur',n);saveCamp();}
-function loadSlot(n){const d=LS.get('ec-slot'+n,null);if(!d)return false;LS.set('ec-slotcur',n);LS.set('ec-camp',d);LS.del('ec-battle');return loadCamp();}
-function newInSlot(n){LS.del('ec-battle');LS.set('ec-slotcur',n);newCampaign();saveCamp();}
+function saveCamp(){const d=slotData();LS.set('ec-camp',d);LS.set('ec-slot'+AUTO_SLOT,d);}
+function migrateSlots(){const cur=LS.get('ec-slotcur',null);
+ if(cur!=null){if(cur>1&&cur<=SLOTS){const a=LS.get('ec-slot1',null),b=LS.get('ec-slot'+cur,null);if(b){LS.set('ec-slot1',b);if(a)LS.set('ec-slot'+cur,a);else LS.del('ec-slot'+cur);}}LS.del('ec-slotcur');}   // T-175 once
+ for(let n=1;n<=SLOTS;n++)if(LS.get('ec-slot'+n,null))return;const d=LS.get('ec-camp',null);if(!d)return;LS.set('ec-slot1',Object.assign({at:Date.now()},d));}
+function saveToSlot(n){if(n===AUTO_SLOT||n<1||n>SLOTS)return false;LS.set('ec-slot'+n,slotData());return true;}
+function loadSlot(n){const d=LS.get('ec-slot'+n,null);if(!d)return false;LS.set('ec-camp',d);LS.del('ec-battle');if(!loadCamp())return false;if(n!==AUTO_SLOT)saveCamp();return true;}
+function newGame(){LS.del('ec-battle');newCampaign();saveCamp();}
 function slotInfo(n){const d=LS.get('ec-slot'+n,null);if(!d||!d.CAMP)return {n,empty:true};const C=d.CAMP,done=MISSIONS.filter(m=>C.done&&C.done[m.id]);const last=done[done.length-1];
- return {n,empty:false,act:last?last.act:1,last:last?last.name:null,gold:C.gold||0,at:d.at||0,heroes:(C.roster||[]).length};}
+ return {n,empty:false,auto:n===AUTO_SLOT,act:last?last.act:1,last:last?last.name:null,gold:C.gold||0,at:d.at||0,heroes:(C.roster||[]).length};}
 function loadCamp(){const d=LS.get('ec-camp',null);if(!d)return false;CAMP=d.CAMP;BAG.items=d.BAG||{};UID=d.UID||100;fixUniques();return true;}
 // T-072: one-of-a-kind story items exist once. Old saves from before the fix got a spare Oathblade in the convoy after m10; remove spares.
 const UNIQUE_ITEMS=['oathblade'];
@@ -1563,6 +1571,7 @@ const TER={
  X:{n:'Haiku Stone',c:1,d:0,tip:'A carved stone. End turns on the stones in the right order to open something hidden.'},   // R-108
  j:{n:'Campfire',c:99,d:0,block:1,low:1,tip:'Impassable. Lights the dark around it.'},
  A:{n:'Ballista',c:1,d:1,fort:1,tip:'+1 defense. A great crossbow on the wall.'},
+ y:{n:'Ashen Table',c:99,d:0,block:1,low:1,tip:'The great round table of Cinderhold. Impassable, but low enough to shoot over.'},   // R-165 (T-174, m20 keep; painted into the map)
  '^':{n:'Siege Ladder',c:2,d:1,cav:99,tip:'A ladder up the wall: costs 2 move, +1 defense. Either side can climb it. Cavalry can\'t.'}   // R-092 (m5): placed by a mission event
 };
 function tcost(mt,ch){const T=TER[ch];if(!T)return 99;if(mt==='fly')return 1;if(mt==='swim'&&T.water)return 2;   // R-086 swimmers cross deep water
@@ -2438,12 +2447,12 @@ const ROOMS={
  hollowmere_smith:{n:'Smithy',keeper:'tobin',who:'Tobin Hardgrave',hello:['Steel for the road? I\u2019ve a little left.','Don\u2019t touch the anvil. It\u2019s hot. It\u2019s always hot.'],kind:'smith'},
  brackenford_shop:{n:'Market Stalls',keeper:'fenna',who:'Fenna Coil',hello:['Fresh from the river barges, all of it!','City prices, country smiles. Have a look.'],kind:'shop'},
  brackenford_smith:{n:'Smithy',keeper:'dorrit',who:'Dorrit Dunmore',hello:['The Regent\u2019s men buy here. So can you.','Armour fitted while you wait. Mostly.'],kind:'smith'},
- camp_shop:{n:'Supply Cart',keeper:'mabbin',who:'Mabbin the Carter',hello:['Cart\u2019s open, fire\u2019s warm. What do you need?','I follow the army. The army pays. Usually.'],kind:'shop',hol:[22,8,14,82]},
+ camp_shop:{n:'Supply Cart',keeper:'mabbin',who:'Mabbin the Carter',hello:['Cart\u2019s open, fire\u2019s warm. What do you need?','I follow the army. The army pays. Usually.'],kind:'shop',hol:[22,5,14,68],lay:{top:1,right:1}},   // T-179 (Steven 2026-12-09): Hollis was under the title, bubble and buttons
  tower_shop:{n:'Supply Cart',keeper:'mabbin',who:'Mabbin the Carter',hello:['Fen\u2019s damp, but the goods are dry.','Still alive? Good. I\u2019d hate to lose a customer.'],kind:'shop'},
  silverwood_shop:{n:'Market Stalls',keeper:'ilwen',who:'Ilwen Thistledown',hello:['Moon-silk and silver, for friends of the wood.','Walk softly, choose slowly. The trees are listening.'],kind:'shop'},
  deepforge_shop:{n:'Stonemarket',keeper:'gunna',who:'Gunna Stonepurse',hello:['Coin on the counter, stone-honest prices.','Surface folk! Mind your heads on the arches.'],kind:'shop'},
  deepforge_smith:{n:'Great Forge',keeper:'haldor',who:'Master Haldor Emberfist',hello:['The mountain\u2019s fire made this steel. Respect it.','Speak up! Forty years at the anvil.'],kind:'smith',hol:[4,18,13,54]},
- skyreach_shop:{n:'Windward Market',keeper:'wren',who:'Wren Altabright',hello:['Hold on to your purse. The wind takes anything loose.','Feathers, rope and gryphon tack. Welcome up!'],kind:'shop',hol:[7,8,16,74]},
+ skyreach_shop:{n:'Windward Market',keeper:'wren',who:'Wren Altabright',hello:['Hold on to your purse. The wind takes anything loose.','Feathers, rope and gryphon tack. Welcome up!'],kind:'shop',hol:[7,8,16,66],lay:{top:1,right:1}},   // T-179: Hollis's head was under the top bar
  cinderhold_shop:{n:'Market',keeper:'ross',who:'Quartermaster Ross Hale',hello:['Sign here, take what you need, bring it back alive.','Fort stores. No haggling, no credit.'],kind:'shop'},
  cinderhold_smith:{n:'Smithy',keeper:'bryn',who:'Bryn Calder',hello:['Siege steel. It holds when walls don\u2019t.','Ash in the bellows again. Give me a moment.'],kind:'smith',hol:[6,18,14,58]},
  // T-A03c (2026-12-04, Steven approved all art): batch 2, healers and the tavern, greeter painted into each room (no Hollis here)
@@ -2451,7 +2460,7 @@ const ROOMS={
  brackenford_chapel:{n:'Chapel of the Dawn',keeper:'maude',who:'Sister Maude Calloway',hello:['The dawn turns no one away. Neither do we.','Bring your wounded in out of the cold.'],kind:'chapel'},
  brackenford_tavern:{n:'The Drowsy Gryphon',keeper:'barnaby',who:'Barnaby Thatch',hello:['Swords for hire in the back. Ale up front.','Wipe your boots! The gryphon’s sleeping.'],kind:'tavern',hol:[3,20,12,42]},
  camp_chapel:{n:'Field Hospital',keeper:'tamsin',who:'Tamsin Reed',hello:['Lay them down gently. I’ve seen worse. Mostly.','Clean bandages, hot water, steady hands. Next!'],kind:'chapel'},
- tower_chapel:{n:'Field Hospital',keeper:'tamsin',who:'Tamsin Reed',hello:['The fen gets into wounds. Let me see them quickly.','Damp tent, dry bandages. Who’s first?'],kind:'chapel',hol:[2,8,14,62]},
+ tower_chapel:{n:'Field Hospital',keeper:'tamsin',who:'Tamsin Reed',hello:['The fen gets into wounds. Let me see them quickly.','Damp tent, dry bandages. Who’s first?'],kind:'chapel',hol:[2,8,14,62],lay:{top:1,right:1}},   // T-179: Hollis's head was under the back button
  silverwood_chapel:{n:'Moon Shrine',keeper:'ithiel',who:'Ithiel Moonwell',hello:['The moonwater remembers how a body should be.','Rest here, friends of the wood.'],kind:'chapel',hol:[6,20,12,45]},
  deepforge_chapel:{n:'Shrine of the Anvil',keeper:'orsk',who:'Father Orsk Coalbrow',hello:['Broken things can be mended. Ask any smith.','The mountain’s fire heals as well as it burns.'],kind:'chapel'},
  skyreach_chapel:{n:'Chapel',keeper:'aveline',who:'Mother Aveline Skye',hello:['The wind brought you here. Let it carry the pain away.','Mind the edge. We’ve lost cots to the sky before.'],kind:'chapel'},
@@ -2776,16 +2785,24 @@ function place(u){u.x=u.c*TS+TS/2;u.y=u.r*TS+TS*.78;}
 // R-071 (2026-11-20, T-009b): a promoted class has no base stats of its own; a generic unit of it starts from the
 // base of the class it promotes from (searched through promo lists, any depth) plus its own promotion bonus.
 function clsBase(id){const c=CLS[id];if(c.b)return c.b;for(const k in CLS){const p=CLS[k];if(k!==id&&(p.promo||[]).some(x=>x.to===id)){const pb=clsBase(k);return pb.map((v,i)=>v+((c.pb||[])[i]||0));}}return [15,4,3,0,1,5];}
+// R-171 (T-181, Steven 2026-12-09 "too easy after act 2"): from m21 on, an enemy below the squad is raised to squadLv-1, a boss to
+// squadLv+2 (G.squadLv = deployed heroes' average level, set by buildBattle). Villagers, carts, still objects, allies and units with
+// tuned stats keep their level; so does everything before m21.
+function lateGame(mid){const i=MISSIONS.findIndex(m=>m.id===mid),k=MISSIONS.findIndex(m=>m.id==='m21');return i>=0&&k>=0&&i>=k;}
+function scaleLv(o){const L=o.lv||1;if(typeof G==='undefined'||!G||!G.squadLv||!lateGame(G.mid))return L;
+ if((o.side||'R')!=='R'||o.rec||o.hero||o.stat||o.still===true)return L;const c=CLS[o.cls];if(!c||c.fam==='civ')return L;
+ return Math.max(L,G.squadLv+(o.boss?2:-1));}
 function mkUnit(o){
  // o: {rec} | {cls,lv,...}
  const u={id:G.nextId++,side:o.side||'R',pal:o.pal||null,r:o.r,c:o.c,face:o.side==='R'?-1:1,ox:0,oy:0,flash:0,done:false,moved:false,movedTiles:0,
   defend:false,countered:false,buffs:{},uses:{},tag:o.tag||null,ai:o.ai||'aggr',boss:!!o.boss,loot:o.loot||null,gold:o.gold||0,hr:o.r,hc:o.c};  // hr/hc: start tile (raiders carry loot back there)
  if(o.rec){const r=o.rec;Object.assign(u,{rec:r.uid,hero:r.hero,name:r.hero?HERO[r.hero].n:r.name,cls:r.cls,lv:r.lv,s:r.s,eq:r.eq,look:r.look,guest:r.guest});u.sk=[...new Set([...(CLS[r.cls].sk||[]),...(r.sk||[])])];if(r.hero==='rowan'&&r.oath)u.oath=1;
   if(r.eq&&r.eq.x&&IT[r.eq.x]&&IT[r.eq.x].torch)u.buffs.torch=1;}   // T-078b Deeplamp: worn, a torch from the start of the battle
- else{const c=CLS[o.cls],lv=o.lv||1;u.cls=o.cls;u.lv=lv;u.name=o.name||c.n;u.s={};STATS.forEach((k,i)=>u.s[k]=clsBase(o.cls)[i]+Math.floor(c.g[i]*(lv-1)/100)+(o.boss&&k==='hp'?8:0));
+ else{const c=CLS[o.cls],lv=scaleLv(o);u.cls=o.cls;u.lv=lv;u.name=o.name||c.n;u.s={};STATS.forEach((k,i)=>u.s[k]=clsBase(o.cls)[i]+Math.floor(c.g[i]*(lv-1)/100)+(o.boss&&k==='hp'?8:0));
   u.eq={w:o.w||WDEF[o.cls]||null,a:o.a||ADEF[o.cls]||null,x:null};u.sk=(c.sk||[]).slice();u.look=o.look||{};u.hero=o.hero||null;
   if(o.hero&&HERO[o.hero]){const h=HERO[o.hero];u.look=Object.assign({},h.look,o.look||{});u.name=h.n;(h.sk||[]).forEach(k=>u.sk.includes(k)||u.sk.push(k));}
   for(const k of o.sk||[])if(!u.sk.includes(k))u.sk.push(k);   // extra skills from mission data (stand-ins carry their planned class's skill)
+  if(o.nat)u.nat=1;   // R-173 an enemy wears its class's natural armour (m21 Skarn)
   if(o.leave!=null){u.leave=o.leave;u.leaveMsg=o.leaveMsg||null;}}   // R-076
  if(o.still!=null)u.still=o.still;if(o.then)u.then=o.then;if(o.unharmBy)u.unharmBy=o.unharmBy;if(o.trialHold)u.trialHold=o.trialHold;if(o.finishBy)u.finishBy=o.finishBy;if(o.crownBurn)u.crownBurn=o.crownBurn;if(o.via)u.via=o.via;if(o.carryable)u.carryable=1;   // R-134 / R-131 mission options
      // R-079 can't move or act until turn `still` (true: never)
@@ -2898,9 +2915,9 @@ function resolveDive(u,t){const ev=[];for(const [r,c] of t.path){const v=unitAt(
 // attack, heal, skill or item after; moving is still allowed). u.eq is the roster record's own eq, so the change sticks.
 const EQ_TYPE={w:'weapon',a:'armor',x:'acc'};
 function canEquipNow(u){return !!u&&u.side==='B'&&!u.guest&&!u.tempGuest&&!u.carried&&!u.frozen&&!isStill(u)&&!u.done&&!u.dead&&!u.gone;}
-function equipOptions(u,slot){const t=EQ_TYPE[slot],wt=CLS[u.cls].wt||[];return Object.keys(BAG.items).filter(k=>BAG.items[k]>0&&IT[k]&&IT[k].type===t&&(t!=='weapon'||wt.includes(IT[k].wt))&&(!IT[k].only||IT[k].only.includes(u.hero))&&(t==='weapon'||CLS[u.cls].shape!=='beast'||!!IT[k].only));}
+function equipOptions(u,slot){const t=EQ_TYPE[slot],wt=CLS[u.cls].wt||[];return Object.keys(BAG.items).filter(k=>BAG.items[k]>0&&IT[k]&&IT[k].type===t&&(t!=='weapon'||wt.includes(IT[k].wt))&&(!IT[k].only||IT[k].only.includes(u.hero))&&(t==='weapon'||CLS[u.cls].shape!=='beast'||!!IT[k].only)&&!(t==='armor'&&IT[k].heavy&&!IT[k].only&&['mage','stealth'].includes(CLS[u.cls].fam)));}   // R-166 no heavy armour on mages or stealth
 // R-140: heroes who aren't human-shaped (Oakheart, the Steam Golem, Tala) grow natural armour: +1 per N levels (CLS nat). Enemies of those classes get none.
-function natArmor(u,k){const n=CLS[u.cls]&&CLS[u.cls].nat;return n&&n[k]&&u.hero&&u.side!=='R'?Math.floor((u.lv||1)/n[k]):0;}
+function natArmor(u,k){const n=CLS[u.cls]&&CLS[u.cls].nat;return n&&n[k]&&(u.hero&&u.side!=='R'||u.nat)?Math.floor((u.lv||1)/n[k]):0;}
 function equipInBattle(u,slot,k){if(!canEquipNow(u)||!EQ_TYPE[slot])return false;if(k!=null&&!equipOptions(u,slot).includes(k))return false;
  if(k==null&&!u.eq[slot])return false;if(!u.equipped){u.eqPrev=Object.assign({},u.eq);u.equipped=1;}
  if(u.eq[slot])BAG.add(u.eq[slot]);if(k!=null)BAG.take(k);u.eq[slot]=k==null?null:k;u.defend=false;return true;}
@@ -3691,6 +3708,7 @@ async function runEvents(trig){
    const s0=ev.spawn[0];await focus(s0[3]*TS+24,s0[2]*TS+24,true);sfx('horn');await wait(450);}
   if(ev.defect){for(const d of ev.defect){const u=live().find(x=>!x.dead&&!x.gone&&(x.tag===d.tag||x.hero===d.tag));if(u)await defectUnit(u,d);}}   // R-091
   if(ev.flee){const F=ev.flee;for(const u of live())if(u.side==='R'&&(F.tags||[]).includes(u.tag)&&u.loot){u.ai='thief';u.hr=F.to[0];u.hc=F.to[1];ftext(u.x,u.y-60,'Fleeing!','#ff9a8a',true);}logm(F.msg||'The loot carriers make a run for it!','R');}   // R-111
+  if(ev.ai)for(const a of ev.ai)for(const u of live())if(!u.dead&&!u.gone&&(u.tag===a.tag||u.hero===a.tag))u.ai=a.ai;   // R-168 (T-178): an event changes units' AI (m20 Morrow advances)
   if(ev.remove){for(const tag of ev.remove){const u=live().find(x=>x.tag===tag||x.hero===tag);if(u){u.gone=true;ring(u.x,u.y,'#ffffff');}}}
   if(ev.heal){for(const u of alive('B')){u.hp=u.s.hp;ring(u.x,u.y,'#bff59e');}if(typeof act5DawnFx==='function')act5DawnFx(alive('B'));}   // T-163 painted dawn beam
   if(ev.hurt)for(const h of ev.hurt){const u=live().find(x=>!x.dead&&!x.gone&&(x.tag===h.tag||x.hero===h.tag));const n=u?resolveHurt(u,h):0;if(n){ring(u.x,u.y,'#ff9a8a');ftext(u.x,u.y-62,'Wounded!','#ff9a8a',true);logm(`${u.name} is badly wounded.`,'B');}}   // R-116
@@ -3912,6 +3930,8 @@ async function startSide(side){trackHp();
 }
 /* ================= AI ================= */
 const VAL={lord:3};
+// R-169 (T-178, Steven 2026-12-09): a mission can spare a tag from enemy attacks until a turn (m20 refugees until Morrow's order)
+function spared(u,e){const S=G&&G.m&&G.m.spare;return !!S&&u.side==='R'&&e.tag===S.tag&&(G.turn||0)<S.turn;}
 function aiVal(e){if(e.hero==='rowan')return 3;if(e.cls==='cart')return 1.6;if(e.tag==='civ')return 1.6;if(famOf(e)==='healer'||famOf(e)==='mage')return 1.35;return 1;}
 function exitTiles(){const out=[];for(let r=0;r<G.rows;r++)for(let c=0;c<G.cols;c++)if(tile(r,c)==='E')out.push([r,c]);return out;}
 function edgeDist(r,c){return Math.min(r,c,G.rows-1-r,G.cols-1-c);}
@@ -3928,9 +3948,9 @@ function walkDist(u,foes){const H=G.rows,W=G.cols,D=new Float32Array(H*W).fill(1
  return (r,c)=>D[r*W+c]<1e8?D[r*W+c]:99;}
 function plan(u){
  if(isStill(u))return null;   // R-079
- const R=reachOf(u),foes=foesOf(u).filter(e=>visibleTo(e,u.side)),allies=alliesOf(u);
+ const R=reachOf(u),foes=foesOf(u).filter(e=>visibleTo(e,u.side)&&!spared(u,e)),allies=alliesOf(u);
  const frag=['archer','mage','healer'].includes(famOf(u));const rmax=(rangeOf(u,u.r,u.c,false)||[1,1])[1];
- const awake=u.ai!=='guard'||foes.some(e=>dist(e.r,e.c,u.r,u.c)<=5)||u.woke;if(u.ai==='guard'&&awake)u.woke=1;
+ const awake=u.ai!=='guard'||foes.some(e=>dist(e.r,e.c,u.r,u.c)<=5)||u.woke||u.hp<u.s.hp;   /* R-174 a hurt guard wakes */if(u.ai==='guard'&&awake)u.woke=1;
  let best=null;const consider=p=>{if(!best||p.score>best.score)best=p;};
  const WD=foes.length&&!isFlyer(u)?walkDist(u,foes):null;
  const exits=exitTiles();let FW=null;const VG=u.ai==='flee'&&u.via?viaGoal(u):null;   // R-139 the ford with fewer heroes first   // FW: walking steps to the goal in two-stage missions (R-084)
@@ -3945,7 +3965,7 @@ function plan(u){
    else{const ch=G.chests.filter(x=>!x.open&&x.kind!=='hidden');if(ch.length){const dc=Math.min(...ch.map(x=>dist(r,c,x.r,x.c)));pos+=25-dc*2.5;if(dc===0)pos+=30;}else pos-=dmin;}
    consider({r,c,score:pos});continue;}
   if(u.ai==='flee'){const W0=G.m.win,first=W0&&W0.first&&!G.firstDone&&u.side!=='R',goal=VG||(first?[[W0.first.r,W0.first.c]]:exits);const useW=!!((VG||u.via)||(W0&&W0.first&&u.side!=='R'))&&goal.length>0;if(useW&&!FW)FW=walkDist(u,goal.map(([a,b])=>({r:a,c:b})));const de=useW&&FW(r,c)<99?FW(r,c):goal.length?Math.min(...goal.map(([a,b])=>dist(r,c,a,b))):edgeDist(r,c);/* R-084: the first goal before the exit */pos+=30-de*3+(de===0?60:0)-foes.filter(e=>dist(e.r,e.c,r,c)<=1).length*4;consider({r,c,score:pos});continue;}
-  if(famOf(u)==='civ'||!canFight(u)){let da=99;for(const a of allies)if(canFight(a))da=Math.min(da,dist(r,c,a.r,a.c));pos+=Math.min(dmin,6)*1.5-da*.5-foes.filter(e=>dist(e.r,e.c,r,c)<=movOf(e)+1).length*1.5;consider({r,c,score:pos});if(has(u,'heal'))for(const a of healTargets(u,r,c,'heal'))if(isStill(a))consider({r,c,heal:a,score:pos+3+Math.min(healAmt(u,'heal'),a.s.hp-a.hp)*1.4});continue;}   // R-112: healers mend still objects (m28 anchors)
+  if(famOf(u)==='civ'||!canFight(u)){let da=99;for(const a of allies)if(canFight(a))da=Math.min(da,dist(r,c,a.r,a.c));pos+=Math.min(dmin,6)*1.5-da*.5-foes.filter(e=>dist(e.r,e.c,r,c)<=movOf(e)+1).length*1.5;consider({r,c,score:pos});if(has(u,'heal'))for(const a of healTargets(u,r,c,'heal'))if(isStill(a)||a.hp<a.s.hp)consider({r,c,heal:a,score:pos+3+Math.min(healAmt(u,'heal'),a.s.hp-a.hp)*1.4});continue;}   // R-112: healers mend still objects (m28 anchors); R-172 (T-181): and any wounded ally
   if(tile(r,c)==='A'&&ballistaFree(r,c)&&canFight(u)&&foes.some(e=>isFlyer(e)&&dist(e.r,e.c,r,c)<=RULES.ballista.rng[1]+2))pos+=3;   // R-088 man the ballistae
   if(u.side!=='R'&&G.m.win&&G.m.win.who==='cart'){const cs=live().filter(x=>isCart(x)&&x.side===u.side);if(cs.length)pos-=.3*Math.min(...cs.map(x=>dist(r,c,x.r,x.c)));}   // R-083 stay near the carts
   if(u.side==='R'&&G.m.lose&&G.m.lose.aim&&canFight(u)){const LT=loseTiles();if(LT.length){const d=Math.min(...LT.map(t=>dist(r,c,t[0],t[1])));pos+=(d===0?40:0)-d*1.6;}}   // R-114 lose.aim: head for the circle
@@ -3958,7 +3978,7 @@ function plan(u){
   if(frag)for(const e of foes)if(canFight(e)&&(rangeOf(e,e.r,e.c,false)||[1,1])[0]===1&&dist(r,c,e.r,e.c)<=movOf(e)+1)pos-=2;
   consider({r,c,score:pos});
   const tiles=moved?dist(r,c,u.r,u.c):0;
-  for(const e of targetsFrom(u,r,c,moved)){
+  for(const e of targetsFrom(u,r,c,moved)){if(spared(u,e))continue;
    const save=[u.r,u.c];u.r=r;u.c=c;const f=forecast(u,r,c,e,{tiles});u.r=save[0];u.c=save[1];
    const v=aiVal(e);let sc=pos+2+f.total*v+(f.kill?12*v:0)-(f.ctr?f.ctr.total*.8:0)-(f.ctr&&f.ctr.kill?15:0);
    consider({r,c,target:e,score:sc});}
@@ -4882,7 +4902,7 @@ function showTitle(){
   <p class="muted" style="text-align:center">A stable boy, a broken crown, and the question of what really holds a kingdom together. Act I: The Stable Boy.</p>
   <div class="col">${hasBattle?'<button class="b gold" data-go="resumebattle">Continue battle</button>':''}${hasCamp?`<button class="b ${hasBattle?'':'gold'}" data-go="continue">Continue journey</button>`:''}
   ${hasSlots?'<button class="b" data-go="loadslot">Load journey</button>':''}<button class="b ${hasCamp||hasBattle?'':'gold'}" data-go="new">New game</button><button class="b" data-go="how">How to play</button></div>
-  <p class="muted" style="text-align:center;font-size:12px">Progress saves automatically in this browser, in the save slot you are playing (4 slots).</p>`);
+  <p class="muted" style="text-align:center;font-size:12px">Progress saves itself in this browser, in slot 1 (Auto-save). In town, Save keeps a copy in slot 2, 3 or 4.</p>`);
  logoArt($('#logoc'));
  {const tk=titleKey();if(typeof TITLE_DATA!=='undefined'&&TITLE_DATA[tk]){scr.style.setProperty('--titleimg',`url(${TITLE_DATA[tk]})`);scr.classList.add('titlebg');}}   // painted title backdrop (2026-11-18); T-137 saga painting once Act II is won
 }
@@ -4907,7 +4927,7 @@ scr.addEventListener('click',async e=>{
  if(go==='tipsw'){tipsSwitch(CAMP,!(CAMP.tut&&CAMP.tut.tips));tutPersist();return showHow(howBack);}   // T-167 R-159
  if(go==='town')return closePanel();
  if(go==='resume')return hideScreen();
- if(go==='new')return openSlots('new');   // T-080: pick a slot first
+ if(go==='new')return openSlots('new');   // T-175: confirm replacing the auto-save (slots 2-4 kept)
  if(go==='loadslot')return openSlots('load');
  if(go==='continue'){if(loadCamp()){hideScreen();return interlude(CAMP.place||'hollowmere');}}
  if(go==='resumebattle')return resumeBattle();
@@ -4961,6 +4981,7 @@ function buildBattle(m,recs){
   chests:(m.chests||[]).map(c=>Object.assign({open:false,found:c.kind!=='hidden'||(typeof intelChests==='function'&&intelChests(m).some(([r,cc])=>r===c.r&&cc===c.c))},JSON.parse(JSON.stringify(c)))),   /* T-079: a tipped secret's chest starts marked */cat:m.cat&&!CAMP.cats[m.id]?{r:m.cat.r,c:m.cat.c}:null,graves:[],traps:[],vines:[],fired:{},undo:[],fallen:[],escaped:[],goldWon:0,itemsWon:[],tempRecs:[],started:false};
  recs.forEach((r,i)=>{const [rr,cc]=m.deploy[i];const u=mkUnit({rec:r,side:'B',r:rr,c:cc});if(r.wounded)u.hp=Math.floor(u.s.hp*.5);G.units.push(u);});
  if(recs.length){G.woundedBefore=CAMP.roster.filter(r=>r.wounded).map(r=>r.uid); /* R-061: recovered after this battle is won */
+  {const hs=G.units.filter(u=>u.side==='B'&&u.hero);G.squadLv=hs.length?Math.floor(hs.reduce((n,u)=>n+u.lv,0)/hs.length):0;}   // R-171
   for(const gst of m.guests||[])spawnGuest(gst);
   for(const e of m.enemies||[]){const [cls,lv,r,c,o]=e;G.units.push(mkUnit(Object.assign({cls,lv,side:'R',r,c},o||{})));}}
  bakeTerrain();fitCam();
@@ -5028,26 +5049,29 @@ async function battleResult(won,msg){
  $('#resGo').onclick=async()=>{hideScreen();await playSceneP(m.post||[]);G=null;saveCamp();if(!m.optional&&!MISSIONS.some(x=>x.act===m.act&&!x.optional&&!CAMP.done[x.id])){await playSceneP(ACT_ENDS[m.act]||ACT_END);const nx=nextMain();if(nx&&nx.act!==m.act&&ACT_OPEN[nx.act])await playSceneP(ACT_OPEN[nx.act]);}interlude(m.after||'camp');};
 }
 
-/* ---------- R-124 save slots panel (T-080). mode: 'town' (save + load), 'load' (title), 'new' (title: which slot for a new game) ---------- */
+/* ---------- R-124 save slots panel (T-080; T-175 2026-12-07 Steven: "just say "save" and let players choose a slot. Slot one will
+   always be the most current Auto-save and labeled as such"). mode: 'town' (Save: copy into slot 2-4, or load), 'load' (title),
+   'new' (title: confirm a new game, which replaces the auto-save) ---------- */
 function slotWhen(t){if(!t)return '';const d=new Date(t);return d.toLocaleDateString(undefined,{month:'short',day:'numeric'})+', '+d.toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'});}
 function slotLine(i){const N=['','I','II','III','IV','V'];return i.empty?'<span class="muted">Empty</span>':`Act ${N[i.act]||i.act} · ${i.last?'after '+esc(i.last):'just begun'} · ${i.gold}g · ${i.heroes} heroes<br><span class="muted" style="font-size:12px">${slotWhen(i.at)}</span>`;}
-function openSlots(mode,back){const cur=activeSlot(),inTown=mode==='town',done=back||(inTown?closePanel:showTitle);
- const title=mode==='new'?'New game: pick a slot':mode==='load'?'Load journey':'Save or load';
- const rows=[1,2,3,4].map(n=>{const i=slotInfo(n),here=inTown&&n===cur;
-  const btns=mode==='new'?`<button class="b gold" data-sl="new" data-n="${n}">Start here</button>`
-   :`${inTown?`<button class="b" data-sl="save" data-n="${n}">${here?'Saved':'Save here'}</button>`:''}${i.empty||here?'':`<button class="b gold" data-sl="load" data-n="${n}">Load</button>`}`;
-  return `<div class="li" style="cursor:default;grid-template-columns:1fr auto"><span class="nm" style="white-space:nowrap">Slot ${n}${n===cur&&!slotInfo(n).empty?' <span class="lv">playing</span>':''}</span><span class="ds">${slotLine(i)}</span><span class="rt" style="display:flex;gap:6px">${btns}</span></div>`;}).join('');
- show(`<div class="eyebrow">Save slots</div><h2>${title}</h2><p class="muted" style="font-size:12.5px">${inTown?'The slot you play in saves itself between battles. Save here copies this journey to another slot and carries on there.':mode==='new'?'A new journey starts in the slot you pick. Other slots are kept.':'Pick a journey to carry on.'}</p><div class="list">${rows}</div><div class="row"><button class="b" id="slBack">Back</button></div>`,true);
+function slotName(n){return n===AUTO_SLOT?`Slot ${n} <span class="lv">Auto-save</span>`:`Slot ${n}`;}
+function openSlots(mode,back){const inTown=mode==='town',done=back||(inTown?closePanel:showTitle);
+ const start=async()=>{newGame();hideScreen();await playSceneP(PROLOGUE);return openWorld();};
+ if(mode==='new'){const a=slotInfo(AUTO_SLOT);if(a.empty)return start();
+  show(`<div class="eyebrow">New game</div><h2>Start a new game?</h2><p class="ds">${slotName(AUTO_SLOT)}<br>${slotLine(a)}</p><p class="muted">The new journey replaces the auto-save in slot 1. Your saves in slots 2-4 are kept.</p><div class="row"><button class="b" id="slNo">Cancel</button><button class="b gold" id="slYes">Start new game</button></div>`);
+  $('#slNo').onclick=()=>{sfx('tick');done();};$('#slYes').onclick=()=>{sfx('select');start();};return;}
+ const rows=[1,2,3,4].map(n=>{const i=slotInfo(n),auto=n===AUTO_SLOT;
+  const btns=`${inTown&&!auto?`<button class="b" data-sl="save" data-n="${n}">Save</button>`:''}${i.empty||(inTown&&auto)?'':`<button class="b gold" data-sl="load" data-n="${n}">Load</button>`}`;
+  return `<div class="li" style="cursor:default;grid-template-columns:1fr auto"><span class="nm" style="white-space:nowrap">${slotName(n)}</span><span class="ds">${slotLine(i)}</span><span class="rt" style="display:flex;gap:6px">${btns}</span></div>`;}).join('');
+ show(`<div class="eyebrow">Save slots</div><h2>${inTown?'Save':'Load journey'}</h2><p class="muted" style="font-size:12.5px">${inTown?'Slot 1 is the auto-save: it always holds your latest progress. Save a copy in slot 2, 3 or 4 before a big choice, and load it later to choose again.':'Pick a journey to carry on. Slot 1 is your latest progress.'}</p><div class="list">${rows}</div><div class="row"><button class="b" id="slBack">Back</button></div>`,true);
  $('#slBack').onclick=()=>{sfx('tick');done();};
  for(const b of scr.querySelectorAll('[data-sl]'))b.onclick=()=>{const n=+b.dataset.n,act=b.dataset.sl,i=slotInfo(n);sfx('tick');
-  if(act==='save'&&n===cur){saveCamp();toast('Saved in slot '+n+'.');return openSlots(mode,back);}
-  const go=async()=>{if(act==='save'){saveToSlot(n);toast('Saved in slot '+n+'. You are now playing in slot '+n+'.',3000);return openSlots(mode,back);}
-   if(act==='load'){loadSlot(n);hideScreen();return interlude(CAMP.place||'hollowmere');}
-   if(act==='new'){newInSlot(n);hideScreen();await playSceneP(PROLOGUE);return openWorld();}};
-  if(i.empty&&act!=='load')return go();
-  const q=act==='save'?`Save over slot ${n}?`:act==='new'?`Start a new game in slot ${n}?`:`Load slot ${n}?`,
-   w=act==='load'?(inTown?`Your journey in slot ${cur} stays as it was last saved.`:''):`The journey in slot ${n} will be replaced.`;
-  show(`<div class="eyebrow">Save slots</div><h2>${q}</h2><p class="ds">${slotLine(i)}</p>${w?`<p class="muted">${w}</p>`:''}<div class="row"><button class="b" id="slNo">Cancel</button><button class="b gold" id="slYes">${act==='load'?'Load':act==='new'?'Start new game':'Save over it'}</button></div>`);
+  const go=()=>{if(act==='save'){saveCamp();saveToSlot(n);toast('Saved in slot '+n+'.',2500);return openSlots(mode,back);}
+   if(loadSlot(n)){hideScreen();return interlude(CAMP.place||'hollowmere');}};
+  if(act==='save'&&i.empty)return go();
+  const q=act==='save'?`Save over slot ${n}?`:`Load slot ${n}?`,
+   w=act==='save'?`The journey in slot ${n} will be replaced.`:n===AUTO_SLOT?'':`This journey becomes your auto-save (slot 1) and you play on from it.${inTown?' Save your current journey in another slot first if you want to keep it.':''}`;
+  show(`<div class="eyebrow">Save slots</div><h2>${q}</h2><p class="ds">${slotName(n)}<br>${slotLine(i)}</p>${w?`<p class="muted">${w}</p>`:''}<div class="row"><button class="b" id="slNo">Cancel</button><button class="b gold" id="slYes">${act==='load'?'Load':'Save over it'}</button></div>`);
   $('#slNo').onclick=()=>{sfx('tick');openSlots(mode,back);};$('#slYes').onclick=()=>{sfx('select');go();};};}
 
 /* ================= MISSION INTROS (2026-11-22, owner request) =================
@@ -5144,7 +5168,7 @@ function interlude(key){
  $('#app').hidden=true;$('#wmap').hidden=true;hideScreen();
  const T=TOWNS[key];$('#town').hidden=false;$('#tTitle').textContent=T.name;$('#tGold').textContent=CAMP.gold;
  SCENE.on=true;SCENE.mode='town';SCENE.key=key;SCENE.hover=null;
- const spots=T.spots.slice();const ids=new Set(spots.map(s=>s.id));const dep=spots.findIndex(s=>s.id==='depart');const extra=[];if(!ids.has('chapel'))extra.push({id:'chapel',label:'Field Hospital'});if(!ids.has('yard'))extra.push({id:'yard',label:'Drill Ground'});/* T-079 intel: the Raven Keeper button was dropped (Steven 2026-12-04); Hollis is tapped in his room */extra.push({id:'slots',label:'Save / Load'});/* T-080 */spots.splice(dep<0?spots.length:dep,0,...extra);$('#tbar').innerHTML=spots.map(s=>`<button class="b ${s.id==='depart'?'gold':''}" data-spot="${s.id}">${esc(s.label)}${typeof townHollisSpot==='function'&&townHollisSpot(key)===s.id?'<span class="rvn" title="Hollis is here"></span>':''}</button>`).join('');
+ const spots=T.spots.slice();const ids=new Set(spots.map(s=>s.id));const dep=spots.findIndex(s=>s.id==='depart');const extra=[];if(!ids.has('chapel'))extra.push({id:'chapel',label:'Field Hospital'});if(!ids.has('yard'))extra.push({id:'yard',label:'Drill Ground'});/* T-079 intel: the Raven Keeper button was dropped (Steven 2026-12-04); Hollis is tapped in his room */extra.push({id:'slots',label:'Save'});/* T-080 */spots.splice(dep<0?spots.length:dep,0,...extra);$('#tbar').innerHTML=spots.map(s=>`<button class="b ${s.id==='depart'?'gold':''}" data-spot="${s.id}">${esc(s.label)}${typeof townHollisSpot==='function'&&townHollisSpot(key)===s.id?'<span class="rvn" title="Hollis is here"></span>':''}</button>`).join('');
  const wounded=CAMP.roster.filter(r=>r.wounded).length;if(wounded&&spots.some(s=>s.id==='chapel'))toast(`${wounded} wounded hero${wounded>1?'es':''} could use the chapel.`);
  trainVisitReset();trainMark();   // R-090 camp training (T-023b)
  talkMark();const nt=talksNew();if(!wounded&&nt.length)toast(`New ${talkWhere(key)}: ${nt[0].title}`,3200);   // T-079: 'by the fire' only at camps
@@ -5361,21 +5385,26 @@ function talksOpen(){const p=talkParty();return CAMPTALK.filter(t=>CAMP.done[t.a
 function talksNew(){return talksOpen().filter(t=>!CAMP.seen['ct_'+t.id]);}
 function talkMark(){const b=document.querySelector('#tbar [data-spot="talk"]');if(!b)return;const n=talksNew().length;let d=b.querySelector('.newdot');if(n&&!d){d=document.createElement('span');d.className='newdot';d.textContent=' ●';d.style.color='var(--gold-2)';b.appendChild(d);}else if(!n&&d)d.remove();}
 // T-172b R-161 (Steven 2026-12-04): new talks up front; heard ones in Past talks, by act (newest first)
-function talksPast(){return talksOpen().filter(t=>CAMP.seen['ct_'+t.id]);}
+// T-177 R-167 (Steven 2026-12-09): a talk heard at this town stays on the front cards (marked heard) until the next mission is won
+function talkVisit(){return Object.keys(CAMP.done||{}).filter(k=>CAMP.done[k]).length;}
+function talksTonight(){const N=CAMP.talkNow;if(!N||N.n!==talkVisit())return [];return N.ids.map(id=>talksOpen().find(t=>t.id===id)).filter(Boolean);}
+function talkHeard(t,replay){const was=!!CAMP.seen['ct_'+t.id];CAMP.seen['ct_'+t.id]=1;if(replay&&was)return;const n=talkVisit();
+ if(!CAMP.talkNow||CAMP.talkNow.n!==n)CAMP.talkNow={n,ids:[]};CAMP.talkNow.ids=[t.id].concat(CAMP.talkNow.ids.filter(x=>x!==t.id));}
+function talksPast(){const now=new Set(talksTonight().map(t=>t.id));return talksOpen().filter(t=>CAMP.seen['ct_'+t.id]&&!now.has(t.id));}
 function talkAct(t){const m=MISSIONS.find(x=>x.id===t.after);return m&&m.act||1;}
 function talksByAct(){const g={};for(const t of talksPast().reverse()){const a=talkAct(t);(g[a]=g[a]||[]).push(t);}
  return Object.keys(g).map(Number).sort((a,b)=>b-a).map(a=>({act:a,talks:g[a]}));}
 const ACT_N=['','I','II','III','IV','V'];
 function openTalk(){
  const p=talkParty(),small=BANTER.filter(b=>CAMP.done[b.after]&&b.lines.every(l=>l.w==='narr'||p.has(l.w)));let view='new',act=null;
- const play=async t=>{sfx('tick');hideScreen();await playSceneP(t.lines);CAMP.seen['ct_'+t.id]=1;saveCamp();talkMark();render();};
+ const play=async t=>{sfx('tick');const was=!!CAMP.seen['ct_'+t.id];hideScreen();await playSceneP(t.lines);talkHeard(t,was);saveCamp();talkMark();render();};
  const faces=t=>t.who.slice(0,2).map(w=>{const r=heroBy(w);return r?`<canvas width="96" height="96" data-rec="${r.uid}"></canvas>`:'';}).join('');
- const render=()=>{const fresh=talksNew().reverse(),groups=talksByAct(),nPast=groups.reduce((n,g)=>n+g.talks.length,0);
+ const render=()=>{const fresh=talksNew().reverse(),tonight=talksTonight(),groups=talksByAct(),nPast=groups.reduce((n,g)=>n+g.talks.length,0);
   if(view==='past'&&!nPast)view='new';
   if(view==='new'){
    show(`<div class="tophead"><div class="th"><div class="eyebrow">${esc(TOWNS[SCENE.key].name)}</div><h2>${esc(talkTitle(SCENE.key))}</h2></div>
     ${nPast?`<button class="b" id="tkPast">Past talks · ${nPast}</button>`:''}${small.length?'<button class="b" id="tkSmall">Small talk</button>':''}<button class="b gold" id="tkDone">Done</button></div>
-    ${fresh.length?`<div class="muted tklab">New tonight · ${fresh.length}</div><div class="tcards">${fresh.map(t=>`<button class="tcard" data-t="${t.id}"><span class="tf">${faces(t)}</span><span class="nm">${esc(t.title)}</span><span class="ds">${t.who.map(w=>esc(HERO[w].n)).join(' and ')}</span><span class="go">Sit and listen</span></button>`).join('')}</div>`
+    ${fresh.length||tonight.length?`<div class="muted tklab">${fresh.length?`New tonight · ${fresh.length}`:'Heard tonight'}</div><div class="tcards">${fresh.concat(tonight).map(t=>{const heard=tonight.includes(t);return `<button class="tcard${heard?' heard':''}" data-t="${t.id}"><span class="tf">${faces(t)}</span><span class="nm">${esc(t.title)}</span><span class="ds">${t.who.map(w=>esc(HERO[w].n)).join(' and ')}</span><span class="go">${heard?'Heard · listen again':'Sit and listen'}</span></button>`;}).join('')}</div>`
      :`<p class="obj">${nPast?'Nobody has much to say tonight. Past talks are there if you want to hear one again.':'Nobody has much to say yet. Give it a battle or two.'}</p>`}`,true);}
   else{if(act==null||!groups.some(g=>g.act===act))act=groups[0].act;const cur=groups.find(g=>g.act===act);
    show(`<div class="tophead"><button class="b" id="tkBack">Back</button><div class="th"><h2>Past talks</h2><div class="muted">Talks you have heard. Tap one to hear it again.</div></div><button class="b gold" id="tkDone">Done</button></div>
@@ -5534,12 +5563,13 @@ function roomOpen(town,id){const P=roomPics(town,id);if(!P){roomPreload();return
   <div class="rtop"><button class="b" id="rmBack">‹ ${esc(TOWNS[town].name)}</button><div class="rname">${esc(r.n)}</div><div class="gold"><i></i><span id="rmGold">${CAMP.gold}</span></div></div>
   <div class="rsay">${r.who?`<b>${esc(r.who)}</b>`:''}<span id="rmSay">${esc(roomPick(r.hello))}</span></div>
   <div class="rbtns">${roomButtons(r).map(([t,l])=>`<button class="b gold" data-rt="${t}">${l}</button>`).join('')}</div>`;
+ const ly=r.lay||{};el.classList.toggle('ltop',!!ly.top);el.classList.toggle('lright',!!ly.right);   // T-179 R-170 room layout: picture from the top, words and buttons on the right
  el.hidden=false;el.classList.remove('up');requestAnimationFrame(()=>el.classList.add('in'));
  $('#rmBack').onclick=roomClose;
  for(const b of el.querySelectorAll('[data-rt]'))b.onclick=()=>{sfx('tick');roomPanel(town,id,b.dataset.rt);};
  const h=el.querySelector('.rho');if(h)h.onclick=()=>{sfx('tick');roomPanelOpen();openKeeper();};
  return true;}
-function roomClose(){const el=$('#room');if(el){el.hidden=true;el.classList.remove('in','up','shop');el.innerHTML='';}ROOM.key=ROOM.id=null;$('#tGold').textContent=CAMP.gold;saveCamp();}
+function roomClose(){const el=$('#room');if(el){el.hidden=true;el.classList.remove('in','up','shop','ltop','lright');el.innerHTML='';}ROOM.key=ROOM.id=null;$('#tGold').textContent=CAMP.gold;saveCamp();}
 // a panel slides up over the lower room; the keeper's head stays above it and answers a buy or a sell
 function roomPanelOpen(){const el=$('#room');if(el)el.classList.add('up');scr.classList.add('inroom');}
 function roomPanel(town,id,tab){roomPanelOpen();if(tab==='heal')return openChapel();if(tab==='hire')return openTavern();   // T-A03c
@@ -5754,6 +5784,7 @@ const SLOT_OF={weapon:'w',armor:'a',acc:'x'},SLOT_N={w:'Weapon',a:'Armor',x:'Acc
 const recName=r=>r.hero?HERO[r.hero].n:r.name;
 function canWear(r,k){const it=IT[k];if(!it)return false;if(it.only&&!it.only.includes(r.hero))return false;if(it.type==='weapon')return CLS[r.cls].wt.includes(it.wt);
  if(CLS[r.cls].shape==='beast'&&!it.only)return false;   // R-140: no human armour or trinkets on Oakheart, the golem or Tala
+ if(it.type==='armor'&&it.heavy&&!it.only&&['mage','stealth'].includes(CLS[r.cls].fam))return false;   // R-166 (Steven 2026-12-09): no heavy armour on mages or stealth
  return it.type==='armor'||it.type==='acc';}
 // R-140: old saves: gear that no longer fits goes back to the convoy (nothing lost)
 function gearFitFix(){if(typeof CAMP==='undefined'||!CAMP||!CAMP.roster)return;for(const r of CAMP.roster)for(const s of ['a','x'])if(r.eq&&r.eq[s]&&!canWear(r,r.eq[s])){BAG.add(r.eq[s]);r.eq[s]=null;}}
@@ -8451,8 +8482,8 @@ MISSIONS.push({
   'MMMMMHH.........#R.........#',
   'MMH......h......#R..h......#',
   'MH...h..h.......#A....######',
-  'H.........h.....ZR....#RRRR#',
-  '..h.............#R....#RRRR#',
+  'H.........h.....ZR....#RyyR#',
+  '..h.............#R....#RyyR#',
   '..h.....h.h.....#R....GRRTR#',
   '================GR....GRRRR#',
   '........h.......GR....#RRRR#',
@@ -8501,6 +8532,7 @@ MISSIONS.push({
  ],
  win:{type:'survive',turns:10},
  lose:{tile:[6,25],msg:'The enemy has taken the throne.'},
+ spare:{tag:'civ',turn:5},   // T-178 R-169 (Steven 2026-12-09): the refugees are left alone until Morrow's turn-5 order
  events:[
   {when:{start:1},scene:[
    {w:'morrow',x:'Lord Regent Voss offers mercy. Hand over the impostor and the sword, and the rest of you may go home.'},
@@ -8523,8 +8555,10 @@ MISSIONS.push({
    {w:'sable',x:'Then I am yours. Give me a horse and point me at Morrow’s riders.',if:'sableoath'},
    {w:'rowan',x:'Not mine. Yours. You’ll fight because you choose to, or not at all.',if:'sableoath'},
    {w:'sable',x:'Then I’ll go. If we meet again, I hope I’m on your side of the field.',if:'sablegone'},
-   {w:'kael',x:'Thank you, brother.',if:'sablegone'}
-  ],spawn:[['soldier',12,15,18,{pal:'R',ai:'aggr'}],['soldier',12,15,19,{pal:'R',ai:'aggr'}],['xbowman',12,15,20,{pal:'R',ai:'guard'}]]},
+   {w:'kael',x:'Thank you, brother.',if:'sablegone'},
+   {w:'morrow',x:'Must I do everything myself? Forward. Bring me the impostor.'},
+   {w:'narr',x:'General Morrow draws his sword and marches on the gate.'}
+  ],ai:[{tag:'morrow',ai:'aggr'}],spawn:[['soldier',12,15,18,{pal:'R',ai:'aggr'}],['soldier',12,15,19,{pal:'R',ai:'aggr'}],['xbowman',12,15,20,{pal:'R',ai:'guard'}]]},
   {when:{turn:8},scene:[
   ],spawn:[['soldier',12,8,0,{pal:'R',ai:'aggr'}],['pikeman',12,7,0,{pal:'R',ai:'aggr'}],['soldier',12,15,20,{pal:'R',ai:'aggr'}],['soldier',12,15,21,{pal:'R',ai:'aggr'}]]},
   {when:{dead:'morrow'},scene:[
@@ -8584,7 +8618,7 @@ MISSIONS.push({
 MISSIONS.push({
  id:'m21',num:'21',name:"Black Wings",act:2,style:'plains',
  brief:"Midnight on Cinderhold's walls. Something huge is blotting out the stars.",
- obj:"Survive 6 turns, or wound Skarn to half his HP to drive him off. Rowan must live.",
+ obj:"Survive 6 turns, or wound Skarn down to a quarter of his HP to drive him off. Rowan must live.",
  map:[
   'VVVVVVVVVVVVVVVVVVVVVV',
   '##A##RRRRRRRRRR##A####',
@@ -8604,7 +8638,7 @@ MISSIONS.push({
  forced:["rowan"],
  guests:[],
  enemies:[
-  ['wyrm',16,0,10,{pal:'R',ai:'aggr',boss:1,name:'Skarn',tag:'skarn',leave:0.5,leaveMsg:'Skarn shrieks and wheels away into the dark.'}],
+  ['wyrm',16,0,10,{pal:'R',ai:'aggr',boss:1,name:'Skarn',tag:'skarn',leave:0.25,nat:1,leaveMsg:'Skarn shrieks and wheels away into the dark.'}],
   ['wyvern',12,0,3,{pal:'R',ai:'aggr'}],
   ['wyvern',12,0,18,{pal:'R',ai:'aggr'}],
   ['wyvern',12,10,5,{pal:'R',ai:'aggr'}],
@@ -8625,6 +8659,7 @@ MISSIONS.push({
    {w:'rowan',x:'There has to be another way.'},
    {w:'skarn',x:'There was. A thousand years ago. Your kings used it up.'}
   ],spawn:[['wyvern',12,0,0,{pal:'R',ai:'aggr'}],['wyvern',12,11,21,{pal:'R',ai:'aggr'}]]},
+  {when:{turn:4},spawn:[['wyvern',12,0,0,{pal:'R',ai:'aggr'}],['wyvern',12,11,21,{pal:'R',ai:'aggr'}]]},   // T-181 R-174 (Steven 2026-12-09 "Yes all 4"): one more wave
   {when:{turn:6},scene:[
    {w:'narr',x:'Skarn tears free of the battlements and climbs into the dark, roaring, his chains trailing fire.'}
   ]}
@@ -10219,6 +10254,7 @@ ACT3.push({
    {w:'narr',x:'Stone cracks on both sides of the yard. The weak side walls give way, and the dead pour in from the flanks.'},
    {w:'rowan',x:'They’re coming round the sides! Don’t let them reach the circle!'}
   ],spawn:[['ghoul',18,15,13,{pal:'hollow',ai:'aggr'}],['ghoul',18,15,14,{pal:'hollow',ai:'aggr'}],['skelarcher',18,13,13,{pal:'hollow',ai:'guard'}]]},
+  {when:{turn:6},spawn:[['ghoul',18,15,13,{pal:'hollow',ai:'aggr'}],['ghoul',18,15,14,{pal:'hollow',ai:'aggr'}],['skelarcher',18,13,13,{pal:'hollow',ai:'guard'}]]},   // T-181 R-174 (Steven 2026-12-09 "Yes all 4"): one more wave
   {when:{turn:5},scene:[
    {w:'narr',x:'Over the walls comes something enormous and white, wings of bone, eyes like cold lamps.'},
    {w:'maelis',x:'A bone dragon. She is sending everything. Keep it off the circle!'}
@@ -10816,6 +10852,7 @@ ACT4.push({
   ]},
   {when:{turn:3},scene:[
   ],spawn:[['ghoul',22,11,9,{pal:'hollow',ai:'aggr'}],['hollowknight',23,11,10,{pal:'hollow',ai:'aggr'}],['ghoul',22,11,12,{pal:'hollow',ai:'aggr'}],['skelarcher',22,11,11,{pal:'hollow',ai:'aggr'}]]},
+  {when:{turn:7},spawn:[['ghoul',22,11,9,{pal:'hollow',ai:'aggr'}],['hollowknight',23,11,10,{pal:'hollow',ai:'aggr'}],['ghoul',22,11,12,{pal:'hollow',ai:'aggr'}],['skelarcher',22,11,11,{pal:'hollow',ai:'aggr'}]]},   // T-181 R-174 (Steven 2026-12-09 "Yes all 4"): one more wave
   {when:{turn:6},scene:[
    {w:'narr',x:'Wings over the ridge. Hollow wyverns come down behind the line.'}
   ],spawn:[['skeleton',22,11,9,{pal:'hollow',ai:'aggr'}],['hollowknight',23,11,10,{pal:'hollow',ai:'aggr'}],['hollowknight',23,11,11,{pal:'hollow',ai:'aggr'}],['skeleton',22,11,12,{pal:'hollow',ai:'aggr'}],['wyvern',22,11,2,{pal:'hollow',ai:'aggr',name:'Hollow Wyvern'}],['wyvern',22,11,19,{pal:'hollow',ai:'aggr',name:'Hollow Wyvern'}]]},
@@ -11006,6 +11043,7 @@ ACT4.push({
    {w:'narr',x:'Something passes between the dead trees without a sound, and the frost on the grass goes darker.'},
    {w:'rowan',x:'Light the braziers. She always lit them. Tonight, we do.'}
   ],spawn:[['hollowknight',22,4,0,{pal:'hollow',ai:'aggr'}],['skeleton',22,5,0,{pal:'hollow',ai:'aggr'}],['ghoul',22,6,0,{pal:'hollow',ai:'aggr'}],['wraith',21,7,0,{pal:'hollow',ai:'aggr'}]]},
+  {when:{turn:6},spawn:[['hollowknight',22,4,0,{pal:'hollow',ai:'aggr'}],['skeleton',22,5,0,{pal:'hollow',ai:'aggr'}],['ghoul',22,6,0,{pal:'hollow',ai:'aggr'}],['wraith',21,7,0,{pal:'hollow',ai:'aggr'}]]},   // T-181 R-174 (Steven 2026-12-09 "Yes all 4"): one more wave
   {when:{turn:5},scene:[
   ],spawn:[['hollowknight',22,4,21,{pal:'hollow',ai:'aggr'}],['skeleton',22,5,21,{pal:'hollow',ai:'aggr'}],['ghoul',22,6,21,{pal:'hollow',ai:'aggr'}],['wraith',21,7,21,{pal:'hollow',ai:'aggr'}]]},
   {when:{turn:7},scene:[
@@ -11186,6 +11224,7 @@ ACT4.push({
   ],spawn:[['dragonhunter',23,0,10,{pal:'R',ai:'aggr'}],['dragonhunter',23,0,11,{pal:'R',ai:'aggr'}],['arbalest',22,1,10,{pal:'R',ai:'aggr'}]]},
   {when:{turn:5},scene:[
   ],spawn:[['dragonhunter',23,11,10,{pal:'R',ai:'aggr'}],['dragonhunter',23,11,11,{pal:'R',ai:'aggr'}],['arbalest',22,10,11,{pal:'R',ai:'aggr'}]]},
+  {when:{turn:7},spawn:[['dragonhunter',23,11,10,{pal:'R',ai:'aggr'}],['dragonhunter',23,11,11,{pal:'R',ai:'aggr'}],['arbalest',22,10,11,{pal:'R',ai:'aggr'}]]},   // T-181 R-174 (Steven 2026-12-09 "Yes all 4"): one more wave
   {evland:1,when:{turn:3},done:'m28',guests:[{hero:'tala',r:6,c:11,side:'G',ai:'aggr',land:1}],scene:[
    {w:'narr',x:'A roar shakes the cavern roof. Wings of gold come down through the smoke onto the hearth.',if:'talafree'},
    {w:'tala',x:'You opened the chain and did not ask. So I am asking. Let me fight beside you.',if:'talafree'},
@@ -11749,9 +11788,9 @@ ACT5.push({
 ACT5.push({
  id:'m46',num:'46',name:"The Long Night",act:5,style:'town',
  brief:"Fairholt, the village of the churchyard, fortified for one more night. The dead will come from both graveyards until dawn.",
- obj:"Hold the village until dawn (12 turns). The graves keep rising, but never more than 12 dead at once. Rowan must live.",
+ obj:"Hold the village until dawn (12 turns). The graves keep rising, but never more than 15 dead at once. Rowan must live.",
  graves:[{at:[6,2],turn:[1,3,5,7,9,11],cls:'ghoul',lv:25},{at:[7,1],turn:[1,3,5,7,9,11],cls:'ghoul',lv:25},{at:[8,2],turn:[1,3,5,7,9,11],cls:'ghoul',lv:25},{at:[7,3],turn:[1,3,5,7,9,11],cls:'ghoul',lv:25},{at:[6,18],turn:[2,4,6,8,10],cls:'ghoul',lv:25},{at:[7,19],turn:[2,4,6,8,10],cls:'ghoul',lv:25},{at:[8,18],turn:[2,4,6,8,10],cls:'ghoul',lv:25},{at:[6,20],turn:[2,4,6,8,10],cls:'ghoul',lv:25}],
- graveCap:12,
+ graveCap:15,   // T-181 R-174: was 12
  map:[
   'FFFFFFFF......FFFFFFFF',
   'FFF..h......c.c...h.FF',
@@ -11787,7 +11826,7 @@ ACT5.push({
  win:{type:'survive',turns:12},
  events:[
   {when:{start:1},scene:[
-   {w:'narr',x:'Hold the village for 12 turns. The graves keep rising, but never more than 12 dead at once.'},
+   {w:'narr',x:'Hold the village for 12 turns. The graves keep rising, but never more than 15 dead at once.'},
    {w:'narr',x:'Barricades block the lanes until they are broken. Trenches are slow to cross, and good to defend.'}
   ]},
   {when:{turn:12},alive:'elowen',heal:true,scene:[
