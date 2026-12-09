@@ -12,16 +12,16 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
 <script>
-window.EC_VERSION="5ab8dae8c3";window.EC_BUILT="Dec 9, 9:55 am";
-if("serviceWorker" in navigator){addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})})}
+window.EC_VERSION="6536ad8673";window.EC_BUILT="Dec 9, 6:21 pm";
+if("serviceWorker" in navigator){addEventListener("ecready",function(){navigator.serviceWorker.register("sw.js").catch(function(){})})}
 (function(){var shown=false;function check(){if(shown||!navigator.onLine)return;
 fetch("version.txt?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(v){v=(v||"").trim();
 if(v&&v!==window.EC_VERSION&&!shown){shown=true;var b=document.createElement("div");b.textContent="New version of The Ember Crown \u2014 tap to update";
 b.style.cssText="position:fixed;left:50%;top:max(10px,env(safe-area-inset-top));transform:translateX(-50%);z-index:99999;background:#dcb25a;color:#0e1512;font:700 15px Alegreya Sans,system-ui,sans-serif;padding:10px 18px;border-radius:10px;box-shadow:0 4px 16px #0008";
 b.onclick=function(){location.reload()};document.body.appendChild(b)}}).catch(function(){})}
-["load","pageshow"].forEach(function(ev){addEventListener(ev,function(){setTimeout(function(){dispatchEvent(new Event("resize"))},300)})});
+["ecready","pageshow"].forEach(function(ev){addEventListener(ev,function(){setTimeout(function(){dispatchEvent(new Event("resize"))},300)})});
 document.addEventListener("visibilitychange",function(){if(document.visibilityState==="visible")check()});addEventListener("focus",check);
-addEventListener("load",function(){setTimeout(check,4000)});
+addEventListener("ecready",function(){setTimeout(check,4000)});
 /* version label on the title screen and in Settings (with screen numbers, to check the layout on the phone) */
 function lbl(){var t="Version "+window.EC_VERSION+" · "+window.EC_BUILT;
 var sc=document.querySelector("#screen.titlebg .sc");if(sc&&!sc.querySelector(".ecver")){var d=document.createElement("div");d.className="ecver";d.textContent=t;d.style.cssText="margin-top:10px;font-size:12px;opacity:.6;text-align:center";sc.appendChild(d)}
@@ -356,6 +356,7 @@ html.rot #setp .drawer{padding-right:max(14px,env(safe-area-inset-bottom,0px))}
 #coach[hidden],#rnote[hidden]{display:none}
 .howtips{margin:0;padding-left:18px;font-size:13.5px}.howtips li{margin:3px 0}
 #town .ttop .thow{pointer-events:auto;margin-left:auto;min-width:36px;font-weight:800}
+#town .ttop .tsave{pointer-events:auto;margin-left:auto}#town .ttop .tsave+.thow{margin-left:0}   /* T-184 R-176: Save in the top bar (the bottom bar is hidden on phones) */
 @media (max-height:500px){#coach,#rnote{font-size:12.5px;padding:6px 9px;bottom:6px;left:6px;width:min(380px,58%)}#coach canvas{width:44px;height:44px}}
 @media (prefers-reduced-motion:reduce){#goal{animation:none}}
 
@@ -461,7 +462,7 @@ html.rot #screen.armyfull{padding:8px max(14px,env(safe-area-inset-bottom,0px)) 
   </main>
 </div>
 <div id="screen" class="ov" hidden></div>
-<div id="town" class="ov" hidden><canvas id="tcv"></canvas><div class="ttop"><div class="ttitle" id="tTitle"></div><div class="gold"><i></i><span id="tGold">0</span></div><button class="b sm thow" id="tHow" data-spot="how" title="How to play">?</button></div><div class="tbar" id="tbar"></div></div>
+<div id="town" class="ov" hidden><canvas id="tcv"></canvas><div class="ttop"><div class="ttitle" id="tTitle"></div><div class="gold"><i></i><span id="tGold">0</span></div><button class="b sm tsave" id="tSave" data-spot="slots" title="Save in a slot">Save</button><button class="b sm thow" id="tHow" data-spot="how" title="How to play">?</button></div><div class="tbar" id="tbar"></div></div>
 <div id="wmap" class="ov" hidden><canvas id="wcv"></canvas><div class="ttop"><button class="b sm" id="wBack">‹ Back</button><div class="ttitle" id="wTitle">Aldmere</div></div><div class="winfo" id="winfo"></div></div>
 <button class="b sm dskip" id="introSkip" hidden style="position:fixed;z-index:31">Skip intro</button>
 <div id="dlg" class="ov" hidden><div class="dbox" id="dbox"><canvas id="dpor" width="200" height="200"></canvas><div class="dtx"><div class="dname" id="dname"></div><div class="dtext" id="dtext"></div><div class="dchoices" id="dchoices" hidden></div><div class="dhint" id="dhint">Tap to continue</div></div></div><button class="b sm dskip" id="dskip">Skip scene</button></div>
@@ -502,13 +503,9 @@ html.rot #screen.armyfull{padding:8px max(14px,env(safe-area-inset-bottom,0px)) 
 })();
 </script>
 
-<div id="ecload"><div class="ecl-box"><div class="ecl-t">The Ember Crown</div><div class="ecl-s" id="ecl-s">Loading the game&hellip;</div><div class="ecl-bar"><div class="ecl-fill" id="ecl-f"></div></div><div class="ecl-n">Please wait &mdash; this can take a minute the first time.</div></div></div>
-<style>#ecload{position:fixed;inset:0;z-index:100000;background:#0e1512;display:flex;align-items:center;justify-content:center;color:#e8dcc0;font:16px "Alegreya Sans",system-ui,sans-serif;text-align:center}#ecload .ecl-box{width:min(420px,80vmax)}#ecload .ecl-t{font-size:28px;color:#dcb25a;margin-bottom:14px;letter-spacing:.04em}#ecload .ecl-bar{height:8px;border-radius:4px;background:#24322b;overflow:hidden;margin:12px 0}#ecload .ecl-fill{height:100%;width:8%;background:#dcb25a;border-radius:4px;transition:width .4s}#ecload .ecl-fill.ecl-pulse{animation:eclp 1.2s ease-in-out infinite alternate}@keyframes eclp{from{opacity:.45}to{opacity:1}}#ecload .ecl-n{font-size:13px;opacity:.65}</style>
-<script>var ecLoadN=0,ecLoadT=3;function ecLoadTick(){ecLoadN++;var f=document.getElementById("ecl-f"),s=document.getElementById("ecl-s");if(f)f.style.width=Math.round(8+84*ecLoadN/Math.max(1,ecLoadT))+"%";if(s)s.textContent=ecLoadN<ecLoadT?"Loading art "+(ecLoadN+1)+" of "+ecLoadT+"\u2026":"Starting\u2026";}(function(){var f=document.getElementById("ecl-f");if(f)f.className+=" ecl-pulse";var s=document.getElementById("ecl-s");if(s&&ecLoadT)s.textContent="Loading art 1 of "+ecLoadT+"\u2026";})();</script>
-<script src="art1.js" onload="ecLoadTick()"></script>
-<script src="art2.js" onload="ecLoadTick()"></script>
-<script src="art3.js" onload="ecLoadTick()"></script>
-<script>
+<div id="ecload"><div class="ecl-box"><div class="ecl-t">The Ember Crown</div><div class="ecl-s" id="ecl-s">Loading the game&hellip;</div><div class="ecl-bar"><div class="ecl-fill ecl-pulse" id="ecl-f"></div></div><div class="ecl-k" id="ecl-k"></div><div class="ecl-n">Please wait &mdash; this can take a minute the first time.</div></div></div>
+<style>#ecload{position:fixed;inset:0;z-index:100000;background:#0e1512;display:flex;align-items:center;justify-content:center;color:#e8dcc0;font:16px "Alegreya Sans",system-ui,sans-serif;text-align:center}#ecload .ecl-box{width:min(420px,80vmax)}#ecload .ecl-t{font-size:28px;color:#dcb25a;margin-bottom:14px;letter-spacing:.04em}#ecload .ecl-bar{height:8px;border-radius:4px;background:#24322b;overflow:hidden;margin:12px 0}#ecload .ecl-fill{height:100%;width:8%;background:#dcb25a;border-radius:4px;transition:width .4s}#ecload .ecl-fill.ecl-pulse{animation:eclp 1.2s ease-in-out infinite alternate}@keyframes eclp{from{opacity:.45}to{opacity:1}}#ecload .ecl-k{font-size:14px;margin-bottom:6px;font-variant-numeric:tabular-nums}#ecload .ecl-n{font-size:13px;opacity:.65}</style>
+<script type="text/x-ember" id="ecgame">
 "use strict";
 'use strict';
 if(!CanvasRenderingContext2D.prototype.roundRect){CanvasRenderingContext2D.prototype.roundRect=function(x,y,w,h,r){r=Math.min(+r||0,w/2,h/2);this.moveTo(x+r,y);this.arcTo(x+w,y,x+w,y+h,r);this.arcTo(x+w,y+h,x,y+h,r);this.arcTo(x,y+h,x,y,r);this.arcTo(x,y,x+w,y,r);this.closePath();};}
@@ -1490,14 +1487,15 @@ function drawUnit(g,u,t,o){
  const ph=u.walk?t/65:0,bob=u.walk?-Math.abs(Math.sin(t/65))*1.6:(RM?0:Math.sin(t/430+(u.id||0))*.6);
  const sc=(L.scale||1)*(o.scale||1);
  g.save();g.translate(u.x+(u.ox||0),u.y+(u.oy||0));
- const al=u.dead?1-(u.dieT||0):1;g.globalAlpha=al*(u.ghost?.5:1);
+ const pd=u.dead&&!o.portrait&&typeof dieClipOf==='function'&&dieClipOf(u);   // T-A10: painted death frames instead of the tip-over
+ const al=u.dead?(pd?dieAlpha(u):1-(u.dieT||0)):1;g.globalAlpha=al*(u.ghost?.5:1);
  const wide=L.mount||L.body==='wolf';
  const onMap=!o.portrait&&u.r!==undefined&&typeof G!=='undefined'&&G&&G.units&&G.units.includes(u);
  if(onMap&&L.body!=='wraith'&&!u.dead)drawBase(g,u,wide,sc);
  else if(L.body!=='wraith'){g.fillStyle='rgba(0,0,0,.3)';ell(g,0,0,(wide?19:11.5)*sc,4.2*sc);g.fill();}
  if(o.sel){g.strokeStyle=`rgba(255,214,110,${.65+.35*Math.sin(t/170)})`;g.lineWidth=2.4;ell(g,0,0,(wide?22:16)*sc,6);g.stroke();}
  if(o.buff){g.strokeStyle='rgba(255,140,60,.75)';g.lineWidth=1.6;ell(g,0,0,(wide?21:15)*sc,5.4);g.stroke();}
- if(u.dead)g.rotate((u.face||1)*(u.dieT||0)*1.2);
+ if(u.dead&&!pd)g.rotate((u.face||1)*(u.dieT||0)*1.2);
  const dim=u.done&&!o.portrait&&!u.dead;
  const tint=u.flash>.05?`rgba(255,255,255,${(u.flash*.8).toFixed(3)})`:u.frozen?'rgba(150,210,255,.45)':dim?'rgba(26,30,34,.5)':null;
  g.translate(0,bob);
@@ -2826,8 +2824,10 @@ function isStill(u){return !!u.still&&(u.still===true||!G||G.turn<u.still);}
 function movOf(u){if(u.frozen||u.rooted||isStill(u)||teleOnly(u))return 0;let m=CLS[u.cls].mv;const x=u.eq.x?IT[u.eq.x]:null;if(x&&x.mov)m+=x.mov;if(u.buffs.mov)m+=u.buffs.mov;if(u.chilled)m=Math.max(1,m-1);if(u.carrying&&!has(u,'haul'))m=Math.max(1,Math.floor(m/2));return m;}   // R-131 carrying without Haul: half speed   // R-102 chilled: -1 Move, never below 1
 function mtOf(u){if(u.grounded&&CLS[u.cls].mt==='fly')return 'foot';return u.sk&&u.sk.includes('seaborn')?'swim':CLS[u.cls].mt;}   // R-086: 'swim' = foot on land, 2 a tile in deep water
 function canFight(u){const w=W(u);return !!w&&w.wt!=='staff'&&famOf(u)!=='civ';}
+// T-185 R-177 (Steven 2026-12-09): a hero holding a staff can slap the enemy on the next tile (STR only) and strikes back the same way
+function canSlap(u){const w=W(u);return !!w&&w.wt==='staff'&&u.side==='B'&&famOf(u)!=='civ';}
 function rangeOf(u,r,c,moved){
- if(!canFight(u))return null;let [a,b]=CLS[u.cls].rng;const w=W(u);
+ if(!canFight(u))return canSlap(u)?[1,1]:null;let [a,b]=CLS[u.cls].rng;const w=W(u);
  const ranged=w&&(w.wt==='bow'||w.wt==='xbow');
  if(ranged){a=2;b=Math.max(b,2);if(w.rng)b+=w.rng;if(tile(r,c)==='H')b++;if(has(u,'longshot')&&!moved)b++;}
  else if(w&&w.wt==='tome'){a=1;b=Math.max(b,2);}
@@ -2960,7 +2960,7 @@ const WALLT={Z:{hp:()=>RULES.crackWall,to:'u',n:'cracked wall',gone:' and it cru
 function isWallT(ch){return !!WALLT[ch];}
 function wallHP(r,c){const w=WALLT[tile(r,c)];if(!w)return 0;const k=r+','+c;return G.walls&&G.walls[k]!=null?G.walls[k]:w.hp();}
 function wallTargetsFrom(u,r,c,moved){
- if(u.equipped)return [];   // R-103
+ if(u.equipped||!canFight(u))return [];   // R-103; R-177 a staff slap is for foes, not walls
  const rg=rangeOf(u,r,c,moved);if(!rg)return [];if(has(u,'pierce')&&moved)return [];const out=[];
  for(let y=Math.max(0,r-rg[1]);y<=Math.min(G.rows-1,r+rg[1]);y++)for(let x=Math.max(0,c-rg[1]);x<=Math.min(G.cols-1,c+rg[1]);x++){
   const d=dist(r,c,y,x);if(d<rg[0]||d>rg[1]||!isWallT(tile(y,x))||unitAt(y,x))continue;out.push({r:y,c:x});}
@@ -3225,7 +3225,7 @@ function multOf(a,d,o){
 function hitDmg(a,d,o){
  if(!hurtOK(a,d))return 0;   // R-107
  const w=W(a),mag=isMagicAtk(a);
- let pow=(mag?stat(a,'mag'):stat(a,'atk'))+(w?w.mt:0);
+ let pow=(mag?stat(a,'mag'):stat(a,'atk'))+(w&&w.wt!=='staff'?w.mt:0);   // R-177 a staff adds no power
  if(has(a,'brave'))pow+=Math.min(2,alliesOf(a).filter(x=>dist(x.r,x.c,o.ar,o.ac)===1).length);
  const td=o.sk==='moonshot'?0:terDef(d,o.dr,o.dc);   // R-098 Moonshot ignores ground cover
  let arm=mag?stat(d,'res')+Math.floor(td/2):stat(d,'def')+td;
@@ -3253,7 +3253,7 @@ function knockInfo(a,d,ar,ac){if(!has(a,'knockback'))return null;const dr=Math.s
  const blocked=isStill(d)||!inMap(nr,nc)||tcost(mtOf(d),tile(nr,nc))>=99||!!unitAt(nr,nc)||duelBars(d,nr,nc);return {nr,nc,blocked};}   // R-107
 function canCounter(a,d,ar,ac,o){
  if(o.sk==='oath'||o.sk==='pilfer'||o.sk==='moonshot'||o.sk==='twinfang')return false;   // T-077a: Twin Fang can't be countered
- if(!canFight(d)||d.frozen||isStill(d)||teleOnly(d))return false;
+ if(!(canFight(d)||canSlap(d))||d.frozen||isStill(d)||teleOnly(d))return false;   // R-177 staff heroes strike back
  if(d.countered&&!d.defend&&!has(d,'riposte'))return false;
  const rg=rangeOf(d,d.r,d.c,true);if(!rg)return false;let [lo,hi]=rg;if(has(d,'riposte'))hi=Math.max(hi,2);
  const dd=dist(ar,ac,d.r,d.c);return dd>=lo&&dd<=hi;
@@ -3270,7 +3270,7 @@ function forecast(a,ar,ac,d,o={}){
   const stop=ctr.kill||ctr.cancel||(a.leave!=null&&a.hp-ctr.total<=leaveLine(a));ctr.stop=stop;if(stop){total=0;left=d.hp;}
   return {per,n:stop?0:h.n,total,left,kill:left<=0&&d.leave==null,flee:d.leave!=null&&left<=leaveLine(d),ctr,used,kb:stop?null:kb};}
  if(left>0){if(canCounter(a,d,ar,ac,oa))ctr=ctrOf();
-  else if(d.countered&&canFight(d)&&!d.defend){const rg=rangeOf(d,d.r,d.c,true);const dd=dist(ar,ac,d.r,d.c);if(rg&&dd>=rg[0]&&dd<=rg[1])used=true;}}
+  else if(d.countered&&(canFight(d)||canSlap(d))&&!d.defend){const rg=rangeOf(d,d.r,d.c,true);const dd=dist(ar,ac,d.r,d.c);if(rg&&dd>=rg[0]&&dd<=rg[1])used=true;}}
  return {per,n:h.n,total,left:Math.max(d.leave!=null?1:0,left),kill:left<=0&&d.leave==null,flee:d.leave!=null&&left<=leaveLine(d),ctr,used,kb};
 }
 /* ---------- XP ---------- */
@@ -3474,7 +3474,7 @@ async function kill(u,by,how){
  const ev=resolveKill(u,by,how);
  if(has(u,'blast'))await blastFx(u);   // R-085
  sfx('death');parts(u.x,u.y-10,14,isUndead(u)?['#cfe8f0','#8fa8b8','#e9e4d8']:['#cfc6b0','#8f8778','#5a5245'],{spd:60,grav:40,life:700,size:3});
- tween(520,p=>u.dieT=p);
+ tween(typeof dieClipOf==='function'&&dieClipOf(u)?DIE_MS:520,p=>u.dieT=p);   // T-A10: a painted death plays longer than the tip-over
  for(const e of ev){
   if(e.t==='drop')place(e.u);
   else if(e.t==='gold'){ftext(u.x,u.y-70,'+'+e.n+'g','#ffd36b');sfx('coin');}
@@ -4395,7 +4395,7 @@ let thrCache={key:'',set:new Set()};
 function threatOf(u){
  const key=u.id+':'+u.r+','+u.c+':'+G.units.map(x=>x.dead||x.gone?'':x.r+','+x.c).join('|');if(thrCache.key===key)return thrCache.set;
  const set=new Set(),R=reachOf(u);
- if(canFight(u))for(const k of R.ends){const [r,c]=k.split(',').map(Number),moved=!(r===u.r&&c===u.c);if(has(u,'pierce')&&moved)continue;const rg=rangeOf(u,r,c,moved);if(!rg)continue;
+ if(canFight(u)||canSlap(u))for(const k of R.ends){const [r,c]=k.split(',').map(Number),moved=!(r===u.r&&c===u.c);if(has(u,'pierce')&&moved)continue;const rg=rangeOf(u,r,c,moved);if(!rg)continue;
   for(let y=Math.max(0,r-rg[1]);y<=Math.min(G.rows-1,r+rg[1]);y++)for(let x=Math.max(0,c-rg[1]);x<=Math.min(G.cols-1,c+rg[1]);x++){const d=dist(r,c,y,x);if(d>=rg[0]&&d<=rg[1])set.add(y+','+x);}}
  thrCache={key,set};return set;}
 function ctx(){
@@ -5168,13 +5168,14 @@ function interlude(key){
  $('#app').hidden=true;$('#wmap').hidden=true;hideScreen();
  const T=TOWNS[key];$('#town').hidden=false;$('#tTitle').textContent=T.name;$('#tGold').textContent=CAMP.gold;
  SCENE.on=true;SCENE.mode='town';SCENE.key=key;SCENE.hover=null;
- const spots=T.spots.slice();const ids=new Set(spots.map(s=>s.id));const dep=spots.findIndex(s=>s.id==='depart');const extra=[];if(!ids.has('chapel'))extra.push({id:'chapel',label:'Field Hospital'});if(!ids.has('yard'))extra.push({id:'yard',label:'Drill Ground'});/* T-079 intel: the Raven Keeper button was dropped (Steven 2026-12-04); Hollis is tapped in his room */extra.push({id:'slots',label:'Save'});/* T-080 */spots.splice(dep<0?spots.length:dep,0,...extra);$('#tbar').innerHTML=spots.map(s=>`<button class="b ${s.id==='depart'?'gold':''}" data-spot="${s.id}">${esc(s.label)}${typeof townHollisSpot==='function'&&townHollisSpot(key)===s.id?'<span class="rvn" title="Hollis is here"></span>':''}</button>`).join('');
+ const spots=T.spots.slice();const ids=new Set(spots.map(s=>s.id));const dep=spots.findIndex(s=>s.id==='depart');const extra=[];if(!ids.has('chapel'))extra.push({id:'chapel',label:'Field Hospital'});if(!ids.has('yard'))extra.push({id:'yard',label:'Drill Ground'});/* T-079 intel: the Raven Keeper button was dropped (Steven 2026-12-04); Hollis is tapped in his room *//* T-080 Save: now the top-bar button tSave (T-184 R-176) */spots.splice(dep<0?spots.length:dep,0,...extra);$('#tbar').innerHTML=spots.map(s=>`<button class="b ${s.id==='depart'?'gold':''}" data-spot="${s.id}">${esc(s.label)}${typeof townHollisSpot==='function'&&townHollisSpot(key)===s.id?'<span class="rvn" title="Hollis is here"></span>':''}</button>`).join('');
  const wounded=CAMP.roster.filter(r=>r.wounded).length;if(wounded&&spots.some(s=>s.id==='chapel'))toast(`${wounded} wounded hero${wounded>1?'es':''} could use the chapel.`);
  trainVisitReset();trainMark();   // R-090 camp training (T-023b)
  talkMark();const nt=talksNew();if(!wounded&&nt.length)toast(`New ${talkWhere(key)}: ${nt[0].title}`,3200);   // T-079: 'by the fire' only at camps
  if(typeof tutTick==='function')tutTick('town');   // T-167 R-158 one raven note a town visit
 }
 $('#tHow').addEventListener('click',e=>{e.stopPropagation();unlockAudio();sfx('tick');openSpot('how');});   // T-167 R-159
+$('#tSave').addEventListener('click',e=>{e.stopPropagation();unlockAudio();sfx('tick');openSpot('slots');});   // T-184 R-176: Save on phones too
 $('#tbar').addEventListener('click',e=>{const b=e.target.closest('[data-spot]');if(b){unlockAudio();sfx('tick');openSpot(b.dataset.spot);}});
 function townLayout(){const w=tcv.clientWidth,h=tcv.clientHeight,d=Math.min(window.devicePixelRatio||1,2);if(tcv.width!==Math.round(w*d)||tcv.height!==Math.round(h*d)){tcv.width=Math.round(w*d);tcv.height=Math.round(h*d);}
  // owner 2026-11-21: fill the screen. Only each spot's centre area and its label must stay on screen (was the whole tap circle plus a 40 px
@@ -6036,7 +6037,16 @@ function anim2dMove(g,k,t,i,n,V,p){
   else if(x<b)L=10*Math.min(1,(x-a)/Math.max(1,(b-a)*.6));                    // lunge into the strike
   else L=10-6*Math.min(1,(x-b)/Math.max(1,n-b));                              // ease back on the recover
   g.translate(L,0);if(x>=a&&x<b)g.scale(1.03,.98);}}
+// T-A10 (Steven 2026-12-09): a painted death (struck, stagger, collapse, lying) plays on the map too, instead of the picture
+// tipping over. dieT runs 0..1 over DIE_MS: the frames play over the first DIE_PLAY, the lying frame holds, then fades.
+const DIE_MS=1300,DIE_PLAY=.5,DIE_FADE=.72;
+function dieClipOf(u){const S=u&&spriteFor(u);return S&&S.anim&&S.anim.die?animSide(S.anim.die,false):null;}
+function dieAlpha(u){const t=u.dieT||0;return t<DIE_FADE?1:Math.max(0,1-(t-DIE_FADE)/(1-DIE_FADE));}
 function drawSprite(g,S,u){
+ if(u&&u.dead&&!u.bsc&&S.anim&&S.anim.die){const V=animSide(S.anim.die,false);
+  if(V&&V.f.length){const n=V.s?V.s.length:V.f.length,i=Math.min(n-1,Math.floor(Math.min(1,(u.dieT||0)/DIE_PLAY)*n)),D=V.f[V.s?V.s[i]:i],q=4*(V.r||1);
+   if(D&&imgOK(D.img)){const im=D.img,sm=g.imageSmoothingEnabled;g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';
+    g.drawImage(im,-D.a[0]/q,-D.a[1]/q,im.naturalWidth/q,im.naturalHeight/q);g.imageSmoothingEnabled=sm;return;}}}
  if(u&&u.bsc&&u.aclip&&S.anim){const C=S.anim[u.aclip.k],V=animSide(C,u.bsn);   // rigged animation frame (2026-11-18)
   if(V&&V.f.length){const n=V.s?V.s.length:V.f.length,rp=V.rc&&u.aclip.p!=null?u.aclip.p:null,i=rp!=null?Math.min(n-1,Math.floor(rp*n)):u.aclip.loop?Math.floor(u.aclip.t*V.fps)%n:Math.min(n-1,Math.floor(u.aclip.t*V.fps)),D=V.f[V.s?V.s[i]:i],q=4*(V.r||1);   // s: shared frames (thinned loops), r: stored scale (far frames 0.75)
    if(D&&imgOK(D.img)){const im=D.img;g.save();const sm=g.imageSmoothingEnabled;g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';
@@ -12938,6 +12948,39 @@ requestAnimationFrame(frame);
 
 ;(function(){var e=document.getElementById("ecload");if(e)e.remove();})();
 
+</script>
+<script>
+// T-183 / R-175 (Steven 2026-12-09: "add a percentage counter or kb counter so that players know that it is indeed loading
+// and not just frozen"). The web build's loading screen downloads the art files itself and counts the bytes as they arrive:
+// "Loading art... 37%" and "9.3 of 25.1 MB". When all are in, it runs the downloaded copies in order (no second download), then
+// the game, then fires "ecready" (the web-app head waits on it instead of "load"). build.py fills the file list
+// with [["art1.js",bytes],...]. Without fetch, or if a download fails, the art just loads the old way.
+var ecLoadF=[["art1.js", 7938252], ["art2.js", 9863284], ["art3.js", 7313913]],ecLoadT=0,ecLoadB=0,ecLoadGo=0,ecLoadU={};
+for(var ecI=0;ecI<ecLoadF.length;ecI++)ecLoadT+=ecLoadF[ecI][1];
+function ecMB(b){return (b/1048576).toFixed(1);}
+function ecLoadShow(){if(ecLoadGo)return;var p=Math.max(0,Math.min(100,Math.floor(100*ecLoadB/Math.max(1,ecLoadT))));
+ var f=document.getElementById("ecl-f"),s=document.getElementById("ecl-s"),k=document.getElementById("ecl-k");
+ if(f)f.style.width=Math.max(4,p)+"%";if(s)s.textContent="Loading art\u2026 "+p+"%";
+ if(k)k.textContent=ecMB(Math.min(ecLoadB,ecLoadT))+" of "+ecMB(ecLoadT)+" MB";}
+function ecLoadGet(f){return fetch(f[0]).then(function(r){if(!r.ok)throw new Error(f[0]);
+ if(!r.body||!r.body.getReader)return r.blob().then(function(b){ecLoadU[f[0]]=b;ecLoadB+=f[1];ecLoadShow();});
+ var rd=r.body.getReader(),got=0,parts=[];
+ function pump(){return rd.read().then(function(x){if(x.done){ecLoadU[f[0]]=parts;ecLoadB+=f[1]-got;ecLoadShow();return;}
+  parts.push(x.value);got+=x.value.length;ecLoadB+=x.value.length;ecLoadShow();return pump();});}
+ return pump();});}
+function ecReadyFire(){window.ecIsReady=1;try{dispatchEvent(new Event("ecready"));}catch(e){}}
+function ecLoadRun(){if(ecLoadGo)return;ecLoadGo=1;var s=document.getElementById("ecl-s");if(s)s.textContent="Starting\u2026";
+ var f=document.getElementById("ecl-f");if(f)f.style.width="100%";var i=0;
+ function next(){if(i<ecLoadF.length){var n=ecLoadF[i++][0],el=document.createElement("script"),got=ecLoadU[n],u=null;
+  // a downloaded copy runs from memory; the marker keeps script[src="art1.js"] findable (src/47_fx.js checks it for the web build)
+  if(got&&typeof Blob==="function"&&typeof URL!=="undefined"&&URL.createObjectURL){try{u=URL.createObjectURL(got instanceof Blob?got:new Blob(got,{type:"text/javascript"}));}catch(e){u=null;}}
+  if(u){var mk=document.createElement("script");mk.type="text/x-ember-art";mk.setAttribute("src",n);document.body.appendChild(mk);}
+  delete ecLoadU[n];el.src=u||n;el.onload=el.onerror=function(){if(u)URL.revokeObjectURL(u);next();};document.body.appendChild(el);return;}
+  var g=document.createElement("script"),src=document.getElementById("ecgame");g.text=src?src.textContent:"";document.body.appendChild(g);
+  if(document.readyState==="complete")ecReadyFire();else addEventListener("load",ecReadyFire);}
+ next();}
+(function(){ecLoadShow();if(typeof fetch!=="function"||!ecLoadF.length){ecLoadRun();return;}
+ Promise.all(ecLoadF.map(ecLoadGet)).then(ecLoadRun,ecLoadRun);})();
 </script>
 </body>
 </html>
