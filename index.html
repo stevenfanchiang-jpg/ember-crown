@@ -12,7 +12,7 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
 <script>
-window.EC_VERSION="6fbb9b8536";window.EC_BUILT="Dec 11, 2:21 pm";
+window.EC_VERSION="13f4239c11";window.EC_BUILT="Dec 11, 3:07 pm";
 if("serviceWorker" in navigator){addEventListener("ecready",function(){navigator.serviceWorker.register("sw.js").catch(function(){})})}
 (function(){var shown=false;function check(){if(shown||!navigator.onLine)return;
 fetch("version.txt?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(v){v=(v||"").trim();
@@ -985,6 +985,39 @@ Object.assign(SK,{
  phantom:{n:'Phantom Step',kind:'passive',d:'Every other attack from hiding leaves her hidden (the first, third, fifth...).'}
 });
 
+/* ================= STORY PAINTINGS (T-A12, 2026-12-11, Steven: "Yes to all") =================
+   A full-screen painting behind the talk box for the big story moments. Each entry starts its painting at the first
+   line whose text begins with `at` (curly apostrophes count as plain ones); it stays until the scene ends or the next
+   painting starts. The picture is TITLE_DATA['story_'+key] (art/backdrops/title_story_<key>_src.png, packed by
+   pack_sprites). No painting packed = no change (art-less builds keep the plain scene). Test: tests/rules/storyart.test.js */
+const STORY_ART=[
+ {key:'p_dragon',at:'They say the first crown was a promise'},
+ {key:'p_crown',at:'Eighteen years ago, High King Alder was murdered'},
+ {key:'p_dead',at:'In the far north, the dead have begun to walk'},
+ {key:'p_fallowmere',at:'And at Fallowmere Keep, on the edge of everything'},
+ {key:'a1_queen',at:'Far to the north, in a hall of ice'},
+ {key:'m5_keep',at:'From the ridge, Fallowmere Keep burns'},
+ {key:'a2_road',at:'Word travels faster than horses'},
+ {key:'a2_table',at:"Cinderhold's walls are black with dragonfire"},
+ {key:'a2_regent',at:'Far to the south, in the palace at Highcrest'},
+ {key:'a3_shards',at:'Five shards of the Ember Crown lie scattered'},
+ {key:'a3_crown',at:'The Ember Crown is whole again'},
+ {key:'a3_kael',at:'On the wall above the forge-yard, Kael keeps watch'},
+ {key:'a4_banners',at:'The Ember Crown is whole. Seven peoples'},
+ {key:'m35_burning',at:'They come out of the kitchens into the night'},
+ {key:'m38_silverwood',at:'The Silverwood burns behind the river'},
+ {key:'m38_lyra',at:'Lyra Moonbough goes west with the elves'},
+ {key:'m43_letter',at:'That night, by the fire, Rowan takes out the letter'},
+ {key:'a4_kael',at:'The Blackwater runs on, and Kael is gone north'},
+ {key:'a4_queen',at:'In the north, the Hollow Queen sets a crown'},
+ {key:'a5_camp',at:'Every morning a few more fires are lit'},
+ {key:'m44_lyra',at:'Someone is waiting in the doorway, an elf'},
+ {key:'m52_back',at:'Kael takes the Crown off his own head'},
+ {key:'m52_gone',at:'Kael takes the Crown off, drops it on the ice'},
+ {key:'a5_dawn',at:'The Pale Citadel falls silent'}
+];
+function storyArtFor(text){const t=String(text||'').replace(/’/g,"'");for(const s of STORY_ART)if(t.startsWith(s.at))return s.key;return null;}
+
 /* ================= T-167 TUTORIAL TEXT (data only; Steven or Brianna can reword any line here) =================
  COACH_M1: Sir Edric's lessons in mission 1 (R-157). Each step shows until its "done" fact is true, then the next shows.
   done: a fact name (or a list: any one of them). turn1: passed by once turn 2 starts.
@@ -1208,7 +1241,7 @@ function trainHero(r,xp){const n=Math.max(0,Math.min(xp,CAMP.train||0,trainRoom(
 const SLOTS=4,AUTO_SLOT=1;
 const activeSlot=()=>AUTO_SLOT;
 function slotData(){return {CAMP,BAG:BAG.items,UID,at:Date.now()};}
-function saveCamp(){const d=slotData();LS.set('ec-camp',d);LS.set('ec-slot'+AUTO_SLOT,d);}
+function saveCamp(){if(!CAMP)return;   /* T-187: never write an empty journey */const d=slotData();LS.set('ec-camp',d);LS.set('ec-slot'+AUTO_SLOT,d);}
 function migrateSlots(){const cur=LS.get('ec-slotcur',null);
  if(cur!=null){if(cur>1&&cur<=SLOTS){const a=LS.get('ec-slot1',null),b=LS.get('ec-slot'+cur,null);if(b){LS.set('ec-slot1',b);if(a)LS.set('ec-slot'+cur,a);else LS.del('ec-slot'+cur);}}LS.del('ec-slotcur');}   // T-175 once
  for(let n=1;n<=SLOTS;n++)if(LS.get('ec-slot'+n,null))return;const d=LS.get('ec-camp',null);if(!d)return;LS.set('ec-slot1',Object.assign({at:Date.now()},d));}
@@ -1217,7 +1250,7 @@ function loadSlot(n){const d=LS.get('ec-slot'+n,null);if(!d)return false;LS.set(
 function newGame(){LS.del('ec-battle');newCampaign();saveCamp();}
 function slotInfo(n){const d=LS.get('ec-slot'+n,null);if(!d||!d.CAMP)return {n,empty:true};const C=d.CAMP,done=MISSIONS.filter(m=>C.done&&C.done[m.id]);const last=done[done.length-1];
  return {n,empty:false,auto:n===AUTO_SLOT,act:last?last.act:1,last:last?last.name:null,gold:C.gold||0,at:d.at||0,heroes:(C.roster||[]).length};}
-function loadCamp(){const d=LS.get('ec-camp',null);if(!d)return false;CAMP=d.CAMP;BAG.items=d.BAG||{};UID=d.UID||100;fixUniques();return true;}
+function loadCamp(){const d=LS.get('ec-camp',null);if(!d||!d.CAMP)return false;   /* T-187: an empty save is ignored */CAMP=d.CAMP;BAG.items=d.BAG||{};UID=d.UID||100;fixUniques();return true;}
 // T-072: one-of-a-kind story items exist once. Old saves from before the fix got a spare Oathblade in the convoy after m10; remove spares.
 const UNIQUE_ITEMS=['oathblade'];
 function fixUniques(){for(const k of UNIQUE_ITEMS){const worn=(CAMP.roster||[]).filter(r=>r.eq&&(r.eq.w===k||r.eq.a===k||r.eq.x===k)).length;const keep=Math.max(0,1-worn);if((BAG.items[k]||0)>keep){if(keep)BAG.items[k]=keep;else delete BAG.items[k];}}}
@@ -4859,9 +4892,9 @@ function speaker(w){if(w==='narr')return null;if(HERO[w]){const h=HERO[w];const 
  if(typeof SPK!=='undefined'&&SPK[w]){const s=SPK[w];return {n:s.n,cls:s.cls,side:s.side||'R',pal:s.pal,look:s.look||{},tag:s.tag||(s.cls==='civ'&&typeof SPR!=='undefined'&&SPR[bossKey(w)]&&SPR[bossKey(w)].cls===s.cls?w:undefined)};}return {n:w,cls:'civ',side:'G',look:{}};}
 function playSceneP(lines,onLine){return new Promise(res=>playScene(lines,res,onLine));}
 // a line may carry if:'flag' / unless:'flag' (flags set by earlier player choices)
-function playScene(lines,done,onLine){const F=(typeof CAMP!=='undefined'&&CAMP&&CAMP.flags)||{};lines=(lines||[]).filter(l=>(!l.if||F[l.if])&&(!l.unless||!F[l.unless]));if(!lines.length){done&&done();return;}DL={lines,i:0,done,typing:null,onLine};$('#dskip').textContent=typeof IN!=='undefined'&&IN?'Skip intro':'Skip scene';dlg.hidden=false;amenu.hidden=true;showLine();}
+function playScene(lines,done,onLine){const F=(typeof CAMP!=='undefined'&&CAMP&&CAMP.flags)||{};lines=(lines||[]).filter(l=>(!l.if||F[l.if])&&(!l.unless||!F[l.unless]));if(!lines.length){done&&done();return;}DL={lines,i:0,done,typing:null,onLine};storyArtOff();$('#dskip').textContent=typeof IN!=='undefined'&&IN?'Skip intro':'Skip scene';dlg.hidden=false;amenu.hidden=true;showLine();}
 function showLine(){
- const L=DL.lines[DL.i],c=speaker(L.w);if(DL.onLine)DL.onLine(L);
+ const L=DL.lines[DL.i],c=speaker(L.w);if(DL.onLine)DL.onLine(L);{const sk=typeof storyArtFor==='function'&&storyArtFor(L.x);if(sk)storyArtOn(sk);}   // T-A12 story paintings
  $('#dbox').className='dbox'+(c?' '+c.side:' narr');
  const nm=$('#dname');nm.textContent=c?c.n:'';nm.className='dname '+(c?c.side:'');nm.hidden=!c;
  if(c){const p=$('#dpor').getContext('2d');p.setTransform(1,0,0,1,0,0);p.clearRect(0,0,200,200);const gr=p.createRadialGradient(100,80,10,100,110,150);gr.addColorStop(0,{B:'#2f5597',G:'#2f6a44',R:'#8f3326'}[c.side]);gr.addColorStop(1,'#0f1613');p.fillStyle=gr;p.fillRect(0,0,200,200);
@@ -4876,7 +4909,10 @@ function showLine(){
 }
 function advance(){if(!DL)return;const L=DL.lines[DL.i];if(DL.typing){clearInterval(DL.typing);DL.typing=null;$('#dtext').textContent=L.x;if(L.choice){$('#dhint').hidden=true;const ch=$('#dchoices');ch.hidden=false;ch.innerHTML=L.choice.map((o,i)=>`<button class="b ${i?'':'gold'}" data-ch="${i}">${esc(o.t)}</button>`).join('');}return;}
  if(L.choice)return;DL.i++;if(DL.i>=DL.lines.length)endScene();else showLine();}
-function endScene(){if(!DL)return;clearInterval(DL.typing);const d=DL.done;DL=null;dlg.hidden=true;if(d)d();}
+// T-A12: a story painting fills the talk-box overlay from its line to the scene's end (none packed = plain scene)
+function storyArtOn(k){const im=typeof TITLE_DATA!=='undefined'&&TITLE_DATA['story_'+k];if(!im)return;dlg.style.background=`linear-gradient(180deg,rgba(6,9,8,0) 45%,rgba(6,9,8,.88)),url(${im}) center/cover no-repeat #060908`;}
+function storyArtOff(){dlg.style.background='';}
+function endScene(){if(!DL)return;storyArtOff();clearInterval(DL.typing);const d=DL.done;DL=null;dlg.hidden=true;if(d)d();}
 dlg.addEventListener('click',e=>{unlockAudio();const cb=e.target.closest('[data-ch]');if(cb){const L=DL.lines[DL.i],o=L.choice[+cb.dataset.ch];for(const q of L.choice)if(q.set&&q!==o)delete CAMP.flags[q.set];if(o.set)CAMP.flags[o.set]=1;   /* T-122: a retried battle's choice replaces the old one */sfx('select');DL.i++;if(DL.i>=DL.lines.length)endScene();else showLine();return;}
  if(e.target.closest('#dskip')){if(typeof IN!=='undefined'&&IN){introSkipNow();return;}if(DL&&DL.lines.slice(DL.i).some(l=>l.choice)){const j=DL.lines.findIndex((l,i)=>i>=DL.i&&l.choice);DL.i=j;showLine();return;}endScene();return;}advance();});
 document.addEventListener('keydown',e=>{if(!DL)return;if(e.key===' '||e.key==='Enter'){e.preventDefault();advance();}});
@@ -4894,10 +4930,10 @@ function logoArt(c){const p=c.getContext('2d');p.setTransform(2,0,0,2,0,0);p.cle
  p.fillStyle='#ff6a2a';p.beginPath();p.arc(0,-2,4,0,7);p.fill();p.fillStyle='#ffe9b0';p.beginPath();p.arc(-1,-3,1.4,0,7);p.fill();p.restore();}
 // T-137 (2026-12-04): the stable-boy painting until the journey in this browser has won m21 (end of Act II); then the saga painting
 // (the company on the ice before the Pale Citadel). Falls back to act1 when the saga picture is missing.
-function titleKey(){try{const c=LS.get('ec-camp',null);if(c&&c.done&&c.done.m21&&typeof TITLE_DATA!=='undefined'&&TITLE_DATA.saga)return 'saga';}catch(e){}return 'act1';}
+function titleKey(){try{const d=LS.get('ec-camp',null),c=d&&d.CAMP;if(c&&c.done&&c.done.m21&&typeof TITLE_DATA!=='undefined'&&TITLE_DATA.saga)return 'saga';}catch(e){}return 'act1';}
 function showTitle(){
  SCENE.on=false;$('#town').hidden=true;$('#wmap').hidden=true;
- migrateSlots();const hasCamp=!!LS.get('ec-camp',null),hasBattle=!!LS.get('ec-battle',null),hasSlots=[1,2,3,4].some(n=>!slotInfo(n).empty);   // T-080
+ migrateSlots();const hasCamp=!!(LS.get('ec-camp',null)||{}).CAMP,hasBattle=!!LS.get('ec-battle',null),hasSlots=[1,2,3,4].some(n=>!slotInfo(n).empty);   // T-080
  show(`<div class="logo"><canvas width="240" height="160" id="logoc"></canvas><div class="l0">THE</div><div class="l1">Ember Crown</div></div>
   <p class="muted" style="text-align:center">A stable boy, a broken crown, and the question of what really holds a kingdom together. Act I: The Stable Boy.</p>
   <div class="col">${hasBattle?'<button class="b gold" data-go="resumebattle">Continue battle</button>':''}${hasCamp?`<button class="b ${hasBattle?'':'gold'}" data-go="continue">Continue journey</button>`:''}
@@ -6042,6 +6078,7 @@ function anim2dMove(g,k,t,i,n,V,p){
 const DIE_MS=1300,DIE_PLAY=.5,DIE_FADE=.72;
 function dieClipOf(u){const S=u&&spriteFor(u);return S&&S.anim&&S.anim.die?animSide(S.anim.die,false):null;}
 function dieAlpha(u){const t=u.dieT||0;return t<DIE_FADE?1:Math.max(0,1-(t-DIE_FADE)/(1-DIE_FADE));}
+
 function drawSprite(g,S,u){
  if(u&&u.dead&&!u.bsc&&S.anim&&S.anim.die){const V=animSide(S.anim.die,false);
   if(V&&V.f.length){const n=V.s?V.s.length:V.f.length,i=Math.min(n-1,Math.floor(Math.min(1,(u.dieT||0)/DIE_PLAY)*n)),D=V.f[V.s?V.s[i]:i],q=4*(V.r||1);
@@ -12960,7 +12997,7 @@ requestAnimationFrame(frame);
 // in all) and counted from its start; only a file that fails 3 times loads the old way, and is still counted when it lands.
 // A "Still downloading… N s" line ticks every second so the screen never looks frozen, even when Safari hands a file over in
 // one lump (the art comes in ~2 MB pieces, so the MB line still climbs in steps).
-var ecLoadF=[["art1.js", 1949577], ["art2.js", 1860409], ["art3.js", 1969167], ["art4.js", 1982397], ["art5.js", 1966879], ["art6.js", 1960306], ["art7.js", 1928516], ["art8.js", 1983039], ["art9.js", 1153724], ["art10.js", 1506233], ["art11.js", 1851680], ["art12.js", 1627767], ["art13.js", 528973], ["art14.js", 1775596], ["art15.js", 1230692]],ecLoadT=0,ecLoadB=0,ecLoadGo=0,ecLoadU={},ecLoadS=0,ecLoadI=0,ecLoadBusy=1;
+var ecLoadF=[["art1.js", 1949577], ["art2.js", 1860409], ["art3.js", 1968551], ["art4.js", 1982397], ["art5.js", 1966879], ["art6.js", 1960306], ["art7.js", 1928516], ["art8.js", 1983039], ["art9.js", 1153724], ["art10.js", 1506233], ["art11.js", 1851680], ["art12.js", 517418], ["art13.js", 1960618], ["art14.js", 1540545], ["art15.js", 528973], ["art16.js", 1775596], ["art17.js", 1230692]],ecLoadT=0,ecLoadB=0,ecLoadGo=0,ecLoadU={},ecLoadS=0,ecLoadI=0,ecLoadBusy=1;
 for(var ecI=0;ecI<ecLoadF.length;ecI++)ecLoadT+=ecLoadF[ecI][1];
 function ecMB(b){return (b/1048576).toFixed(1);}
 function ecLoadShow(){if(!ecLoadBusy)return;var p=Math.max(0,Math.min(100,Math.floor(100*ecLoadB/Math.max(1,ecLoadT))));
