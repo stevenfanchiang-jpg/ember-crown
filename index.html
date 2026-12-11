@@ -12,7 +12,7 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
 <script>
-window.EC_VERSION="6536ad8673";window.EC_BUILT="Dec 9, 6:21 pm";
+window.EC_VERSION="3eccc20bb1";window.EC_BUILT="Dec 11, 1:39 pm";
 if("serviceWorker" in navigator){addEventListener("ecready",function(){navigator.serviceWorker.register("sw.js").catch(function(){})})}
 (function(){var shown=false;function check(){if(shown||!navigator.onLine)return;
 fetch("version.txt?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(v){v=(v||"").trim();
@@ -503,7 +503,7 @@ html.rot #screen.armyfull{padding:8px max(14px,env(safe-area-inset-bottom,0px)) 
 })();
 </script>
 
-<div id="ecload"><div class="ecl-box"><div class="ecl-t">The Ember Crown</div><div class="ecl-s" id="ecl-s">Loading the game&hellip;</div><div class="ecl-bar"><div class="ecl-fill ecl-pulse" id="ecl-f"></div></div><div class="ecl-k" id="ecl-k"></div><div class="ecl-n">Please wait &mdash; this can take a minute the first time.</div></div></div>
+<div id="ecload"><div class="ecl-box"><div class="ecl-t">The Ember Crown</div><div class="ecl-s" id="ecl-s">Loading the game&hellip;</div><div class="ecl-bar"><div class="ecl-fill ecl-pulse" id="ecl-f"></div></div><div class="ecl-k" id="ecl-k"></div><div class="ecl-n">Please wait &mdash; this can take a minute the first time.</div><div class="ecl-n" id="ecl-w"></div></div></div>
 <style>#ecload{position:fixed;inset:0;z-index:100000;background:#0e1512;display:flex;align-items:center;justify-content:center;color:#e8dcc0;font:16px "Alegreya Sans",system-ui,sans-serif;text-align:center}#ecload .ecl-box{width:min(420px,80vmax)}#ecload .ecl-t{font-size:28px;color:#dcb25a;margin-bottom:14px;letter-spacing:.04em}#ecload .ecl-bar{height:8px;border-radius:4px;background:#24322b;overflow:hidden;margin:12px 0}#ecload .ecl-fill{height:100%;width:8%;background:#dcb25a;border-radius:4px;transition:width .4s}#ecload .ecl-fill.ecl-pulse{animation:eclp 1.2s ease-in-out infinite alternate}@keyframes eclp{from{opacity:.45}to{opacity:1}}#ecload .ecl-k{font-size:14px;margin-bottom:6px;font-variant-numeric:tabular-nums}#ecload .ecl-n{font-size:13px;opacity:.65}</style>
 <script type="text/x-ember" id="ecgame">
 "use strict";
@@ -12954,33 +12954,50 @@ requestAnimationFrame(frame);
 // and not just frozen"). The web build's loading screen downloads the art files itself and counts the bytes as they arrive:
 // "Loading art... 37%" and "9.3 of 25.1 MB". When all are in, it runs the downloaded copies in order (no second download), then
 // the game, then fires "ecready" (the web-app head waits on it instead of "load"). build.py fills the file list
-// with [["art1.js",bytes],...]. Without fetch, or if a download fails, the art just loads the old way.
-var ecLoadF=[["art1.js", 7938252], ["art2.js", 9863284], ["art3.js", 7313913]],ecLoadT=0,ecLoadB=0,ecLoadGo=0,ecLoadU={};
+// with [["art1.js",bytes],...]. Without fetch the art just loads the old way.
+// T-186 (Steven 2026-12-10: "loaded to 3.1mb of 24mb and stayed there for a good while, then magically finished"): one dropped
+// download used to stop the counter for good and fetch everything again uncounted. Now a dropped file is fetched again (3 tries
+// in all) and counted from its start; only a file that fails 3 times loads the old way, and is still counted when it lands.
+// A "Still downloading… N s" line ticks every second so the screen never looks frozen, even when Safari hands a file over in
+// one lump (the art comes in ~2 MB pieces, so the MB line still climbs in steps).
+var ecLoadF=[["art1.js", 1929849], ["art2.js", 1956691], ["art3.js", 1885882], ["art4.js", 1978610], ["art5.js", 1974488], ["art6.js", 1966548], ["art7.js", 1935769], ["art8.js", 1954319], ["art9.js", 1982456], ["art10.js", 536523], ["art11.js", 1851680], ["art12.js", 1627767], ["art13.js", 528973], ["art14.js", 1775596], ["art15.js", 1230692]],ecLoadT=0,ecLoadB=0,ecLoadGo=0,ecLoadU={},ecLoadS=0,ecLoadI=0,ecLoadBusy=1;
 for(var ecI=0;ecI<ecLoadF.length;ecI++)ecLoadT+=ecLoadF[ecI][1];
 function ecMB(b){return (b/1048576).toFixed(1);}
-function ecLoadShow(){if(ecLoadGo)return;var p=Math.max(0,Math.min(100,Math.floor(100*ecLoadB/Math.max(1,ecLoadT))));
+function ecLoadShow(){if(!ecLoadBusy)return;var p=Math.max(0,Math.min(100,Math.floor(100*ecLoadB/Math.max(1,ecLoadT))));
  var f=document.getElementById("ecl-f"),s=document.getElementById("ecl-s"),k=document.getElementById("ecl-k");
- if(f)f.style.width=Math.max(4,p)+"%";if(s)s.textContent="Loading art\u2026 "+p+"%";
+ if(f)f.style.width=Math.max(4,p)+"%";if(s)s.textContent="Loading art… "+p+"%";
  if(k)k.textContent=ecMB(Math.min(ecLoadB,ecLoadT))+" of "+ecMB(ecLoadT)+" MB";}
-function ecLoadGet(f){return fetch(f[0]).then(function(r){if(!r.ok)throw new Error(f[0]);
- if(!r.body||!r.body.getReader)return r.blob().then(function(b){ecLoadU[f[0]]=b;ecLoadB+=f[1];ecLoadShow();});
- var rd=r.body.getReader(),got=0,parts=[];
- function pump(){return rd.read().then(function(x){if(x.done){ecLoadU[f[0]]=parts;ecLoadB+=f[1]-got;ecLoadShow();return;}
-  parts.push(x.value);got+=x.value.length;ecLoadB+=x.value.length;ecLoadShow();return pump();});}
- return pump();});}
+function ecLoadTick(){ecLoadS++;var w=document.getElementById("ecl-w");if(w)w.textContent="Still downloading… "+ecLoadS+" s";}
+function ecLoadStop(){if(ecLoadI&&typeof clearInterval==="function")clearInterval(ecLoadI);ecLoadI=0;var w=document.getElementById("ecl-w");if(w)w.textContent="";}
+// one file, up to 3 tries; bytes of a try that drops are taken off the count again. Resolves with the copy, or null.
+function ecLoadGet(f,n){n=n||1;var got=0;
+ function again(){ecLoadB-=got;got=0;ecLoadShow();return n<3?ecLoadGet(f,n+1):null;}
+ return fetch(f[0]).then(function(r){if(!r.ok)throw new Error(f[0]);
+  if(!r.body||!r.body.getReader)return r.blob().then(function(b){ecLoadB+=f[1];ecLoadShow();return b;});
+  var rd=r.body.getReader(),parts=[];
+  function pump(){return rd.read().then(function(x){if(x.done){ecLoadB+=f[1]-got;got=f[1];ecLoadShow();return parts;}
+   parts.push(x.value);got+=x.value.length;ecLoadB+=x.value.length;ecLoadShow();return pump();});}
+  return pump();}).then(function(c){return c;},again);}
 function ecReadyFire(){window.ecIsReady=1;try{dispatchEvent(new Event("ecready"));}catch(e){}}
-function ecLoadRun(){if(ecLoadGo)return;ecLoadGo=1;var s=document.getElementById("ecl-s");if(s)s.textContent="Starting\u2026";
- var f=document.getElementById("ecl-f");if(f)f.style.width="100%";var i=0;
- function next(){if(i<ecLoadF.length){var n=ecLoadF[i++][0],el=document.createElement("script"),got=ecLoadU[n],u=null;
+function ecLoadRun(){if(ecLoadGo)return;ecLoadGo=1;var i=0;
+ function starting(){ecLoadBusy=0;ecLoadStop();var s=document.getElementById("ecl-s");if(s)s.textContent="Starting…";
+  var f=document.getElementById("ecl-f");if(f)f.style.width="100%";}
+ // a file with no downloaded copy still has to come over the old way: keep counting until it lands
+ for(var j=0;j<ecLoadF.length;j++)if(!ecLoadU[ecLoadF[j][0]])break;
+ if(j===ecLoadF.length)starting();
+ function next(){if(i<ecLoadF.length){var fe=ecLoadF[i++],n=fe[0],el=document.createElement("script"),got=ecLoadU[n],u=null;
   // a downloaded copy runs from memory; the marker keeps script[src="art1.js"] findable (src/47_fx.js checks it for the web build)
   if(got&&typeof Blob==="function"&&typeof URL!=="undefined"&&URL.createObjectURL){try{u=URL.createObjectURL(got instanceof Blob?got:new Blob(got,{type:"text/javascript"}));}catch(e){u=null;}}
   if(u){var mk=document.createElement("script");mk.type="text/x-ember-art";mk.setAttribute("src",n);document.body.appendChild(mk);}
-  delete ecLoadU[n];el.src=u||n;el.onload=el.onerror=function(){if(u)URL.revokeObjectURL(u);next();};document.body.appendChild(el);return;}
-  var g=document.createElement("script"),src=document.getElementById("ecgame");g.text=src?src.textContent:"";document.body.appendChild(g);
+  delete ecLoadU[n];el.src=u||n;el.onload=el.onerror=function(){if(u)URL.revokeObjectURL(u);if(!got){ecLoadB+=fe[1];ecLoadShow();}
+   for(var k=i;k<ecLoadF.length;k++)if(!ecLoadU[ecLoadF[k][0]])break;if(ecLoadBusy&&k===ecLoadF.length)starting();next();};
+  document.body.appendChild(el);return;}
+  starting();var g=document.createElement("script"),src=document.getElementById("ecgame");g.text=src?src.textContent:"";document.body.appendChild(g);
   if(document.readyState==="complete")ecReadyFire();else addEventListener("load",ecReadyFire);}
  next();}
-(function(){ecLoadShow();if(typeof fetch!=="function"||!ecLoadF.length){ecLoadRun();return;}
- Promise.all(ecLoadF.map(ecLoadGet)).then(ecLoadRun,ecLoadRun);})();
+(function(){ecLoadShow();if(typeof setInterval==="function")ecLoadI=setInterval(ecLoadTick,1000);
+ if(typeof fetch!=="function"||!ecLoadF.length){ecLoadRun();return;}
+ Promise.all(ecLoadF.map(function(f){return ecLoadGet(f).then(function(c){if(c)ecLoadU[f[0]]=c;},function(){});})).then(ecLoadRun,ecLoadRun);})();
 </script>
 </body>
 </html>
