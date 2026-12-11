@@ -12,7 +12,7 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
 <script>
-window.EC_VERSION="3eccc20bb1";window.EC_BUILT="Dec 11, 1:39 pm";
+window.EC_VERSION="6fbb9b8536";window.EC_BUILT="Dec 11, 2:21 pm";
 if("serviceWorker" in navigator){addEventListener("ecready",function(){navigator.serviceWorker.register("sw.js").catch(function(){})})}
 (function(){var shown=false;function check(){if(shown||!navigator.onLine)return;
 fetch("version.txt?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(v){v=(v||"").trim();
@@ -12960,7 +12960,7 @@ requestAnimationFrame(frame);
 // in all) and counted from its start; only a file that fails 3 times loads the old way, and is still counted when it lands.
 // A "Still downloading… N s" line ticks every second so the screen never looks frozen, even when Safari hands a file over in
 // one lump (the art comes in ~2 MB pieces, so the MB line still climbs in steps).
-var ecLoadF=[["art1.js", 1929849], ["art2.js", 1956691], ["art3.js", 1885882], ["art4.js", 1978610], ["art5.js", 1974488], ["art6.js", 1966548], ["art7.js", 1935769], ["art8.js", 1954319], ["art9.js", 1982456], ["art10.js", 536523], ["art11.js", 1851680], ["art12.js", 1627767], ["art13.js", 528973], ["art14.js", 1775596], ["art15.js", 1230692]],ecLoadT=0,ecLoadB=0,ecLoadGo=0,ecLoadU={},ecLoadS=0,ecLoadI=0,ecLoadBusy=1;
+var ecLoadF=[["art1.js", 1949577], ["art2.js", 1860409], ["art3.js", 1969167], ["art4.js", 1982397], ["art5.js", 1966879], ["art6.js", 1960306], ["art7.js", 1928516], ["art8.js", 1983039], ["art9.js", 1153724], ["art10.js", 1506233], ["art11.js", 1851680], ["art12.js", 1627767], ["art13.js", 528973], ["art14.js", 1775596], ["art15.js", 1230692]],ecLoadT=0,ecLoadB=0,ecLoadGo=0,ecLoadU={},ecLoadS=0,ecLoadI=0,ecLoadBusy=1;
 for(var ecI=0;ecI<ecLoadF.length;ecI++)ecLoadT+=ecLoadF[ecI][1];
 function ecMB(b){return (b/1048576).toFixed(1);}
 function ecLoadShow(){if(!ecLoadBusy)return;var p=Math.max(0,Math.min(100,Math.floor(100*ecLoadB/Math.max(1,ecLoadT))));
