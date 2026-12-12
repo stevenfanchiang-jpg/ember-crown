@@ -12,7 +12,7 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
 <script>
-window.EC_VERSION="13f4239c11";window.EC_BUILT="Dec 11, 3:07 pm";
+window.EC_VERSION="8a0970bfbf";window.EC_BUILT="Dec 11, 8:10 pm";
 if("serviceWorker" in navigator){addEventListener("ecready",function(){navigator.serviceWorker.register("sw.js").catch(function(){})})}
 (function(){var shown=false;function check(){if(shown||!navigator.onLine)return;
 fetch("version.txt?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(v){v=(v||"").trim();
@@ -3442,7 +3442,7 @@ async function animAttack(a,d,kind){
  if(ps){await wait(70);if(ps.back)a.pose=ps.back;}
  await tween(150,p=>{a.ox=dx/L*13*(1-p);a.oy=dy/L*8*(1-p);a.swing=ps?0:1.1*(1-p);});a.swing=0;a.ox=a.oy=0;a.pose=null;
 }
-function hitFx(u,n,col){u.flash=1;ftext(u.x,u.y-48,'−'+n,col||'#ffd9cf',true);parts(u.x,u.y-20,6,isUndead(u)?['#cfe8f0','#8fa8b8']:['#e8573f','#b0321f','#f3a28f'],{spd:70,life:420,size:2.2});}
+function hitFx(u,n,col){u.flash=1;if(typeof hurtClipOf==='function'&&hurtClipOf(u)&&!u.dead){u.hurtT=0;tween(HURT_MS,p=>u.hurtT=p);}   /* T-A13 painted flinch */ftext(u.x,u.y-48,'−'+n,col||'#ffd9cf',true);parts(u.x,u.y-20,6,isUndead(u)?['#cfe8f0','#8fa8b8']:['#e8573f','#b0321f','#f3a28f'],{spd:70,life:420,size:2.2});}
 /* ================= COMBAT ================= */
 async function strike(a,d,o={}){
  // T-003: the forecast drives the look; resolveStrike() (40_battle.js) decides everything; this only plays it
@@ -3637,7 +3637,7 @@ function aoeDamage(u,k,tgt){if(!hurtOK(u,tgt))return 0;const d=SK[k],w=W(u);   /
 // R-121 (T-075a): choosing a skill in the menu only aims it (info box + highlighted tiles); a second tap or Use confirms.
 function menuSkillStep(k,n){return SK[k]&&SK[k].kind==='active'?'aim':'none';}
 function aimSkill(u,k){G.aim={sk:k};G.target=null;const ts=skillTargets(u,k);if(SK[k].tgt==='self'&&ts.length)G.aim.t=ts[0];if(SK[k].tgt==='fallen'&&ts.length)G.aim.who=ts[0].fallen;}
-async function useSkill(u,k,t){
+async function useSkill(u,k,t){if(typeof castClipOf==='function'&&castClipOf(u)){u.castT=0;tween(CAST_MS,p=>u.castT=p);}   /* T-A15 painted cast pose */
  const d=SK[k];u.uses[k]=(u.uses[k]||0)-(d.uses>=99?0:1);
  if(k!=='heal'&&k!=='haul'&&k!=='carry'){ftext(u.x,u.y-62,d.n,'#f3d488',true);logm(`${u.name} uses ${d.n}.`,u.side==='R'?'R':'B');}
  switch(k){
@@ -6078,10 +6078,22 @@ function anim2dMove(g,k,t,i,n,V,p){
 const DIE_MS=1300,DIE_PLAY=.5,DIE_FADE=.72;
 function dieClipOf(u){const S=u&&spriteFor(u);return S&&S.anim&&S.anim.die?animSide(S.anim.die,false):null;}
 function dieAlpha(u){const t=u.dieT||0;return t<DIE_FADE?1:Math.max(0,1-(t-DIE_FADE)/(1-DIE_FADE));}
-
+// T-A13 (Steven 2026-12-11): a painted hit reaction (jolted back, flinch, recover) plays on the map after a hit.
+// hurtT runs 0..1 over HURT_MS (set by hitFx in 42_actions); a body without a hurt clip keeps its map picture.
+const HURT_MS=480;
+function hurtClipOf(u){const S=u&&spriteFor(u);return S&&S.anim&&S.anim.hurt?animSide(S.anim.hurt,false):null;}
+// T-A15 (Steven 2026-12-11): a painted cast pose (gather, cast, hold) shows on the map while a skill or heal goes off;
+// castT runs 0..1 over CAST_MS (set in useSkill). A hit during it shows the flinch instead.
+const CAST_MS=800;
+function castClipOf(u){const S=u&&spriteFor(u);return S&&S.anim&&S.anim.cast?animSide(S.anim.cast,false):null;}
 function drawSprite(g,S,u){
  if(u&&u.dead&&!u.bsc&&S.anim&&S.anim.die){const V=animSide(S.anim.die,false);
   if(V&&V.f.length){const n=V.s?V.s.length:V.f.length,i=Math.min(n-1,Math.floor(Math.min(1,(u.dieT||0)/DIE_PLAY)*n)),D=V.f[V.s?V.s[i]:i],q=4*(V.r||1);
+   if(D&&imgOK(D.img)){const im=D.img,sm=g.imageSmoothingEnabled;g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';
+    g.drawImage(im,-D.a[0]/q,-D.a[1]/q,im.naturalWidth/q,im.naturalHeight/q);g.imageSmoothingEnabled=sm;return;}}}
+ if(u&&!u.dead&&!u.bsc&&S.anim){const hk=u.hurtT!=null&&u.hurtT<1&&S.anim.hurt?'hurt':u.castT!=null&&u.castT<1&&S.anim.cast?'cast':null;   // T-A13 painted flinch, T-A15 cast pose
+  const V=hk&&animSide(S.anim[hk],false);
+  if(V&&V.f.length){const n=V.s?V.s.length:V.f.length,i=Math.min(n-1,Math.floor((hk==='hurt'?u.hurtT:u.castT)*n)),D=V.f[V.s?V.s[i]:i],q=4*(V.r||1);
    if(D&&imgOK(D.img)){const im=D.img,sm=g.imageSmoothingEnabled;g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';
     g.drawImage(im,-D.a[0]/q,-D.a[1]/q,im.naturalWidth/q,im.naturalHeight/q);g.imageSmoothingEnabled=sm;return;}}}
  if(u&&u.bsc&&u.aclip&&S.anim){const C=S.anim[u.aclip.k],V=animSide(C,u.bsn);   // rigged animation frame (2026-11-18)
@@ -12997,7 +13009,7 @@ requestAnimationFrame(frame);
 // in all) and counted from its start; only a file that fails 3 times loads the old way, and is still counted when it lands.
 // A "Still downloading… N s" line ticks every second so the screen never looks frozen, even when Safari hands a file over in
 // one lump (the art comes in ~2 MB pieces, so the MB line still climbs in steps).
-var ecLoadF=[["art1.js", 1949577], ["art2.js", 1860409], ["art3.js", 1968551], ["art4.js", 1982397], ["art5.js", 1966879], ["art6.js", 1960306], ["art7.js", 1928516], ["art8.js", 1983039], ["art9.js", 1153724], ["art10.js", 1506233], ["art11.js", 1851680], ["art12.js", 517418], ["art13.js", 1960618], ["art14.js", 1540545], ["art15.js", 528973], ["art16.js", 1775596], ["art17.js", 1230692]],ecLoadT=0,ecLoadB=0,ecLoadGo=0,ecLoadU={},ecLoadS=0,ecLoadI=0,ecLoadBusy=1;
+var ecLoadF=[["art1.js", 1949577], ["art2.js", 1860409], ["art3.js", 1968551], ["art4.js", 1990365], ["art5.js", 1966879], ["art6.js", 1958134], ["art7.js", 1943728], ["art8.js", 1983039], ["art9.js", 1196048], ["art10.js", 1506233], ["art11.js", 1851680], ["art12.js", 517418], ["art13.js", 1960618], ["art14.js", 1540545], ["art15.js", 528973], ["art16.js", 1775596], ["art17.js", 1230692]],ecLoadT=0,ecLoadB=0,ecLoadGo=0,ecLoadU={},ecLoadS=0,ecLoadI=0,ecLoadBusy=1;
 for(var ecI=0;ecI<ecLoadF.length;ecI++)ecLoadT+=ecLoadF[ecI][1];
 function ecMB(b){return (b/1048576).toFixed(1);}
 function ecLoadShow(){if(!ecLoadBusy)return;var p=Math.max(0,Math.min(100,Math.floor(100*ecLoadB/Math.max(1,ecLoadT))));
