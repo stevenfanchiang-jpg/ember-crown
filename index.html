@@ -12,7 +12,7 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
 <script>
-window.EC_VERSION="8a0970bfbf";window.EC_BUILT="Dec 11, 8:10 pm";
+window.EC_VERSION="cb8d7887cd";window.EC_BUILT="Dec 15, 12:30 am";
 if("serviceWorker" in navigator){addEventListener("ecready",function(){navigator.serviceWorker.register("sw.js").catch(function(){})})}
 (function(){var shown=false;function check(){if(shown||!navigator.onLine)return;
 fetch("version.txt?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(v){v=(v||"").trim();
@@ -141,7 +141,7 @@ button:focus-visible{outline:2px solid var(--gold-2);outline-offset:2px}
 #screen{display:grid;place-items:center;background:radial-gradient(ellipse at 50% 30%,rgba(10,16,13,.35),rgba(7,10,9,.9) 75%)}
 /* T-A03 painted town rooms (src/54c_rooms.js) */
 #room{z-index:21;padding:0;overflow:hidden;background:#0b120f;opacity:0;transition:opacity .35s}#room.in{opacity:1}
-#room .rstage{position:absolute;left:50%;top:50%;width:max(var(--rw,100vw),calc(var(--rh,100vh)*1.75));aspect-ratio:1792/1024;transform:translate(-50%,-50%)}#room .rbg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#room .rstage{position:absolute;left:calc(50% + var(--rsl,0px)/2);top:50%;width:max(calc(var(--rw,100vw) - var(--rsl,0px)),calc(var(--rh,100vh)*1.75));aspect-ratio:1792/1024;transform:translate(-50%,-50%)}#room .rbg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 /* Steven 2026-12-04: a small raven on the town-bar button of the room where Hollis stands */
 #tbar .rvn{display:inline-block;width:16px;height:14px;margin-left:6px;vertical-align:-2px;background:no-repeat center/contain url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 20'%3E%3Cpath fill='%23e8b84a' d='M2 9c2-1 4-1 6 0l3-4c1-2 4-3 6-2l2 1 3 0-3 2c0 3-1 5-4 7l1 4h-2l-1-3-3 1 1 3H9l-1-4C5 13 3 11 2 9z'/%3E%3Ccircle cx='17' cy='5' r='.9' fill='%23131b18'/%3E%3C/svg%3E")}
 /* T-A03b: keepers and Hollis are painted into the rooms; .rho is Hollis's tap area (% of the painting, ROOMS[k].hol) */
@@ -159,6 +159,8 @@ button:focus-visible{outline:2px solid var(--gold-2);outline-offset:2px}
 #screen.inroom{z-index:22;background:linear-gradient(180deg,rgba(7,10,9,0) 0 22%,rgba(7,10,9,.55) 30%);align-items:end}
 #screen.inroom .sc{max-height:calc(var(--rh,100vh)*.74);overflow:auto}
 /* T-168 (Steven 2026-12-04, phone): held upright the game turns sideways, so 100vw/100vh are the phone's sides; rooms use the game's (--rw/--rh) */
+/* T-189 (Steven 2026-12-14: Hollis almost off screen in the Drowsy Gryphon): the painting starts right of the notch / status-bar side, like the town canvas */
+#room{--rsl:env(safe-area-inset-left,0px)}html.rot #room{--rsl:env(safe-area-inset-top,0px)}
 html.rot #room .rtop{padding-left:max(14px,env(safe-area-inset-top,0px));padding-right:max(14px,env(safe-area-inset-bottom,0px))}
 #screen.titlebg{background:linear-gradient(90deg,rgba(7,10,9,.10),rgba(7,10,9,.38) 50%,rgba(7,10,9,.10)),var(--titleimg) center/cover no-repeat}
 #screen.titlebg .sc{background:linear-gradient(180deg,rgba(24,34,30,.82),rgba(15,22,19,.88));max-width:440px;position:relative;left:6vw}
@@ -1226,6 +1228,8 @@ function campTrainAfterWin(){const m=G.m,K=RULES.camp;
  CAMP.train=Math.min(K.max,(CAMP.train||0)+n);
  if(dep.length)CAMP.trainCap=Math.floor(dep.reduce((a,r)=>a+r.lv,0)/dep.length);
  return n;}
+// T-194 (Steven 2026-12-14: "change the 10exp option to 1 full level"): XP that takes this hero to the next level (pool and cap still limit it)
+function trainLevelXp(r){return Math.max(0,RULES.xp.perLevel-(r.xp||0));}
 function trainRoom(r){if(!r||r.guest||!CAMP.roster.includes(r))return 0;const cap=CAMP.trainCap||0;return r.lv<cap?(cap-r.lv)*RULES.xp.perLevel-r.xp:0;}
 // give up to xp (Infinity = train to the cap) from the pool; returns {given, ups:[{lv,gains}]}
 function trainHero(r,xp){const n=Math.max(0,Math.min(xp,CAMP.train||0,trainRoom(r))),ups=[];if(!n)return {given:0,ups};
@@ -2811,7 +2815,7 @@ const W=u=>u.eq&&u.eq.w?IT[u.eq.w]:null;
 const isFlyer=u=>CLS[u.cls].mt==='fly'&&!u.grounded;   // R-117: a grounded flyer (m27 Seren) walks until healed
 const isUndead=u=>!!CLS[u.cls].undead;
 const famOf=u=>CLS[u.cls].fam;
-function place(u){u.x=u.c*TS+TS/2;u.y=u.r*TS+TS*.78;}
+function place(u){const n=u.nudge;u.x=u.c*TS+TS/2+(n?n[0]*TS:0);u.y=u.r*TS+TS*.78+(n?n[1]*TS:0);}   // T-192: a still guest may sit off its tile's centre to match the painting (m28 Tala)
 
 // R-071 (2026-11-20, T-009b): a promoted class has no base stats of its own; a generic unit of it starts from the
 // base of the class it promotes from (searched through promo lists, any depth) plus its own promotion bonus.
@@ -3793,13 +3797,13 @@ function spawnGuest(g){
  const t=unitAt(g.r,g.c)?freeNear(g.r,g.c):[g.r,g.c];if(!t)return null;
  let u;
  if(g.hero&&g.side!=='G'&&!HERO[g.hero].guest){const rec=heroBy(g.hero)||heroRec(g.hero);if(!heroBy(g.hero)){rec.guest=true;rec.tempGuest=1;G.tempRecs.push(rec);}u=mkUnit({rec,side:g.side||'B',r:t[0],c:t[1]});u.tempGuest=!heroBy(g.hero);}
- else if(g.hero){const rec=heroRec(g.hero);rec.guest=true;rec.tempGuest=1;u=mkUnit({rec,side:g.side||'G',r:t[0],c:t[1]});u.tempGuest=1;u.rec=null;}
+ else if(g.hero){const own=typeof CAMP!=='undefined'&&CAMP&&CAMP.roster?heroBy(g.hero):null,rec=own?Object.assign(JSON.parse(JSON.stringify(own)),{uid:UID++}):heroRec(g.hero);rec.guest=true;   /* T-191: a green guest who is already on the roster comes at her own level, class and gear (m27 Seren) */rec.tempGuest=1;u=mkUnit({rec,side:g.side||'G',r:t[0],c:t[1]});u.tempGuest=1;u.rec=null;}
  else u=mkUnit(Object.assign({},g,{side:g.side||'B',r:t[0],c:t[1]}));
  if(g.ai&&g.hero)u.ai=g.ai;   // mission can set a hero guest's AI (m5: Edric holds the gate)
  if(g.hero&&g.still!=null)u.still=g.still;if(g.carryable)u.carryable=1;if(g.hide)u.hidden=true;if(g.deep&&typeof applyDeepPoison==='function')applyDeepPoison(u);   // T-120 m36 Elowen (R-131, R-130)   // T-021a: a hero guest can start still (R-079; m13 Oakheart asleep)
  u.tag=g.tag||g.hero||null;if(g.cls==='civ')u.tag=g.tag||'civ';u.guest=true;
  if(g.stat){Object.assign(u.s,g.stat);u.hp=u.s.hp;}   // T-042b: mission sets a guest's stats (m18 nests, m19 envoys)
- if(g.hpf)u.hp=Math.max(1,Math.round(u.s.hp*g.hpf));if(g.spare)u.spare=g.spare;if(g.grounded){u.grounded=1;u.groundHp=u.hp;}   // R-117 (T-066): starts hurt; a grounded flyer walks until healed
+ if(g.nudge&&isStill(u)){u.nudge=g.nudge.slice();place(u);}   /* T-192 */if(g.hpf)u.hp=Math.max(1,Math.round(u.s.hp*g.hpf));if(g.spare)u.spare=g.spare;if(g.grounded){u.grounded=1;u.groundHp=u.hp;if(g.grounded==='free'){u.groundLock=1;if(g.foot)u.lookKey=g.foot;}}   /* T-196: grounded:'free' = walks until a free spot (m27 cages) gives her mount back; foot = her on-foot body */   // R-117 (T-066): starts hurt; a grounded flyer walks until healed
  if(g.hero&&u.side==='G'&&!g.ai&&((G.m.lose||{}).protect||[]).includes(g.hero))u.ai='hold';   // T-042b: a protected green guest holds near the squad
  G.units.push(u);return u;
 }
@@ -3811,7 +3815,7 @@ function loseTiles(){const L=G&&G.m&&G.m.lose;if(!L)return [];return L.tiles||(L
    scratched the first time its HP is seen lower than before (a heal can't hide a hit, a wounded start isn't a scratch). */
 function trackHp(){if(!G||!G.units)return;const W=((G.m&&G.m.onWin)||[]).filter(o=>o.unhurt).map(o=>o.unhurt);G.hpSeen=G.hpSeen||{};G.scratched=G.scratched||{};
  for(const u of G.units){if(u.dead||u.gone)continue;
-  if(u.grounded){if(u.hp>u.groundHp){u.grounded=0;ftext(u.x,u.y-62,'Can fly again!','#bff59e',true);logm(`${u.name} is healed enough to fly again.`,'B');}else u.groundHp=u.hp;}
+  if(u.grounded&&!u.groundLock){if(u.hp>u.groundHp){u.grounded=0;ftext(u.x,u.y-62,'Can fly again!','#bff59e',true);logm(`${u.name} is healed enough to fly again.`,'B');}else u.groundHp=u.hp;}
   for(const k of W)if(u.hero===k||u.tag===k){if(G.hpSeen[k]!=null&&u.hp<G.hpSeen[k])G.scratched[k]=1;G.hpSeen[k]=u.hp;}}}
 /* R-118..R-120 (T-067..T-069): mission rewards on a win, data `onWin:[...]`: {learn:{hero,sk}} teaches a hero a skill,
    {promote:{hero,to}} a story promotion (through the class it comes from if needed), {set:flag} sets a story flag, only if
@@ -3882,11 +3886,11 @@ function stoneFx(u,S){const N=(G.m.stones||[]).length;
  else if(!S.same){sfx('tick');ftext(u.x,u.y-62,'Stone '+S.n+' of '+N,'#ffe9b0',true);logm(`${u.name} reads haiku stone ${S.n} of ${N}.`,'B');}}
 // R-111: mission free:[{at,flag,msg}]: a player unit ending its turn next to the spot frees it once (sets the story flag)
 function freeHere(u){const F=G.m&&G.m.free;if(!F||!u||u.side!=='B'||u.dead||u.gone)return null;G.freed=G.freed||{};
- for(let i=0;i<F.length;i++){if(G.freed[i])continue;const [r,c]=F[i].at;if(dist(u.r,u.c,r,c)!==1)continue;G.freed[i]=1;if(F[i].flag)CAMP.flags[F[i].flag]=1;return {i,f:F[i]};}
+ for(let i=0;i<F.length;i++){if(G.freed[i])continue;const [r,c]=F[i].at,d=dist(u.r,u.c,r,c);if(d<(F[i].near?0:1)||d>(F[i].near||1))continue;   /* T-191: near:N = within N tiles (m27 cages: 2) */G.freed[i]=1;if(F[i].flag)CAMP.flags[F[i].flag]=1;let mount=null;if(F[i].unground){mount=G.units.find(x=>!x.dead&&!x.gone&&(x.hero===F[i].unground||x.tag===F[i].unground)&&x.grounded)||null;if(mount){mount.grounded=0;mount.groundLock=0;mount.lookKey=null;}}return {i,f:F[i],mount};}   /* T-196: unground = that unit gets its mount back */
  return null;}
 // R-141 Overdrive: the skill itself is free (od 2 -> 1), and the first action after it gives one more move and action (od 1 -> 0)
 function odRefresh(u){if(!u.od||u.dead)return false;const free=u.od===2;u.od--;u.done=false;if(!free){u.moved=false;u.movedTiles=0;}return true;}
-function finish(u){u.done=true;let commit=openChestHere(u);if(catCheck(u))commit=true;{const LV=pullLever(u);if(LV){commit=true;leverFx(u,LV);}}{const S=stoneStep(u);if(S){commit=true;try{stoneFx(u,S);}catch(e){}}}{const D=openDoors(u);if(D.length){commit=true;try{sfx('chest');ftext(u.x,u.y-62,D.length>1?'Doors open':'Door opens','#ffe9b0',true);logm(`${u.name} opens ${D.length>1?D.length+' locked doors':'a locked door'}.`,'B');if(typeof bakeTerrain==='function')bakeTerrain();}catch(e){}}}   /* R-109 */{const FR=freeHere(u);if(FR){commit=true;try{sfx('rank');const [fr,fc]=FR.f.at;ring(fc*TS+24,fr*TS+38,'#ffe9b0');ftext(u.x,u.y-62,'Freed!','#ffe9b0',true);logm(FR.f.msg||`${u.name} sets them free.`,'B');}catch(e){}}}   /* R-111 */odRefresh(u);if(commit)G.undo=[];clearSel();G.inspect=null;ui();showLevelUps();if(G.m&&G.m.win&&G.m.win.at)checkEnd();}   /* R-115 */
+function finish(u){u.done=true;let commit=openChestHere(u);if(catCheck(u))commit=true;{const LV=pullLever(u);if(LV){commit=true;leverFx(u,LV);}}{const S=stoneStep(u);if(S){commit=true;try{stoneFx(u,S);}catch(e){}}}{const D=openDoors(u);if(D.length){commit=true;try{sfx('chest');ftext(u.x,u.y-62,D.length>1?'Doors open':'Door opens','#ffe9b0',true);logm(`${u.name} opens ${D.length>1?D.length+' locked doors':'a locked door'}.`,'B');if(typeof bakeTerrain==='function')bakeTerrain();}catch(e){}}}   /* R-109 */{const FR=freeHere(u);if(FR){commit=true;try{sfx('rank');const [fr,fc]=FR.f.at;ring(fc*TS+24,fr*TS+38,'#ffe9b0');ftext(u.x,u.y-62,'Freed!','#ffe9b0',true);logm(FR.f.msg||`${u.name} sets them free.`,'B');if(FR.mount){ring(FR.mount.x,FR.mount.y,'#bff59e');ftext(FR.mount.x,FR.mount.y-62,FR.f.mountMsg||'Mounted!','#bff59e',true);logm(FR.f.mountLog||`${FR.mount.name} is mounted again and can fly.`,'B');}}catch(e){}}}   /* R-111 */odRefresh(u);if(commit)G.undo=[];clearSel();G.inspect=null;ui();showLevelUps();if(G.m&&G.m.win&&G.m.win.at)checkEnd();}   /* R-115 */
 let bannerT=0;
 function banner(t,s,side){const b=$('#banner');$('#bTitle').textContent=t;$('#bSub').textContent=s;b.className=side==='R'?'R':'B';b.hidden=false;clearTimeout(bannerT);bannerT=setTimeout(()=>b.hidden=true,1500/speed);}
 async function endTurn(){
@@ -4077,6 +4081,9 @@ async function aiSide(side){
 // still bite on that turn, so "turns it still loses" = the counter on its own turn, one less on the other side's.
 const stOwn=u=>!!(typeof G!=='undefined'&&G&&G.side===u.side);
 function stTurns(u,n){const left=stOwn(u)?n:n-1;return left<=1?(stOwn(u)?'this turn':'next turn'):left+' turns';}
+// T-190 (Steven 2026-12-14: Nim and Kuro still say Hidden and look see-through when foes are on them): a hidden unit an enemy
+// can see right now (R-007: a foe next to it, or Reveal/a torch within 3) shows as Spotted and is drawn solid.
+function stealthSpotted(u){if(!u||!u.hidden||typeof visibleTo!=='function'||typeof G==='undefined'||!G||!G.units)return false;const foe=u.side==='R'?'B':'R';return visibleTo(u,foe);}
 const STATUS_DEF=[
  {k:'boss',grp:0,on:u=>!!u.boss,t:()=>'Boss',chip:0},
  {k:'frozen',grp:1,on:u=>u.frozen>0,t:u=>`Frozen: can't move (${stTurns(u,u.frozen)})`,tip:'Frozen: the ice star by the HP bar. It can\'t move.'},
@@ -4090,7 +4097,8 @@ const STATUS_DEF=[
  {k:'mov',grp:2,on:u=>!!(u.buffs&&u.buffs.mov>0),t:u=>`+${u.buffs.mov} Move (this turn)`,tip:'Extra Move: the green arrow, this turn only.'},
  {k:'defend',grp:2,on:u=>!!u.defend,t:()=>'Defending +3 DEF (until its next turn)',tip:'Defending: the blue shield.'},
  {k:'revealed',grp:3,on:u=>u.revealed>0&&!u.hidden&&has(u,'vanish'),t:u=>u.revealed>1?'Revealed: seen until its next turn ends':'Revealed: hides at its next turn if no foe is next to it',tip:'Revealed: it attacked, so foes can see it for a full round.'},   // T-077a
- {k:'hidden',grp:3,on:u=>!!u.hidden&&u.side!=='R',t:()=>'Hidden',tip:'Hidden: the violet eye. Foes can\'t see it unless next to it.'},
+ {k:'hidden',grp:3,on:u=>!!u.hidden&&u.side!=='R'&&!stealthSpotted(u),t:()=>'Hidden',tip:'Hidden: the violet eye. Foes can\'t see it unless next to it.'},
+ {k:'spotted',grp:3,on:u=>!!u.hidden&&u.side!=='R'&&stealthSpotted(u),t:()=>'Spotted: a foe next to it can see it',tip:'Spotted: a foe is next to it (or a torch or Reveal is close), so it can be seen and attacked. It hides again once clear.'},   // T-190
  {k:'carrying',grp:3,on:u=>!!u.carrying,t:()=>'Carrying someone',tip:'Carrying: the small figure by the HP bar.'},
  {k:'prize',grp:3,on:u=>!!(typeof G!=='undefined'&&G&&G.carrier===u.id),t:()=>{const w=G.m&&G.m.win;return 'Carrying '+((w&&w.first&&w.first.item)||'the prize')+': get it to the exit';},tip:'Carrying the prize: get this unit to the exit.'},   // R-109
  {k:'loot',grp:3,on:u=>!!u.loot&&u.side==='R',t:()=>'Carries loot',tip:'Loot: the gold coin. Defeat or rob it for a prize.'}];
@@ -4343,7 +4351,7 @@ function draw(now){
  for(const v of G.vines)items.push({y:v.r*TS+36,draw:(gg,t)=>drawVine(gg,v,t)});
  if(G.cat&&!G.cat.gone)items.push({y:G.cat.r*TS+34,draw:(gg,t)=>drawCat(gg,G.cat,t)});
  for(const u of G.units){if(u.carried||u.off||u.gone&&!u.dead)continue;if(u.dead&&(u.dieT||0)>=1)continue;const vis=seenByPlayer(u)||u.dead;if(!vis)continue;
-  u.ghost=u.hidden&&u.side!=='R'?1:0;items.push({y:u.y+(u.oy||0)+.01,u});}
+  u.ghost=u.hidden&&u.side!=='R'&&!stealthSpotted(u)?1:0;/* T-190 */items.push({y:u.y+(u.oy||0)+.01,u});}
  items.sort((a,b)=>a.y-b.y);
  for(const it of items){if(it.u){const fd=it.u.fade!=null&&it.u.fade<1;if(fd){g.save();g.globalAlpha=Math.max(0,it.u.fade);}{const au=!it.u.dead&&statusAura(it.u);if(au)drawAura(g,it.u,au,now);}drawUnit(g,it.u,now,{sel:G.sel===it.u.id,buff:it.u.buffs&&it.u.buffs.atk>0});if(fd)g.restore();}else it.draw(g,now);}
  if(typeof IN!=='undefined'&&IN&&IN.spk&&!IN.spk.off){const u=IN.spk,y=u.y-60+Math.sin(now/180)*2.5;g.strokeStyle='rgba(255,211,107,'+(.55+.3*Math.sin(now/200)).toFixed(2)+')';g.lineWidth=2.5;ell(g,u.x,u.y-2,17,6.5);g.stroke();g.fillStyle='#ffd36b';g.strokeStyle='#14100c';g.lineWidth=2;g.beginPath();g.moveTo(u.x-7,y-8);g.lineTo(u.x+7,y-8);g.lineTo(u.x,y);g.closePath();g.stroke();g.fill();}   // mission intro: who is speaking
@@ -4747,7 +4755,7 @@ function unitCard(u){
  const sk=u.sk.filter(k=>SK[k]).map(k=>`<span class="tag ${SK[k].kind==='active'?'sk':''}${G.skInfo===k+':'+u.id?' on':''}" data-skinfo="${k}" data-sku="${u.id}" role="button" style="cursor:pointer" title="${esc(SK[k].d)}">${esc(SK[k].n)}${SK[k].kind==='active'&&SK[k].uses<99?' '+(u.uses[k]||0):''}</span>`).join('')+(G.skInfo&&G.skInfo.endsWith(':'+u.id)&&u.sk.includes(G.skInfo.split(':')[0])?skillCard(G.skInfo.split(':')[0],u):'');   // T-075b: tap a skill to read it
  return `<div class="uc"><canvas class="por" width="128" height="128" data-u="${u.id}"></canvas><div class="ucm">
   <div class="un">${esc(u.name)}<span class="lv">Lv ${u.lv}</span></div>
-  <div class="us">${esc(cl.n)}${u.boss?' · Leader':''} · ${esc(TER[ch].n)}${td?` (${td>0?'+':''}${td} def)`:''}${u.defend?' · Defending':''}${u.hidden?' · Hidden':''}${isStill(u)?(u.still===true?' · Can’t move or act':` · Asleep: wakes on turn ${u.still}`):u.done&&!u.dead?' · done':''}</div>
+  <div class="us">${esc(cl.n)}${u.boss?' · Leader':''} · ${esc(TER[ch].n)}${td?` (${td>0?'+':''}${td} def)`:''}${u.defend?' · Defending':''}${u.hidden?(stealthSpotted(u)?' · Spotted':' · Hidden'):''}${isStill(u)?(u.still===true?' · Can’t move or act':` · Asleep: wakes on turn ${u.still}`):u.done&&!u.dead?' · done':''}</div>
   <div class="hpl"><div class="bar"><i class="${hpCls(f)}" style="width:${f*100}%"></i></div><span>${Math.max(0,u.hp)} / ${u.s.hp}</span></div>
   ${rec?`<div class="hpl"><div class="bar xp"><i style="width:${rec.xp}%"></i></div><span>XP ${rec.xp}</span></div>`:''}</div></div>
   <dl class="st">${['atk','def','mag','res','spd'].map(k=>`<div><dt>${STATN[k]}</dt><dd>${stat(u,k)+(k==='def'&&u.defend?3:0)}</dd></div>`).join('')}<div><dt>MOV</dt><dd>${movOf(u)}</dd></div></dl>
@@ -5337,7 +5345,7 @@ function openYard(){const render=()=>{const ready=CAMP.roster.filter(r=>!r.guest
  $('#ydTrain').onclick=()=>{sfx('tick');openTrain(render);};
  $('#ydDone').onclick=closePanel;};render();}
 /* ---------- camp training (R-090, T-023b 2026-12-01) ----------
-   Drill Ground -> Camp training: give pool XP (+10 or "to the cap") to any roster hero below the training level.
+   Drill Ground -> Camp training: give pool XP (+1 level, T-194, or "to the cap") to any roster hero below the training level.
    The first time a hero trains in a camp visit, Rowan shares the last mission's lesson and the hero answers
    (story/camp_training_lines.txt -> 64_train_lines.js). Rule code (trainRoom, trainHero) is in 25_units.js. */
 function trainLastMid(){const k=Object.keys(CAMP.done||{});return k.length?k[k.length-1]:null;}   // missions are won in order of insertion
@@ -5360,9 +5368,9 @@ function openTrain(back){
   show(`<div class="eyebrow">${esc(TOWNS[SCENE.key].name)}</div><h2>Camp training</h2>
   <p>Heroes who stayed in camp learn from the ones who fought. Give training XP to anyone below the training level.</p>
   <div class="row" style="gap:16px;justify-content:flex-start"><div class="gold"><span>${pool} XP</span></div><span class="muted">in the pool · Training level: ${cap?'Lv '+cap:'none yet'}</span></div>
-  <div class="list">${L.map(r=>{const room=trainRoom(r);return `<div class="li" style="cursor:default"><canvas width="96" height="96" data-rec="${r.uid}"></canvas><span class="nm">${esc(recName(r))} <span class="lv">Lv ${r.lv}</span></span><span class="ds">${!cap?'Win a mission to set the training level':!room?'Fully trained':`XP ${r.xp}/100 · ${room} XP to Lv ${cap}`}</span><span class="rt" style="display:flex;gap:6px;align-items:center">${room?`<button class="b" data-tr="${r.uid}" data-n="step" ${pool?'':'disabled'}>+${step}</button> <button class="b gold" data-tr="${r.uid}" data-n="cap" ${pool?'':'disabled'}>To cap</button>`:''}</span></div>`;}).join('')}</div>
+  <div class="list">${L.map(r=>{const room=trainRoom(r);return `<div class="li" style="cursor:default"><canvas width="96" height="96" data-rec="${r.uid}"></canvas><span class="nm">${esc(recName(r))} <span class="lv">Lv ${r.lv}</span></span><span class="ds">${!cap?'Win a mission to set the training level':!room?'Fully trained':`XP ${r.xp}/100 · ${room} XP to Lv ${cap}`}</span><span class="rt" style="display:flex;gap:6px;align-items:center">${room?`<button class="b" data-tr="${r.uid}" data-n="lv" ${pool?'':'disabled'}>+1 Lv</button> <button class="b gold" data-tr="${r.uid}" data-n="cap" ${pool?'':'disabled'}>To cap</button>`:''}</span></div>`;}).join('')}</div>
   <div class="row"><button class="b gold" id="trBack">Done</button></div>`,true);miniPortraits();
-  for(const b of scr.querySelectorAll('button[data-tr]'))b.onclick=()=>trainTap(recBy(+b.dataset.tr),b.dataset.n==='cap'?Infinity:step,render);
+  for(const b of scr.querySelectorAll('button[data-tr]'))b.onclick=()=>trainTap(recBy(+b.dataset.tr),b.dataset.n==='cap'?Infinity:trainLevelXp(recBy(+b.dataset.tr)),render);   // T-194
   $('#trBack').onclick=()=>{sfx('tick');trainMark();back();};};
  render();}
 async function trainTap(r,n,back){if(!r||!(CAMP.train>0)||!trainRoom(r))return;sfx('tick');
@@ -5384,6 +5392,8 @@ function trainResult(r,xp0,t,back){const g={};for(const u of t.ups)for(const k i
 /* ---------- tavern ---------- */
 // owner 2026-11-24: a tap no longer hires. It opens the sellsword's sheet (stats, growth, skills, gear) with a Hire button.
 // Sellswords can be dismissed (here or in the Barracks): they go back to the tavern with their level and can be rehired at full price.
+// T-193 (Steven 2026-12-14: sellswords should scale with the party's average level): one under the roster's average, no cap (was 8)
+function tavernLevel(roster){const L=(roster||[]).filter(r=>!r.guest);if(!L.length)return 1;return Math.max(1,Math.round(L.reduce((s,r)=>s+r.lv,0)/L.length)-1);}
 const hireCost=(cls,lv)=>200+lv*60+(cls==='rider'?100:0);
 function sellswordSheet(r,cost,btns,back){const c=CLS[r.cls],g=growth(r),sk=[...new Set([...(c.sk||[]),...r.sk])].filter(k=>SK[k]),rg=c.rng||[1,1];
  show(`<div class="eyebrow">Sellsword</div><div class="avtop" style="gap:12px"><canvas class="avface" width="160" height="160" id="ssPor"></canvas>
@@ -5399,7 +5409,7 @@ function dismissSellsword(r,done,back){const cost=hireCost(r.cls,r.lv);
   <div class="row"><button class="b" id="dsNo">Keep</button><button class="b gold" id="dsYes">Dismiss</button></div>`,true);
  $('#dsNo').onclick=()=>{sfx('tick');back();};
  $('#dsYes').onclick=()=>{for(const s of ['w','a','x'])if(r.eq[s]){BAG.add(r.eq[s]);r.eq[s]=null;}CAMP.roster=CAMP.roster.filter(x=>x!==r);(CAMP.pool=CAMP.pool||[]).push(r);sfx('tick');toast(`${r.name} heads back to the tavern.`);saveCamp();done();};}
-function openTavern(){const avg=Math.max(1,Math.round(CAMP.roster.reduce((s,r)=>s+r.lv,0)/CAMP.roster.length)-1);const lv=clamp(avg,1,8);
+function openTavern(){const lv=tavernLevel(CAMP.roster);
  const offers=['swordsman','spearman','archer','rider','apprentice','acolyte','scout'].map((cls,i)=>({cls,lv,cost:hireCost(cls,lv),name:GENERIC_NAMES[(CAMP.mi*3+i*5)%GENERIC_NAMES.length]}));
  const rumor=RUMORS[(CAMP.mi*5+Object.keys(CAMP.done).length)%RUMORS.length];
  const recOf=o=>o.rec||(o.rec=genericRec(o.cls,o.lv,o.name));
@@ -6042,6 +6052,7 @@ function civLook(u){if(!u||u.cls!=='civ'||u.hero||typeof CIV_LOOKS==='undefined'
  k='boss_'+k;if(!SPR[k])return null;u._lk=k;return k;}
 function spriteFor(u){
  if(!u)return null;
+ if(u.lookKey&&SPR[u.lookKey]&&imgOK(SPR[u.lookKey].map))return SPR[u.lookKey];   // T-196: a mission look (m27 Seren on foot)
  if(u.hero){const lk=heroLook(u);if(lk)return SPR[lk];const h=SPR['hero_'+u.hero];if(h&&h.cls===u.cls&&imgOK(h.map))return h;
   const p=SPR['hero_'+u.hero+'_'+u.cls];if(p&&imgOK(p.map))return p;
   const k=typeof t3Back==='function'&&t3Back(u,true);if(k)return SPR[k];}   // promoted: the hero's own art for that class; T-100: tier 3 without it -> the hero's tier-2 form
@@ -6189,7 +6200,7 @@ function animFetch(k){if(ANIM_RAW[k]||(SPR[k]&&SPR[k].anim))return Promise.resol
  const r={};r.p=new Promise(res=>{r.res=res;const el=document.createElement('script');el.src='anim/'+k+'.js';
   el.onerror=()=>{delete ANIM_REQ[k];res();};document.head.appendChild(el);});ANIM_REQ[k]=r;return r.p;}
 // animKeyOf: T-100 tier-3 fallback via t3Back (one line on purpose: art tests cut it out line by line)
-function animKeyOf(u){if(!u)return null;if(u.hero){const lk=typeof heroLook==='function'&&heroLook(u);if(lk)return lk;const h=SPR['hero_'+u.hero];if(h&&h.cls===u.cls)return 'hero_'+u.hero;if(SPR['hero_'+u.hero+'_'+u.cls])return 'hero_'+u.hero+'_'+u.cls;const k=typeof t3Back==='function'&&t3Back(u,true);if(k)return k;}{const ck=typeof civLook==='function'&&civLook(u);if(ck)return ck;}if(u.tag&&(u.side!=='B'||u.cls==='civ')){const b=SPR[bossKey(u.tag)];if(b&&b.cls===u.cls)return bossKey(u.tag);}const c=CLS[u.cls];if(!SPR['cls_'+u.cls]&&!(c&&c.spr)){const k=typeof t3Back==='function'&&t3Back(u,false);if(k)return k;}return 'cls_'+(c&&c.spr&&!SPR['cls_'+u.cls]?c.spr:u.cls);}
+function animKeyOf(u){if(!u)return null;if(u.lookKey&&SPR[u.lookKey])return u.lookKey;   /* T-196 */if(u.hero){const lk=typeof heroLook==='function'&&heroLook(u);if(lk)return lk;const h=SPR['hero_'+u.hero];if(h&&h.cls===u.cls)return 'hero_'+u.hero;if(SPR['hero_'+u.hero+'_'+u.cls])return 'hero_'+u.hero+'_'+u.cls;const k=typeof t3Back==='function'&&t3Back(u,true);if(k)return k;}{const ck=typeof civLook==='function'&&civLook(u);if(ck)return ck;}if(u.tag&&(u.side!=='B'||u.cls==='civ')){const b=SPR[bossKey(u.tag)];if(b&&b.cls===u.cls)return bossKey(u.tag);}const c=CLS[u.cls];if(!SPR['cls_'+u.cls]&&!(c&&c.spr)){const k=typeof t3Back==='function'&&t3Back(u,false);if(k)return k;}return 'cls_'+(c&&c.spr&&!SPR['cls_'+u.cls]?c.spr:u.cls);}
 function animNeed(){const ks=new Set();if(typeof G==='undefined'||!G)return [];
  for(const u of G.units||[]){const k=animKeyOf(u);if(k)ks.add(k);}
  let txt='';try{txt=JSON.stringify(G.m||{});}catch(e){}
@@ -9766,8 +9777,8 @@ ACT3.push({
 ACT3.push({
  id:'m27',num:'27',name:"Seren Falls",act:3,style:'plains',
  brief:"Skyreach’s sky-bridges. Wyvern riders brought Seren down and are looting the eyries. Her gryphons sit caged on the far west ledge.",
- obj:"Rout the wyvern riders. Seren must live. On turn 4 the loot carriers run east, and the gryphon cages are far west: there is time for one.",
- free:[{at:[0,2],flag:'gryphonsfree',msg:'The gryphons burst out of their cages.',tip:'Gryphon cages. End a unit’s turn next to them to set the gryphons free.'}],
+ obj:"Rout the wyvern riders. Seren must live. On turn 4 the loot carriers run east, and the gryphon cages (Seren’s Gale among them) are far west: there is time for one.",
+ free:[{at:[2,2],near:2,flag:'gryphonsfree',unground:'seren',mountMsg:'Gale is back!',mountLog:'Gale bursts from her cage and flies to Seren. Seren can fly again.',msg:'The gryphons burst out of their cages.',tip:'Gryphon cages. End a unit’s turn here, by the cages, to set the gryphons free.'}],   // T-191: the painted cages; any tile within 2 counts
  map:[
   'V...VVVVVVVVVVVVVV...V',
   'V.o.BBBBVVVVVVBBBB.o.V',
@@ -9786,12 +9797,12 @@ ACT3.push({
  deploy:[[9,10],[9,11],[9,12],[10,10],[10,11],[10,12],[9,9],[9,13]],
  forced:["rowan"],
  guests:[
-  {hero:'seren',r:5,c:10,side:'G',hpf:0.3333333333333333,grounded:1,spare:4}
+  {hero:'seren',r:5,c:10,side:'G',hpf:0.3333333333333333,grounded:'free',foot:'hero_seren_foot',spare:4}
  ],
  enemies:[
   ['wyvernrider',16,0,20,{pal:'R',ai:'guard',name:'Wyvern Captain',tag:'cap',loot:{item:'boots'},gold:250}],
-  ['wyvernrider',15,1,16,{pal:'R',ai:'aggr',tag:'rider',loot:{gold:300}}],
-  ['wyvernrider',15,5,6,{pal:'R',ai:'aggr',tag:'rider',loot:{gold:300}}],
+  ['wyvernrider',15,1,18,{pal:'R',ai:'guard',tag:'rider',loot:{gold:300}}],
+  ['wyvernrider',15,2,20,{pal:'R',ai:'guard',tag:'rider',loot:{gold:300}}],   // T-191: the loot carriers stay on the loot ledge (far north-east) until turn 4
   ['wyvernrider',15,6,15,{pal:'R',ai:'aggr'}],
   ['wyvern',14,0,5,{pal:'R',ai:'aggr'}],
   ['wyvern',14,0,16,{pal:'R',ai:'aggr'}],
@@ -9806,10 +9817,10 @@ ACT3.push({
  lose:{protect:['seren']},
  events:[
   {when:{start:1},scene:[
-   {w:'narr',x:'Seren is down to a third of her strength. She cannot fly until someone heals her.'},
+   {w:'narr',x:'Seren is down to a third of her strength, and on foot: her gryphon Gale is caged with the others on the west ledge.'},
    {w:'narr',x:'The riders are holding her for ransom. On turn 4 they stop waiting.'},
    {w:'narr',x:'On turn 4 the riders carrying the loot will run for the east ledge. The gryphon cages are far to the west.'},
-   {w:'narr',x:'There may be time for one or the other. Free the gryphons by ending a turn beside their cages.'}
+   {w:'narr',x:'There may be time for one or the other. Free the gryphons by ending a turn by their cages, top left, and Gale will come back to Seren.'}
   ]},
   {when:{turn:3},scene:[
   ],spawn:[['wyvern',14,0,9,{pal:'R',ai:'aggr'}],['wyvern',14,0,12,{pal:'R',ai:'aggr'}]]},
@@ -9930,7 +9941,7 @@ ACT3.push({
   {cls:'civ',lv:1,name:'Bone Anchor',r:5,c:17,side:'R',tag:'anchor',still:true,boss:1,stat:{hp:30,def:6,res:6}},
   {cls:'civ',lv:1,name:'Bone Anchor',r:10,c:10,side:'R',tag:'anchor',still:true,boss:1,stat:{hp:30,def:6,res:6}},
   {cls:'civ',lv:1,name:'Bone Anchor',r:10,c:17,side:'R',tag:'anchor',still:true,boss:1,stat:{hp:30,def:6,res:6}},
-  {cls:'wyrm',lv:16,name:'Tala',r:7,c:13,side:'G',tag:'tala',still:true,stat:{hp:99,def:30,res:30}}
+  {cls:'wyrm',lv:16,name:'Tala',r:7,c:13,side:'G',tag:'tala',still:true,stat:{hp:99,def:30,res:30},nudge:[0.5,0.25]}
  ],
  enemies:[
   ['regentmarshal',16,8,14,{pal:'R',ai:'guard',name:'Regent Marshal',tag:'marshal',gold:300}],
@@ -9995,8 +10006,8 @@ ACT3.push({
 ACT3.push({
  id:'m29',num:'29',name:"Gorm’s Homecoming",act:3,style:'plains',
  brief:"The Ashfang clan circle. Grull’s champion waits in the fight-ring, and the clans have come to see if Gorm is still one of them.",
- obj:"Gorm defeats Grull’s champion in the ring (only Gorm can harm him). Rowan and Gorm must live.",
- duel:{tiles:[[4,8],[4,9],[4,10],[4,11],[4,12],[4,13],[5,8],[5,9],[5,10],[5,11],[5,12],[5,13],[6,8],[6,9],[6,10],[6,11],[6,12],[6,13],[7,10],[7,11]],who:['gorm'],boss:'champion'},
+ obj:"Gorm defeats Grull’s champion in the ring (only Gorm can harm him). If the champion starts losing, Grull’s bodyguards rush the ring gate: hold it. Rowan and Gorm must live.",
+ duel:{tiles:[[4,8],[4,9],[4,10],[4,11],[4,12],[4,13],[5,8],[5,9],[5,10],[5,11],[5,12],[5,13],[6,8],[6,9],[6,10],[6,11],[6,12],[6,13]],who:['gorm','bodyguard'],boss:'champion'},   // T-195: the gate (7,10)-(7,11) is outside the ring, so the party can hold it
  map:[
   'MMMMMMMMMMMMMMMMMMMMMM',
   'MMM.H...LL....LL...HMM',
@@ -10012,17 +10023,11 @@ ACT3.push({
   'MMM.H......=.......HMM',
   'MMMMMMMMMM==MMMMMMMMMM'
  ],
- deploy:[[10,10],[5,9],[10,12],[11,10]],
+ deploy:[[10,10],[5,9],[10,12],[11,10],[10,11],[11,11]],
  forced:["rowan","gorm"],
  guests:[],
  enemies:[
-  ['ogrechampion',17,5,12,{pal:'gob',ai:'guard',boss:1,name:'Grull’s Champion',tag:'champion',gold:400}],
-  ['goblinarcher',15,1,4,{pal:'gob',ai:'guard',name:'Saboteur'}],
-  ['goblinarcher',15,1,19,{pal:'gob',ai:'guard',name:'Saboteur'}],
-  ['goblinarcher',15,2,4,{pal:'gob',ai:'guard',name:'Saboteur'}],
-  ['goblinarcher',15,2,18,{pal:'gob',ai:'guard',name:'Saboteur'}],
-  ['goblin',15,2,2,{pal:'gob',ai:'aggr'}],
-  ['goblin',15,2,19,{pal:'gob',ai:'aggr'}]
+  ['ogrechampion',17,5,12,{pal:'gob',ai:'guard',boss:1,name:'Grull’s Champion',tag:'champion',gold:400}]
  ],
  chests:[
   {r:2,c:6,kind:'wood',loot:{item:'ogrehide'}},
@@ -10032,11 +10037,15 @@ ACT3.push({
  lose:{protect:['gorm']},
  events:[
   {when:{start:1},scene:[
-   {w:'narr',x:'Only Gorm and the champion may stand in the ring. Goblin saboteurs on the cliffs will shoot into it. Stop them.'},
+   {w:'narr',x:'Only Gorm and the champion may stand in the ring. The clans are watching, and so are Grull’s bodyguards in the tents.'},
+   {w:'narr',x:'If the champion starts to lose, his bodyguards will rush the ring gate. Hold it. Only Gorm may fight inside.'},
    {w:'narr',x:'If Gorm wins without a scratch, the clans will remember it.'}
   ]},
-  {when:{turn:3},scene:[
-  ],spawn:[['goblinarcher',15,1,3,{pal:'gob',ai:'guard',name:'Saboteur'}],['goblinarcher',15,1,18,{pal:'gob',ai:'guard',name:'Saboteur'}],['goblin',15,10,2,{pal:'gob',ai:'aggr'}],['goblin',15,10,19,{pal:'gob',ai:'aggr'}]]},
+  {when:{hp:{tag:'champion',below:0.5}},scene:[
+   {w:'champion',x:'Grull! Your dogs! Now!'},
+   {w:'elder',x:'Grull’s own guard, in a clan ring? The clans will remember this too.'},
+   {w:'narr',x:'Grull’s bodyguards burst out of the tents and run for the ring gate. Hold the gate!'}
+  ],spawn:[['ogre',16,5,3,{pal:'gob',ai:'aggr',name:'Grull’s Bodyguard',tag:'bodyguard'}],['ogre',16,6,3,{pal:'gob',ai:'aggr',name:'Grull’s Bodyguard',tag:'bodyguard'}],['ogre',16,5,18,{pal:'gob',ai:'aggr',name:'Grull’s Bodyguard',tag:'bodyguard'}],['ogre',16,6,18,{pal:'gob',ai:'aggr',name:'Grull’s Bodyguard',tag:'bodyguard'}]]},
   {when:{dead:'champion'},scene:[
    {w:'champion',x:'The little slave... hits like a mountain...'}
   ]}
@@ -12939,7 +12948,7 @@ function graveNote(r,c){if(tile(r,c)!=='g'||!G.m||!G.m.graves)return '';const ts
  const H=G.m.hollow?' On this Hollow field, a guest who falls rises for the enemy next turn.':'';
  if(!ts.length)return H.trim();ts.sort((a,b)=>a-b);return `The dead rise here at the start of the enemy's turn ${ts.join(', ')}${ts[0]===G.turn?' (this turn)':''}, unless someone stands on the grave.`+H;}
 // R-111: a spot the party can free by ending a turn beside it
-function freeNote(r,c){const F=G.m&&G.m.free;if(!F)return '';const i=F.findIndex(f=>f.at[0]===r&&f.at[1]===c);if(i<0)return '';
+function freeNote(r,c){const F=G.m&&G.m.free;if(!F)return '';const i=F.findIndex(f=>f.at[0]===r&&f.at[1]===c||f.near>1&&dist(f.at[0],f.at[1],r,c)<=f.near&&tcost('foot',tile(r,c))<99);/* T-191: every tile that counts shows the tip */if(i<0)return '';
  return G.freed&&G.freed[i]?'Freed.':(F[i].tip||'End a unit\'s turn next to this to set it free.');}
 // R-081/R-114: a tile an enemy must not reach
 function loseNote(r,c){if(!G.m||!G.m.lose||typeof loseTiles!=='function')return '';return loseTiles().some(t=>t[0]===r&&t[1]===c)?'If an enemy stands here, the battle is lost.':'';}
@@ -13009,7 +13018,7 @@ requestAnimationFrame(frame);
 // in all) and counted from its start; only a file that fails 3 times loads the old way, and is still counted when it lands.
 // A "Still downloading… N s" line ticks every second so the screen never looks frozen, even when Safari hands a file over in
 // one lump (the art comes in ~2 MB pieces, so the MB line still climbs in steps).
-var ecLoadF=[["art1.js", 1949577], ["art2.js", 1860409], ["art3.js", 1968551], ["art4.js", 1990365], ["art5.js", 1966879], ["art6.js", 1958134], ["art7.js", 1943728], ["art8.js", 1983039], ["art9.js", 1196048], ["art10.js", 1506233], ["art11.js", 1851680], ["art12.js", 517418], ["art13.js", 1960618], ["art14.js", 1540545], ["art15.js", 528973], ["art16.js", 1775596], ["art17.js", 1230692]],ecLoadT=0,ecLoadB=0,ecLoadGo=0,ecLoadU={},ecLoadS=0,ecLoadI=0,ecLoadBusy=1;
+var ecLoadF=[["art1.js", 1949577], ["art2.js", 1860409], ["art3.js", 1968551], ["art4.js", 1989661], ["art5.js", 1966879], ["art6.js", 1958134], ["art7.js", 1943728], ["art8.js", 1983039], ["art9.js", 1254396], ["art10.js", 1506233], ["art11.js", 1851680], ["art12.js", 517418], ["art13.js", 1960618], ["art14.js", 1540545], ["art15.js", 528973], ["art16.js", 1775596], ["art17.js", 1230692]],ecLoadT=0,ecLoadB=0,ecLoadGo=0,ecLoadU={},ecLoadS=0,ecLoadI=0,ecLoadBusy=1;
 for(var ecI=0;ecI<ecLoadF.length;ecI++)ecLoadT+=ecLoadF[ecI][1];
 function ecMB(b){return (b/1048576).toFixed(1);}
 function ecLoadShow(){if(!ecLoadBusy)return;var p=Math.max(0,Math.min(100,Math.floor(100*ecLoadB/Math.max(1,ecLoadT))));
