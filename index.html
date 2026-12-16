@@ -12,7 +12,7 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
 <script>
-window.EC_VERSION="cb8d7887cd";window.EC_BUILT="Dec 15, 12:30 am";
+window.EC_VERSION="615d00f1d7";window.EC_BUILT="Dec 15, 9:08 am";
 if("serviceWorker" in navigator){addEventListener("ecready",function(){navigator.serviceWorker.register("sw.js").catch(function(){})})}
 (function(){var shown=false;function check(){if(shown||!navigator.onLine)return;
 fetch("version.txt?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(v){v=(v||"").trim();
@@ -3803,7 +3803,7 @@ function spawnGuest(g){
  if(g.hero&&g.still!=null)u.still=g.still;if(g.carryable)u.carryable=1;if(g.hide)u.hidden=true;if(g.deep&&typeof applyDeepPoison==='function')applyDeepPoison(u);   // T-120 m36 Elowen (R-131, R-130)   // T-021a: a hero guest can start still (R-079; m13 Oakheart asleep)
  u.tag=g.tag||g.hero||null;if(g.cls==='civ')u.tag=g.tag||'civ';u.guest=true;
  if(g.stat){Object.assign(u.s,g.stat);u.hp=u.s.hp;}   // T-042b: mission sets a guest's stats (m18 nests, m19 envoys)
- if(g.nudge&&isStill(u)){u.nudge=g.nudge.slice();place(u);}   /* T-192 */if(g.hpf)u.hp=Math.max(1,Math.round(u.s.hp*g.hpf));if(g.spare)u.spare=g.spare;if(g.grounded){u.grounded=1;u.groundHp=u.hp;if(g.grounded==='free'){u.groundLock=1;if(g.foot)u.lookKey=g.foot;}}   /* T-196: grounded:'free' = walks until a free spot (m27 cages) gives her mount back; foot = her on-foot body */   // R-117 (T-066): starts hurt; a grounded flyer walks until healed
+ if(g.nudge&&isStill(u)){u.nudge=g.nudge.slice();place(u);}   /* T-192 */if(g.footLv)footDown(u,g.footLv,(heroBy(g.hero)||HERO[g.hero]||{}).gb);   /* T-198 R-187 */if(g.hpf)u.hp=Math.max(1,Math.round(u.s.hp*g.hpf));if(g.spare)u.spare=g.spare;if(g.grounded){u.grounded=1;u.groundHp=u.hp;if(g.grounded==='free'){u.groundLock=1;if(g.foot)u.lookKey=g.foot;}}   /* T-196: grounded:'free' = walks until a free spot (m27 cages) gives her mount back; foot = her on-foot body */   // R-117 (T-066): starts hurt; a grounded flyer walks until healed
  if(g.hero&&u.side==='G'&&!g.ai&&((G.m.lose||{}).protect||[]).includes(g.hero))u.ai='hold';   // T-042b: a protected green guest holds near the squad
  G.units.push(u);return u;
 }
@@ -3884,13 +3884,27 @@ function stoneFx(u,S){const N=(G.m.stones||[]).length;
  if(S.done){sfx('rank');ftext(u.x,u.y-62,'The stones answer','#ffe9b0',true);for(const c of S.chests){parts(c.c*TS+24,c.r*TS+26,16,['#ffe9b0','#ffd36b','#fff'],{spd:60,grav:-40,life:900});}logm('The last haiku stone hums. Something hidden is revealed.','B');}
  else if(S.reset){sfx('tick');ftext(u.x,u.y-62,S.n?'Stone 1 of '+N:'The stones fall silent','#c9c3b5',true);logm(S.n?'The order starts again from the first stone.':'Wrong stone: the order starts again.','B');}
  else if(!S.same){sfx('tick');ftext(u.x,u.y-62,'Stone '+S.n+' of '+N,'#ffe9b0',true);logm(`${u.name} reads haiku stone ${S.n} of ${N}.`,'B');}}
+// R-187 (T-198): a guest with footLv:n is n levels lower while on foot: level and the stats those levels gave (class growth
+// plus the hero's own); footUp gives them back (and the health they gave) when her mount returns
+function footDown(u,n,gb){const c=CLS[u.cls],d={};STATS.forEach((k,i)=>{const v=Math.round((c.g[i]+(gb?gb[i]:0))*n/100),t=Math.min(v,(u.s[k]||0)-1);if(t>0){d[k]=t;u.s[k]-=t;}});
+ u.lv=Math.max(1,u.lv-n);u.footLv={n,d};u.hp=Math.min(u.hp,u.s.hp);}
+function footUp(u){const F=u.footLv;if(!F)return false;u.lv+=F.n;for(const k in F.d)u.s[k]+=F.d[k];u.hp=Math.min(u.s.hp,u.hp+(F.d.hp||0));u.footLv=null;return true;}
+// R-188 (T-198, Steven 2026-12-15): the freed mount flies from the cages to her rider (painted fx_gale_fly_0..3), then she is
+// mounted again. While it flies she keeps her on-foot look. No painting loaded: no flight, just the ring (no code-drawn gryphon).
+async function galeFx(FR){const m=FR.mount,[fr,fc]=FR.f.at,wasBusy=G.busy;
+ const say=()=>{ring(m.x,m.y,'#bff59e');ftext(m.x,m.y-62,FR.f.mountMsg||'Mounted!','#bff59e',true);if(FR.f.lvMsg!==false&&m.lv)setTimeout(()=>ftext(m.x,m.y-80,'Lv '+m.lv,'#ffe9b0',true),450/speed);logm(FR.f.mountLog||`${m.name} is mounted again and can fly.`,'B');};
+ if(typeof fxImg!=='function'||![0,1,2,3].every(i=>fxImg('fx_gale_fly_'+i))){say();return;}
+ G.busy=true;const keep=m.lookKey;m.lookKey=m.footWas||null;const life=1500/speed*(RM?.35:1);   /* FX ages in real time, wait() in game speed */
+ FX.push({k:'gale',x:fc*TS+24,y:fr*TS+10,x1:m.x,y1:m.y-30,w:TS*1.9,age:0,life});sfx('rank');
+ await wait(1500);m.lookKey=keep;for(let i=0;i<3;i++)parts(m.x,m.y-26,6,['#ffd98a','#fff3c8','#e8a44a'],{spd:70,grav:30,life:700});say();
+ G.busy=wasBusy;ui();}
 // R-111: mission free:[{at,flag,msg}]: a player unit ending its turn next to the spot frees it once (sets the story flag)
 function freeHere(u){const F=G.m&&G.m.free;if(!F||!u||u.side!=='B'||u.dead||u.gone)return null;G.freed=G.freed||{};
- for(let i=0;i<F.length;i++){if(G.freed[i])continue;const [r,c]=F[i].at,d=dist(u.r,u.c,r,c);if(d<(F[i].near?0:1)||d>(F[i].near||1))continue;   /* T-191: near:N = within N tiles (m27 cages: 2) */G.freed[i]=1;if(F[i].flag)CAMP.flags[F[i].flag]=1;let mount=null;if(F[i].unground){mount=G.units.find(x=>!x.dead&&!x.gone&&(x.hero===F[i].unground||x.tag===F[i].unground)&&x.grounded)||null;if(mount){mount.grounded=0;mount.groundLock=0;mount.lookKey=null;}}return {i,f:F[i],mount};}   /* T-196: unground = that unit gets its mount back */
+ for(let i=0;i<F.length;i++){if(G.freed[i])continue;const [r,c]=F[i].at,d=dist(u.r,u.c,r,c);if(d<(F[i].near?0:1)||d>(F[i].near||1))continue;   /* T-191: near:N = within N tiles (m27 cages: 2) */G.freed[i]=1;if(F[i].flag)CAMP.flags[F[i].flag]=1;let mount=null;if(F[i].unground){mount=G.units.find(x=>!x.dead&&!x.gone&&(x.hero===F[i].unground||x.tag===F[i].unground)&&x.grounded)||null;if(mount){mount.footWas=mount.lookKey;mount.grounded=0;mount.groundLock=0;mount.lookKey=null;footUp(mount);}}return {i,f:F[i],mount};}   /* T-198: footUp = her 3 levels back (R-187) */   /* T-196: unground = that unit gets its mount back */
  return null;}
 // R-141 Overdrive: the skill itself is free (od 2 -> 1), and the first action after it gives one more move and action (od 1 -> 0)
 function odRefresh(u){if(!u.od||u.dead)return false;const free=u.od===2;u.od--;u.done=false;if(!free){u.moved=false;u.movedTiles=0;}return true;}
-function finish(u){u.done=true;let commit=openChestHere(u);if(catCheck(u))commit=true;{const LV=pullLever(u);if(LV){commit=true;leverFx(u,LV);}}{const S=stoneStep(u);if(S){commit=true;try{stoneFx(u,S);}catch(e){}}}{const D=openDoors(u);if(D.length){commit=true;try{sfx('chest');ftext(u.x,u.y-62,D.length>1?'Doors open':'Door opens','#ffe9b0',true);logm(`${u.name} opens ${D.length>1?D.length+' locked doors':'a locked door'}.`,'B');if(typeof bakeTerrain==='function')bakeTerrain();}catch(e){}}}   /* R-109 */{const FR=freeHere(u);if(FR){commit=true;try{sfx('rank');const [fr,fc]=FR.f.at;ring(fc*TS+24,fr*TS+38,'#ffe9b0');ftext(u.x,u.y-62,'Freed!','#ffe9b0',true);logm(FR.f.msg||`${u.name} sets them free.`,'B');if(FR.mount){ring(FR.mount.x,FR.mount.y,'#bff59e');ftext(FR.mount.x,FR.mount.y-62,FR.f.mountMsg||'Mounted!','#bff59e',true);logm(FR.f.mountLog||`${FR.mount.name} is mounted again and can fly.`,'B');}}catch(e){}}}   /* R-111 */odRefresh(u);if(commit)G.undo=[];clearSel();G.inspect=null;ui();showLevelUps();if(G.m&&G.m.win&&G.m.win.at)checkEnd();}   /* R-115 */
+function finish(u){u.done=true;let commit=openChestHere(u);if(catCheck(u))commit=true;{const LV=pullLever(u);if(LV){commit=true;leverFx(u,LV);}}{const S=stoneStep(u);if(S){commit=true;try{stoneFx(u,S);}catch(e){}}}{const D=openDoors(u);if(D.length){commit=true;try{sfx('chest');ftext(u.x,u.y-62,D.length>1?'Doors open':'Door opens','#ffe9b0',true);logm(`${u.name} opens ${D.length>1?D.length+' locked doors':'a locked door'}.`,'B');if(typeof bakeTerrain==='function')bakeTerrain();}catch(e){}}}   /* R-109 */{const FR=freeHere(u);if(FR){commit=true;try{sfx('rank');const [fr,fc]=FR.f.at;ring(fc*TS+24,fr*TS+38,'#ffe9b0');ftext(u.x,u.y-62,'Freed!','#ffe9b0',true);logm(FR.f.msg||`${u.name} sets them free.`,'B');if(FR.mount)galeFx(FR);}catch(e){}}}   /* R-111 */odRefresh(u);if(commit)G.undo=[];clearSel();G.inspect=null;ui();showLevelUps();if(G.m&&G.m.win&&G.m.win.at)checkEnd();}   /* R-115 */
 let bannerT=0;
 function banner(t,s,side){const b=$('#banner');$('#bTitle').textContent=t;$('#bSub').textContent=s;b.className=side==='R'?'R':'B';b.hidden=false;clearTimeout(bannerT);bannerT=setTimeout(()=>b.hidden=true,1500/speed);}
 async function endTurn(){
@@ -4362,7 +4376,7 @@ function draw(now){
   else if(f.k==='slash'&&!f.c&&fxImg('fx_slash_arc')){const p=f.age/f.life,a=p<.15?p/.15:1-Math.max(0,p-.4)/.6,L=f.d===0;   // T-029b painted slash on the map
    drawFxPic(g,fxImg('fx_slash_arc'),f.x+(L?-1:1)*4*(1-p),f.y,L?Math.PI:0,34,.5,.5,L,a);}
   else if(f.k==='slash'){const p=f.age/f.life;g.strokeStyle=f.c?`rgba(255,211,107,${1-p})`:`rgba(255,255,255,${1-p})`;g.lineWidth=3.5*(1-p)+1;g.beginPath();g.arc(f.x,f.y,14+p*6,-2.4+f.d,-.6+f.d);g.stroke();}
-  else if(f.k==='boom'||f.k==='smoke'||f.k==='shock'||f.k==='pillar'||f.k==='icespike'||f.k==='vine'||f.k==='glowcast'||f.k==='flash'||f.k==='flames'){if(f.age>=0)drawFxExtra(g,f);}
+  else if(f.k==='boom'||f.k==='smoke'||f.k==='shock'||f.k==='pillar'||f.k==='icespike'||f.k==='vine'||f.k==='glowcast'||f.k==='flash'||f.k==='flames'||f.k==='gale'){if(f.age>=0)drawFxExtra(g,f);}
   else if(f.k==='ring'){const p=f.age/f.life;g.strokeStyle=f.c;g.globalAlpha=1-p;g.lineWidth=2.5;ell(g,f.x,f.y,8+p*22,3+p*8);g.stroke();g.globalAlpha=1;}
   else if(f.k==='proj'){const p=f.p||0,[x,y]=projPos(f,p),[x2,y2]=projPos(f,Math.min(1,p+.03));const a=Math.atan2(y2-y,x2-x);
    if(f.sub==='bolt'&&drawBolt(g,x,y,a,40)){}   // T-040b1 painted ballista bolt
@@ -4554,6 +4568,11 @@ function drawBoulder(g,x,y,r,spin){const n=((Math.floor(((spin||0)%1+1)%1*12))%1
 function drawBolt(g,x,y,ang,len){const im=fxImg('fx_bolt');if(!im)return false;drawFxPic(g,im,x,y,ang,len*im.height/im.width,.97,.5,false);return true;}
 // map-space effects that live in FX: boom, smoke, shock ring, light pillar, ice spikes, vines, casting glow
 function drawFxExtra(g,f){const p=Math.min(1,f.age/f.life);
+ // R-188 (T-198): Gale's fly-in, four painted wing frames (they face right; mirrored when she flies left); an arc that eases
+ // in to the rider, fading in at the cage and out as she lands under Seren
+ if(f.k==='gale'){const fr=[0,1,2,3].map(i=>fxImg('fx_gale_fly_'+i));if(!fr.every(Boolean))return;const e=p<.5?2*p*p:1-2*(1-p)*(1-p),
+   x=f.x+(f.x1-f.x)*e,y=f.y+(f.y1-f.y)*e-Math.sin(Math.PI*e)*70,im=fr[Math.floor(f.age/85)%4],s=f.w/im.width,a=p<.12?p/.12:p>.88?(1-p)/.12:1;
+   g.save();g.globalAlpha*=a;g.translate(x,y);g.scale(f.x1<f.x?-s:s,s);g.drawImage(im,-im.width/2,-im.height/2);g.restore();return;}
  // T-029a: a painted burst on the map (f.pic = FX_DATA name). f.pico = painted only (nothing drawn if the picture isn't
  // loaded, as before T-029a); f.flat = ground blast, no spin, anchored at its base.
  // T-040a: a 'still' painted piece: fixed height h, anchor (ax,ay), angle ang, optional travel to (x1,y1); fades in/out
@@ -9778,7 +9797,7 @@ ACT3.push({
  id:'m27',num:'27',name:"Seren Falls",act:3,style:'plains',
  brief:"Skyreach’s sky-bridges. Wyvern riders brought Seren down and are looting the eyries. Her gryphons sit caged on the far west ledge.",
  obj:"Rout the wyvern riders. Seren must live. On turn 4 the loot carriers run east, and the gryphon cages (Seren’s Gale among them) are far west: there is time for one.",
- free:[{at:[2,2],near:2,flag:'gryphonsfree',unground:'seren',mountMsg:'Gale is back!',mountLog:'Gale bursts from her cage and flies to Seren. Seren can fly again.',msg:'The gryphons burst out of their cages.',tip:'Gryphon cages. End a unit’s turn here, by the cages, to set the gryphons free.'}],   // T-191: the painted cages; any tile within 2 counts
+ free:[{at:[2,2],near:2,flag:'gryphonsfree',unground:'seren',mountMsg:'Gale is back!',mountLog:'Gale bursts from her cage and flies to Seren. Seren is a gryphon rider again: she can fly, and her strength comes back.',msg:'The gryphons burst out of their cages.',tip:'Gryphon cages. End a unit’s turn here, by the cages, to set the gryphons free.'}],   // T-191: the painted cages; any tile within 2 counts
  map:[
   'V...VVVVVVVVVVVVVV...V',
   'V.o.BBBBVVVVVVBBBB.o.V',
@@ -9797,7 +9816,7 @@ ACT3.push({
  deploy:[[9,10],[9,11],[9,12],[10,10],[10,11],[10,12],[9,9],[9,13]],
  forced:["rowan"],
  guests:[
-  {hero:'seren',r:5,c:10,side:'G',hpf:0.3333333333333333,grounded:'free',foot:'hero_seren_foot',spare:4}
+  {hero:'seren',r:5,c:10,side:'G',hpf:0.3333333333333333,grounded:'free',foot:'hero_seren_foot',footLv:3,spare:4}
  ],
  enemies:[
   ['wyvernrider',16,0,20,{pal:'R',ai:'guard',name:'Wyvern Captain',tag:'cap',loot:{item:'boots'},gold:250}],
