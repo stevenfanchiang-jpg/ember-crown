@@ -12,7 +12,7 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
 <script>
-window.EC_VERSION="ff45b5fbe1";window.EC_BUILT="Dec 15, 6:48 pm";
+window.EC_VERSION="98040a1437";window.EC_BUILT="Dec 17, 4:08 pm";
 if("serviceWorker" in navigator){addEventListener("ecready",function(){navigator.serviceWorker.register("sw.js").catch(function(){})})}
 (function(){var shown=false;function check(){if(shown||!navigator.onLine)return;
 fetch("version.txt?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(v){v=(v||"").trim();
@@ -2892,10 +2892,10 @@ function lightBraziers(){const U=(G.m&&G.m.unlit)||[];const out=[];G.lit=G.lit||
  for(const [r,c] of U){if(G.lit[r+','+c])continue;const h=live().find(b=>b.side==='B'&&canFight(b)&&famOf(b)!=='civ'&&!b.carried&&dist(b.r,b.c,r,c)===1);
   if(h){G.lit[r+','+c]=1;out.push({r,c,by:h});}}return out;}
 function isLit(r,c){if(!isNight())return !isFog();for(const [lr,lc] of lightSources())if(dist(r,c,lr,lc)<=RULES.night.light)return true;return false;}
-function inSight(r,c,side){for(const e of live())if(friendly(e.side,side)&&!e.carried&&dist(e.r,e.c,r,c)<=sightOf(e))return true;return false;}
+function inSight(r,c,side){for(const e of live())if(friendly(e.side,side)&&!e.carried&&!e.lost&&dist(e.r,e.c,r,c)<=sightOf(e))return true;return false;}
 function tileSeen(r,c,side){return !(isNight()||isFog())||isLit(r,c)||inSight(r,c,side);}
 function visibleTo(u,side){
- if(friendly(u.side,side))return true;
+ if(friendly(u.side,side)){if(u.lost&&u.side!==side&&!u.introSeen&&(isNight()||isFog())&&!inSight(u.r,u.c,side))return false;return true;}   // R-189 (T-200) a lost guest (m30 Kael) stays hidden in the white-out until found
  if(isNight()||isFog()){const lit=isLit(u.r,u.c);if(!lit&&!inSight(u.r,u.c,side))return false;if(lit)return true;}
  if(!u.hidden)return true;
  for(const e of live())if(friendly(e.side,side)&&!e.carried){const d=dist(e.r,e.c,u.r,u.c);if(d<=1)return true;if((has(e,'reveal')||e.buffs.torch)&&d<=3)return true;}
@@ -3800,7 +3800,7 @@ function spawnGuest(g){
  else if(g.hero){const own=typeof CAMP!=='undefined'&&CAMP&&CAMP.roster?heroBy(g.hero):null,rec=own?Object.assign(JSON.parse(JSON.stringify(own)),{uid:UID++}):heroRec(g.hero);rec.guest=true;   /* T-191: a green guest who is already on the roster comes at her own level, class and gear (m27 Seren) */rec.tempGuest=1;u=mkUnit({rec,side:g.side||'G',r:t[0],c:t[1]});u.tempGuest=1;u.rec=null;}
  else u=mkUnit(Object.assign({},g,{side:g.side||'B',r:t[0],c:t[1]}));
  if(g.ai&&g.hero)u.ai=g.ai;   // mission can set a hero guest's AI (m5: Edric holds the gate)
- if(g.hero&&g.still!=null)u.still=g.still;if(g.carryable)u.carryable=1;if(g.hide)u.hidden=true;if(g.deep&&typeof applyDeepPoison==='function')applyDeepPoison(u);   // T-120 m36 Elowen (R-131, R-130)   // T-021a: a hero guest can start still (R-079; m13 Oakheart asleep)
+ if(g.hero&&g.still!=null)u.still=g.still;if(g.carryable)u.carryable=1;if(g.lost)u.lost=1;/* R-189 */if(g.hide)u.hidden=true;if(g.deep&&typeof applyDeepPoison==='function')applyDeepPoison(u);   // T-120 m36 Elowen (R-131, R-130)   // T-021a: a hero guest can start still (R-079; m13 Oakheart asleep)
  u.tag=g.tag||g.hero||null;if(g.cls==='civ')u.tag=g.tag||'civ';u.guest=true;
  if(g.stat){Object.assign(u.s,g.stat);u.hp=u.s.hp;}   // T-042b: mission sets a guest's stats (m18 nests, m19 envoys)
  if(g.nudge&&isStill(u)){u.nudge=g.nudge.slice();place(u);}   /* T-192 */if(g.footLv)footDown(u,g.footLv,(heroBy(g.hero)||HERO[g.hero]||{}).gb);   /* T-198 R-187 */if(g.hpf)u.hp=Math.max(1,Math.round(u.s.hp*g.hpf));if(g.spare)u.spare=g.spare;if(g.grounded){u.grounded=1;u.groundHp=u.hp;if(g.grounded==='free'){u.groundLock=1;if(g.foot)u.lookKey=g.foot;}}   /* T-196: grounded:'free' = walks until a free spot (m27 cages) gives her mount back; foot = her on-foot body */   // R-117 (T-066): starts hurt; a grounded flyer walks until healed
@@ -5142,6 +5142,7 @@ function openSlots(mode,back){const inTown=mode==='town',done=back||(inTown?clos
  moves to whoever speaks. Steps come from "## mX intro" in story/actN_script.txt (tools/apply_script.py).
  Every unit ends on its normal start tile and facing, so the battle itself is unchanged. Skip jumps to the end.
  Steps: {cut:[r,c]} {pan:[r,c]} {enter:who,from:[r,c],to?:[r,c],bg?:1} {emote:who,t} {face:who,d} {wait:ms} {sync:1} {w,x} (a line)
+ {show:who,at:[r,c]} stands a unit there, seen even if lost (R-190, T-200); {leave:who,to:[r,c]} walks it there fading out, then off the map
  who = hero key, enemy tag, class id, 'party' (blue units not on the map yet) or 'enemies' (red ones). */
 let IN=null;
 const tileXY=(r,c)=>[c*TS+TS/2,r*TS+TS*.78];
@@ -5179,7 +5180,7 @@ function introFocus(u,force){if(!u||u.off)return Promise.resolve();
 function introSkipNow(){if(!IN||IN.skip)return;IN.skip=true;for(const t of TW)t.t=t.dur;if(DL)endScene();$('#introSkip').hidden=true;}
 async function playIntro(steps){
  if(!steps||!steps.length)return;
- const B=new Set(G.units.filter(u=>u.side==='B').map(u=>u.hero).filter(Boolean));
+ const B=new Set(G.units.filter(u=>u.side==='B'||u.side==='G').map(u=>u.hero).filter(Boolean));   // R-190 a green guest hero on the map may speak
  IN={skip:false,bg:[],spk:null};G.busy=true;amenu.hidden=true;document.body.classList.add('intro');
  for(const u of G.units)u.home={r:u.r,c:u.c,face:u.face,dir:u.dir};
  // anyone who walks in starts off the map
@@ -5201,13 +5202,18 @@ async function playIntro(steps){
   else if(s.enter){const us=introWho(s.enter,true);const ps=[];
    us.forEach((u,k)=>ps.push((async()=>{if(k)await wait(260*k);if(IN.skip)return;await introWalk(u,introPath(u,s.from,s.to||[u.home.r,u.home.c]));})()));
    const all=Promise.all(ps);if(s.bg)IN.bg.push(all);else await all;}
+  else if(s.show){for(const u of introWho(s.show,false)){[u.x,u.y]=tileXY(...s.at);u.r=s.at[0];u.c=s.at[1];u.off=0;u.fade=1;u.introSeen=1;}}   // R-190
+  else if(s.leave){const us=introWho(s.leave,false).filter(u=>!u.off);await Promise.all(us.map(async u=>{const p=introPath(u,[u.r,u.c],s.to),n=p.length;
+    for(let j=1;j<n&&!IN.skip;j++){const [r,c]=p[j],x0=u.x,y0=u.y,[x1,y1]=tileXY(r,c);if(x1!==x0)u.face=x1>x0?1:-1;u.dir=r<p[j-1][0]?'up':r>p[j-1][0]?'dn':'sd';u.walk=true;if(j%2)sfx('step');
+     const f0=1-(j-1)/(n-1),f1=1-j/(n-1);await tween(150,q=>{u.x=x0+(x1-x0)*q;u.y=y0+(y1-y0)*q;u.fade=f0+(f1-f0)*q;});u.r=r;u.c=c;}
+    u.walk=false;u.off=1;u.introSeen=0;}));}
   else if(s.emote){for(const u of introWho(s.emote,false).filter(u=>!u.off)){ftext(u.x,u.y-62,s.t||'!','#ffd36b',true);}sfx('tick');await wait(420);}
   else if(s.face){for(const u of introWho(s.face,false)){const d=s.d;if(d==='left'||d==='right'){u.face=d==='left'?-1:1;u.dir='sd';}else u.dir=d==='up'?'up':'dn';}}
   else if(s.wait)await wait(s.wait);
   else if(s.sync){await Promise.all(IN.bg);IN.bg=[];}}
  if(!IN.skip)await Promise.all(IN.bg);
  // the battle starts exactly as it always has
- for(const u of G.units){const h=u.home;u.off=0;u.fade=1;u.walk=false;if(h){u.r=h.r;u.c=h.c;u.face=h.face;u.dir=h.dir;delete u.home;}if(!u.dead)place(u);}
+ for(const u of G.units){const h=u.home;u.off=0;u.fade=1;u.walk=false;delete u.introSeen;if(h){u.r=h.r;u.c=h.c;u.face=h.face;u.dir=h.dir;delete u.home;}if(!u.dead)place(u);}
  $('#introSkip').hidden=true;document.body.classList.remove('intro');IN=null;G.busy=false;}
 $('#introSkip').addEventListener('click',e=>{e.stopPropagation();unlockAudio();sfx('tick');introSkipNow();});
 
@@ -10101,7 +10107,7 @@ ACT3.push({
 /* ---------- 30 ---------- */
 ACT3.push({
  id:'m30',num:'30',name:"Whispers in the Snow",act:3,style:'snow',
- brief:"The Pale border in a blizzard. Kael walked off into the white two nights ago. Somewhere out there he is still alive.",
+ brief:"The Pale border in a blizzard. Kael walked off into the white last night. Somewhere out there he is still alive.",
  obj:"Find Kael: any unit ends a turn next to him. Rowan must live.",
  blizzard:true,
  map:[
@@ -10125,7 +10131,7 @@ ACT3.push({
  deploy:[[6,0],[7,0],[8,0],[7,1]],
  forced:["rowan"],
  guests:[
-  {hero:'kael',r:2,c:24,side:'G',still:true}
+  {hero:'kael',r:2,c:24,side:'G',still:true,lost:true}
  ],
  enemies:[
   ['frosttroll',16,5,20,{pal:'hollow',ai:'aggr'}],
@@ -10162,7 +10168,17 @@ ACT3.push({
  ],
  intro:[
   {cut:[7,3]},
-  {w:'narr',x:'The Pale border, in a blizzard. Two nights ago Kael walked out of camp into the white and did not come back.'},
+  {w:'narr',x:'The Pale border, the night before. The camp sleeps. Kael does not.'},
+  {show:'kael',at:[7,2]},
+  {w:'kael',x:'Rowan draws the sword. Rowan gets the letter. Rowan gets the crown. And I get an oath I never asked for.'},
+  {w:'kael',x:'Guard your brother, Kael. Stand behind him, Kael. Twenty years, and nobody ever asked me what I wanted.'},
+  {w:'narr',x:'The wind drops for a breath. Out on the ice, something whispers a name. Not Rowan’s. His.'},
+  {emote:'kael',t:'!'},
+  {w:'kael',x:'Who’s there?'},
+  {w:'narr',x:'Only the snow. Then the whisper again, further out: Kael. The one they passed over.'},
+  {w:'kael',x:'If someone out there knows my name, I want to hear what else they know.'},
+  {leave:'kael',to:[7,9]},
+  {w:'narr',x:'He walks into the white and does not look back. By morning his tracks are almost gone.'},
   {enter:'party',from:[7,-1]},
   {w:'rowan',x:'Kael! Kael, answer me!'},
   {w:'narr',x:'Only the wind answers. Then, from somewhere out on the ice, a whisper that is not the wind.'},
