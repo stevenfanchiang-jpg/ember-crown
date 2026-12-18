@@ -12,7 +12,7 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
 <script>
-window.EC_VERSION="c54b81e15c";window.EC_BUILT="Dec 17, 11:15 pm";
+window.EC_VERSION="e2bf5feeda";window.EC_BUILT="Dec 18, 9:58 am";
 if("serviceWorker" in navigator){addEventListener("ecready",function(){navigator.serviceWorker.register("sw.js").catch(function(){})})}
 (function(){var shown=false;function check(){if(shown||!navigator.onLine)return;
 fetch("version.txt?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(v){v=(v||"").trim();
@@ -9816,8 +9816,12 @@ ACT3.push({
  ],
  intro:[
   {cut:[3,5]},
-  {w:'narr',x:'Fairholt village. A wedding, and the company invited to it, for once with nothing to fight. The bride has taken her flowers out to the churchyard.'},
+  {w:'narr',x:'Fairholt village. A wedding, and the company invited to it, for once with nothing to fight. At the top table, one chair stands empty, with a full plate.'},
   {enter:'party',from:[5,9]},
+  {w:'rowan',x:'Who’s late?'},
+  {w:'bride',x:'Nobody. That’s the Hollow Queen’s chair. Every wedding here keeps one, so she’s been asked, and needn’t come looking.'},
+  {w:'groom',x:'It’s an old story. A mother in the far north whose little girl died, and she wouldn’t let her go. Now she never lets anyone go.'},
+  {w:'bride',x:'My grandmother swore it was true. I put my flowers on her grave this morning.'},
   {pan:[8,4]},
   {emote:'ghoul',t:'!'},
   {w:'narr',x:'In the churchyard, the earth moves. Hands come up through the graves.'},
@@ -9827,6 +9831,9 @@ ACT3.push({
  post:[
   {w:'narr',x:'The guests stand on the east road at dawn, alive, holding hands. Behind them, Fairholt is quiet, and unburned.'},
   {w:'groom',x:'We’ll go back. Not today. But we’ll go back and bury them properly. Whatever you were, thank you.'},
+  {w:'bride',x:'We kept her chair. We set her a plate. She came anyway.'},
+  {w:'rowan',x:'Then she’s more than a story.'},
+  {w:'narr',x:'Maris has three hundred years of answers. She looks at the road north, and does not offer one.'},
   {w:'seren',x:'You took my side in front of everyone. Kael won’t forget it.'},
   {w:'rowan',x:'I took the village’s side. You just got there first.'}
  ],
@@ -11033,6 +11040,7 @@ ACT4.push({
  intro:[
   {cut:[1,10]},
   {w:'narr',x:'Greyridge pass. The refugees from Highcrest are going north along the high road, slowly, carrying what they could.'},
+  {w:'narr',x:'Maris has spent the night drawing the poison out of Elowen, a drop at a time. This morning she can stand.'},
   {enter:'party',from:[1,10]},
   {pan:[9,10]},
   {w:'narr',x:'Up the road from the south, the Hollow are coming after them. Highcrest’s dead knights lead the way.'},
@@ -11207,8 +11215,9 @@ ACT4.push({
  pre:[
   {w:'narr',x:'The old watchtower in the Thornveil, where Maris first met them. She has asked to speak to Rowan alone.'},
   {w:'maelis',x:'Voss told you to ask what I raised you for. You never asked. You should have. I will tell you anyway.'},
-  {w:'maelis',x:'The Crown can seal my sister for good. But it burns its bearer out, all of him. Every time.'},
-  {w:'maelis',x:'I saved you from the fire eighteen years ago to wear it once, seal her, and die. That was the plan.'},
+  {w:'maelis',x:'Three hundred years ago Vesper’s little girl died. She used the Crown to hold on to her, and then she couldn’t stop. I sealed her in the ice.'},
+  {w:'maelis',x:'That seal is failing. The Crown can close it for good, but it burns its bearer out, all of him. Every time.'},
+  {w:'maelis',x:'I sent Edric into the fire for you, so that one day you would wear it once, seal her, and die. That was the plan.'},
   {w:'rowan',x:'Edric knew.'},
   {w:'maelis',x:'Edric knew. He raised you anyway, and hoped I would find another way. I did not. Kael did.'},
   {w:'maelis',x:'I cannot stay. I have been deciding things for you since you were born. Somebody has to stop.'}
@@ -11314,7 +11323,8 @@ ACT4.push({
  ],
  intro:[
   {cut:[2,18]},
-  {w:'narr',x:'The Barrow of Kings. At the end of the last chamber, a king stands beside his own tomb, watching the door.'},
+  {w:'narr',x:'Only one man can tell Rowan what the Crown does to a king. He has been dead eighteen years. The company goes to the Barrow of Kings.'},
+  {w:'narr',x:'At the end of the last chamber, a king stands beside his own tomb, watching the door.'},
   {emote:'alder',t:'!'},
   {pan:[5,8]},
   {w:'narr',x:'Spirit knights kneel by the sarcophagi of the first hall. They are waiting for someone.'},
@@ -11328,7 +11338,7 @@ ACT4.push({
   {w:'alder',x:'The Crown never let anyone refuse me. Be the one they can refuse.'},
   {w:'narr',x:'The king’s ghost fades into the tomb. Rowan stands there a long while with his hand on the stone.'},
   {w:'narr',x:'Rowan learns Unbowed.'},
-  {w:'narr',x:'At the barrow mouth, someone in a grey cloak is waiting. She does not come down the steps.'},
+  {w:'narr',x:'At the barrow mouth, Maris is waiting. She does not come down the steps.'},
   {w:'maelis',x:'I have no right to ask anything. So I am asking. May I come back? You can say no.'},
   {w:'rowan',x:'I know I can. That’s why it’s yes.'}
  ],
@@ -11340,7 +11350,7 @@ ACT4.push({
 /* ---------- 41 ---------- */
 ACT4.push({
  id:'m41',num:'41',name:"Dragon’s Clutch",act:4,style:'plains',
- brief:"The ember caves under Ashfang. Skarn’s hunters have come for Tala’s eggs, from the north and south tunnels at once.",
+ brief:"The ember caves under Ashfang. The Hollow Queen’s hunters have come for Tala’s eggs, from the north and south tunnels at once.",
  obj:"Survive 8 turns. Lose if both egg clutches are smashed. Rowan must live.",
  away:['kael'],
  map:[
@@ -11406,7 +11416,7 @@ ACT4.push({
   {w:'narr',x:'The ember caves under Ashfang. In two warm hollows lie the last eggs of the dragons of Aldmere.'},
   {pan:[5,18]},
   {emote:'dragonhunter',t:'!'},
-  {w:'narr',x:'Skarn’s hunters are already in both tunnels. The Hollow pay well for dragon eggs.'},
+  {w:'narr',x:'The Hollow Queen’s hunters are already in both tunnels. She wants the eggs for her chains.'},
   {enter:'party',from:[13,10]},
   {w:'rowan',x:'Two clutches, two tunnels, and nobody to tell us we’re doing it right. We split.'},
   {w:'hunter',x:'Walk away, Wandering King. These aren’t yours. Nobody in this cave belongs to you.'},
@@ -11414,7 +11424,7 @@ ACT4.push({
  ],
  post:[
   {w:'narr',x:'The last hunter runs. In the warm hollows, the eggs are still whole, and one of them is rocking.'},
-  {w:'tala',x:'My mother gave your people fire once, freely. Your king made it a chain. I will give it again, to you.',if:'talafree'},
+  {w:'tala',x:'My mother, the Dawn Mother, gave your people fire once, freely. Your king made it a chain. I will give it again, to you.',if:'talafree'},
   {w:'rowan',x:'Then give it to all of us, and let anyone walk away from it.',if:'talafree'},
   {w:'tala',x:'That is what she meant the first time. Nobody listened.',if:'talafree'},
   {w:'narr',x:'Tala joins the company.',if:'talafree'},
@@ -11497,7 +11507,7 @@ ACT4.push({
   {enter:'party',from:[13,12]},
   {w:'heron',x:'Jin of the Heron Clan. The clan sails for you. Not for a king. For the sword who laid his leash down.'},
   {w:'jin',x:'I have no lord to give you. Only myself, and these.'},
-  {w:'rowan',x:'Three helms, twelve turns. Then the eastern fleet arrives, and we want to be gone.'}
+  {w:'rowan',x:'Three helms, twelve turns. Then the rest of the dead fleet arrives, and we want to be gone.'}
  ],
  post:[
   {w:'narr',x:'The last helm turns. Three Hollow ships drift free, and the Heron Clan cheers from every rail.'},
@@ -11692,9 +11702,9 @@ CAMPTALK.push(
  ]},
  {id:'the_letter',after:'m40',title:'The Letter',who:['maelis', 'rowan'],lines:[
   {w:'maelis',x:'You can send me away again. I would understand.'},
-  {w:'rowan',x:'Did Edric ever tell you what was in the letter? The one for Kael he never finished?'},
-  {w:'maelis',x:'No. He tore up eleven drafts. I counted them, the way I count everything.'},
-  {w:'rowan',x:'Eleven. And not one of them got sent.'},
+  {w:'rowan',x:'I won’t.'},
+  {w:'maelis',x:'Edric tried to write to Kael too. Eleven drafts. He tore up every one.'},
+  {w:'rowan',x:'Kael asked me if there was a line for him. I told him no.'},
   {w:'maelis',x:'Some things are easier to write to the prince than to your own son.'}
  ]},
  {id:'the_sword',after:'m42',title:'The Sword',who:['kuro', 'jin'],lines:[
@@ -12102,8 +12112,8 @@ ACT5.push({
  events:[
   {when:{start:1},scene:[
    {w:'narr',x:'Defeat Grull. Brom is caged in the pit: break the gate, or defeat the Pitkeeper who carries the key.'},
-   {w:'narr',x:'Clan ogres who remember Gorm’s clean fight in the ash fields have come to stand beside him.',if:'clansneutral'},
-   {w:'clan',x:'You fought us and didn’t kill one of us. Gorm. We remember. We’re with you.',if:'clansneutral'}
+   {w:'narr',x:'Clan ogres who watched Gorm win the ring have come to stand beside him.',if:'clansneutral'},
+   {w:'clan',x:'You beat our champion clean, and you wouldn’t wear the collar. We remember, Gorm. We’re with you.',if:'clansneutral'}
   ]},
   {when:{turn:3},scene:[
    {w:'narr',x:'War drums. More goblins pour out of Grull’s tents.'}
@@ -12142,7 +12152,7 @@ ACT5.push({
   {w:'gorm',x:'The north is cold. Gorm is going. Come if you want. Nobody makes you. That is the new rule.',if:'gormclans'},
   {w:'gorm',x:'Go home. Plant things. Gorm will come back and tell you how it ended.',if:'clanshome'},
   {w:'narr',x:'That night Brom sits by the camp forge with Rowan’s old pitchfork across his knees.'},
-  {w:'brom',x:'I knew this rune the day I saw it at the Gates. Deepforge steel, Silverwood heartwood, made for Sir Edric. A gift, not a tribute.'},
+  {w:'brom',x:'I knew these tines the day I met you at Deepforge. Deepforge steel, Silverwood heartwood, made for Sir Edric. A gift, not a tribute.'},
   {w:'brom',x:'Edric hid it in a stable, same as he hid you. I’ve only made it what it always was. A sword for a man, not for a crown.'},
   {w:'narr',x:'The tines are bent back into a crossguard. If you know where to look, it is still a pitchfork. Brom calls it the Hearthfork.'},
   {w:'rowan',x:'Everything else I was handed. This one I was given.'}
@@ -12212,7 +12222,7 @@ ACT5.push({
  ],
  post:[
   {w:'narr',x:'The last bone dragon falls into the sea, and the ice closes over it.'},
-  {w:'seren',x:'I think Gale and I just decided something. Up there, when the third one came for you.'},
+  {w:'seren',x:'I think Gale and I just decided something. Up there, with the last one coming at us.'},
   {w:'rowan',x:'What?'},
   {w:'seren',x:'That I’m not going home to Skyreach. Not to rule it. I’m going wherever you’re going. If you’ll have us.'},
   {w:'rowan',x:'You don’t have to ask.'},
@@ -12376,7 +12386,7 @@ ACT5.push({
    {w:'narr',x:'Waystations, and the tiles beside a camp fire, are warm.'}
   ]},
   {when:{turn:3},scene:[
-   {w:'maelis',x:'The Crown can seal Vesper. But it burns the bearer out. Unless the fire is given back, and nobody knows how.'},
+   {w:'maelis',x:'At the tower I told you the Crown burns its bearer out. I left something out. The fire can be given back. Nobody knows how.'},
    {w:'rowan',x:'Then I’ll decide when I get there. With everyone. Not alone.'},
    {w:'maelis',x:'That is the first time anyone has told me that before the decision, and not after. Thank you.'}
   ],spawn:[['wolf',25,1,15,{ai:'aggr',name:'Dire Wolf'}],['wolf',25,14,13,{ai:'aggr',name:'Dire Wolf'}]]},
@@ -12452,7 +12462,7 @@ ACT5.push({
   ]},
   {when:{dead:'chain'},act:'unchain',set:'skarnfree',scene:[
    {w:'narr',x:'The Last Chain snaps. The ice of the whole cathedral rings with it like a bell.'},
-   {w:'skarn',x:'Free. I am free. Tala. I’m going north, to the one who chained me. Find me at the Dragon’s Heart.'},
+   {w:'skarn',x:'Free. I am free. Tala. Find me at the Dragon’s Heart.'},
    {w:'tala',x:'Go. I’ll find you. I always do.'}
   ]}
  ],
@@ -12470,7 +12480,7 @@ ACT5.push({
  ],
  post:[
   {w:'narr',x:'Skarn’s wings beat once over the cathedral, and he is gone into the north. Tala watches until she cannot see him.',if:'skarnfree'},
-  {w:'tala',x:'He said to find him at the Dragon’s Heart. Under the oldest mountain. I know the way.',if:'skarnfree'},
+  {w:'tala',x:'The Dragon’s Heart. Under the oldest mountain, where our mother made the first fire. I know the way.',if:'skarnfree'},
   {w:'narr',x:'Skarn, the Black Wyrm, lies still in the cathedral. The chain is still on him.',unless:'skarnfree'},
   {w:'tala',x:'I’ll stay with him a little. Somebody should, who knew him before. Then I’ll come.',unless:'skarnfree'}
  ],
@@ -12613,9 +12623,9 @@ ACT5.push({
  post:[
   {w:'narr',x:'The heart shows them the beginning. The Dawn Mother gives a fire to all the peoples. It is warm, and it is shared.'},
   {w:'narr',x:'Then the first Greywardens take it, and bend it into a ring of gold, and set it on one man’s head, so everyone will follow.'},
-  {w:'tala',x:'Vesper did not twist the Crown. She only finished what your Greywardens started.'},
+  {w:'tala',x:'Vesper did not make the Crown a chain. Your Greywardens did. She only used it.'},
   {w:'rowan',x:'Then it was never meant to be worn. It was meant to be given back.'},
-  {w:'narr',x:'At the foot of the heart lies a broken blade. The first Oathblade, broken here long ago. Rowan takes a shard of it.'}
+  {w:'narr',x:'At the heart’s foot lies a broken blade: the first king’s Oathblade, older than Rowan’s. Rowan takes a shard of it.'}
  ],
  joins:[],
  reward:{gold:800,items:['oathbladeshard']},
@@ -12799,8 +12809,8 @@ ACT5.push({
   {w:'narr',x:'Vesper falls. For a moment she is only a woman, very tired, three hundred years old, looking at her sister.'},
   {w:'vesper',x:'Is she there? My little one? Will she be there?'},
   {w:'maelis',x:'I don’t know. But you can go and look. Nobody is keeping you now. Not even me.'},
-  {w:'narr',x:'Vesper closes her eyes. The Crown lies on the ice where Kael left it, warm as a hearth.'},
-  {w:'narr',x:'Rowan picks it up. Everyone is watching, and nobody tells him what to do. What will Rowan do with the Crown?',choice:[{t:'Break it, and give its fire back to everyone',set:'crownbroken'},{t:'Wear it, and keep the realm safe',set:'crownworn'},{t:'Burn its fire out through himself',set:'crownlast'}]},
+  {w:'narr',x:'Vesper closes her eyes. Rowan unwraps the Crown he has carried since the throne of ice. It is warm as a hearth.'},
+  {w:'narr',x:'He holds it. Everyone is watching, and nobody tells him what to do. What will Rowan do with the Crown?',choice:[{t:'Break it, and give its fire back to everyone',set:'crownbroken'},{t:'Wear it, and keep the realm safe',set:'crownworn'},{t:'Burn its fire out through himself',set:'crownlast'}]},
   {w:'rowan',x:'It was a fire before it was a crown. It was everyone’s. I’m giving it back.',if:'crownbroken'},
   {w:'rowan',x:'Someone has to hold it. If it’s me, at least I’ll know what it costs.',if:'crownworn'},
   {w:'rowan',x:'It ends with me. Nobody else ever wears this. Kael, Maris, all of you. You don’t have to stay.',if:'crownlast'},
@@ -12936,7 +12946,7 @@ CAMPTALK.push(
   {w:'kael',x:'You read it in front of everyone. His letter. My letter.'},
   {w:'rowan',x:'You wouldn’t have believed it in private.'},
   {w:'kael',x:'Probably not. Did you change any of it?'},
-  {w:'rowan',x:'I finished it. The words were all his. He said them to Sable, at the gate. Your name, twice.'},
+  {w:'rowan',x:'I finished it. The words were all his. Sable heard him at the gate, after you’d gone. He said your name. Twice.'},
   {w:'kael',x:'Then I’ll keep it. It’s the only letter anyone ever wrote me. Even if it took two of you.'}
  ]},
  {id:'given_back',after:'m55',title:'Given Back',who:['tala', 'rowan'],lines:[
