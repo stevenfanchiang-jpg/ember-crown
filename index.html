@@ -12,7 +12,7 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
 <script>
-window.EC_VERSION="98040a1437";window.EC_BUILT="Dec 17, 4:08 pm";
+window.EC_VERSION="c54b81e15c";window.EC_BUILT="Dec 17, 11:15 pm";
 if("serviceWorker" in navigator){addEventListener("ecready",function(){navigator.serviceWorker.register("sw.js").catch(function(){})})}
 (function(){var shown=false;function check(){if(shown||!navigator.onLine)return;
 fetch("version.txt?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(v){v=(v||"").trim();
@@ -1650,7 +1650,7 @@ function bakeTerrain(){
  // a painted battlefield (2026-11-16, owner: one cohesive scene per mission, objects spanning many tiles):
  // the painting is the whole ground and scenery; the map letters only carry the rules
  const PM=typeof MAPIMG!=='undefined'&&G.m&&imgOK(MAPIMG[G.mid]);
- if(PM){t.drawImage(MAPIMG[G.mid],0,0,cols*TS,rows*TS);DECOR=[];WATER=[];
+ if(PM){t.drawImage(typeof mapPic==='function'?mapPic():MAPIMG[G.mid],0,0,cols*TS,rows*TS);DECOR=[];WATER=[];
   // T-033: a tile that changed in battle (burnt forest, fallen wall, tide in) shows its painted after-tile; spill tiles
   // (paint reaching into a neighbour cell) show when a neighbouring rule tile has changed. No patch: old rubble mark.
   const PT=typeof PATCHIMG!=='undefined'&&PATCHIMG[G.mid],CHG=(r,c)=>T(r,c)!==WAS(r,c);
@@ -5042,6 +5042,7 @@ function startDeploy(id){
 function buildBattle(m,recs){
  G={mid:m.id,m,map:m.map,rows:m.map.length,cols:m.map[0].length,mapStyle:m.style||'plains',units:[],nextId:1,side:'B',turn:1,sel:null,phase:'idle',from:null,target:null,aim:null,inspect:null,hover:null,over:null,busy:false,log:[],
   chests:(m.chests||[]).map(c=>Object.assign({open:false,found:c.kind!=='hidden'||(typeof intelChests==='function'&&intelChests(m).some(([r,cc])=>r===c.r&&cc===c.c))},JSON.parse(JSON.stringify(c)))),   /* T-079: a tipped secret's chest starts marked */cat:m.cat&&!CAMP.cats[m.id]?{r:m.cat.r,c:m.cat.c}:null,graves:[],traps:[],vines:[],fired:{},undo:[],fallen:[],escaped:[],goldWon:0,itemsWon:[],tempRecs:[],started:false};
+ if(recs.length&&m.mapAlt)G.mapAlt=m.mapAlt;   // R-193 the battle's own painting (m39: the beacon is out)
  recs.forEach((r,i)=>{const [rr,cc]=m.deploy[i];const u=mkUnit({rec:r,side:'B',r:rr,c:cc});if(r.wounded)u.hp=Math.floor(u.s.hp*.5);G.units.push(u);});
  if(recs.length){G.woundedBefore=CAMP.roster.filter(r=>r.wounded).map(r=>r.uid); /* R-061: recovered after this battle is won */
   {const hs=G.units.filter(u=>u.side==='B'&&u.hero);G.squadLv=hs.length?Math.floor(hs.reduce((n,u)=>n+u.lv,0)/hs.length):0;}   // R-171
@@ -5063,7 +5064,8 @@ function showGoal(m){return new Promise(res=>{const L=goalLines(m),el=document.c
  document.body.appendChild(el);const done=e=>{if(e&&e.type==='keydown'&&!(e.key==='Enter'||e.key===' '||e.key==='Escape'))return;if(e&&e.preventDefault)e.preventDefault();document.removeEventListener('keydown',done,true);el.remove();unlockAudio();sfx('tick');res();};
  el.addEventListener('click',done);document.addEventListener('keydown',done,true);});}
 async function startBattle(){
- G.started=true;LVQ.length=0;ui();if(G.m.intro&&G.m.intro.length)await playIntro(G.m.intro);await showGoal(G.m);await runEvents({start:true});if(G.over)return;
+ G.started=true;LVQ.length=0;G.preIntro=1;ui();if(G.m.intro&&G.m.intro.length)await playIntro(G.m.intro);delete G.preIntro;   /* T-201: no status tips before the opening scene (m35 gave the poison away) */
+ await showGoal(G.m);await runEvents({start:true});if(G.over)return;
  if(typeof coachStart==='function')coachStart();   // T-167 R-157 Edric's lessons in m1 of a new journey
  G.side='B';await startSide('B');
 }
@@ -5143,6 +5145,8 @@ function openSlots(mode,back){const inTown=mode==='town',done=back||(inTown?clos
  Every unit ends on its normal start tile and facing, so the battle itself is unchanged. Skip jumps to the end.
  Steps: {cut:[r,c]} {pan:[r,c]} {enter:who,from:[r,c],to?:[r,c],bg?:1} {emote:who,t} {face:who,d} {wait:ms} {sync:1} {w,x} (a line)
  {show:who,at:[r,c]} stands a unit there, seen even if lost (R-190, T-200); {leave:who,to:[r,c]} walks it there fading out, then off the map
+ {walk:who,to:[r,c]} walks without fading; {solo:1} hides everyone, {back:1} brings them back (R-191, T-201). show also works for a hero with no unit here
+ {art:name,lit?:1} shows the map's other painting (art/maps/alt; 'map' = the normal one), lit = with its braziers burning (R-193, T-202)
  who = hero key, enemy tag, class id, 'party' (blue units not on the map yet) or 'enemies' (red ones). */
 let IN=null;
 const tileXY=(r,c)=>[c*TS+TS/2,r*TS+TS*.78];
@@ -5173,6 +5177,14 @@ async function introWalk(u,path){
   await tween(step*far,p=>{u.x=x0+(x1-x0)*p;u.y=y0+(y1-y0)*p;if(i===1)u.fade=p;});
   u.fade=1;}
  u.walk=false;u.fade=1;}
+// R-190/R-191: walk from where the unit stands now; fade = it disappears on the way
+async function introMove(u,to,fade){const p=introPath(u,[u.r,u.c],to),n=p.length;u.walk=true;
+ for(let j=1;j<n&&!IN.skip;j++){const [r,c]=p[j],x0=u.x,y0=u.y,[x1,y1]=tileXY(r,c);if(x1!==x0)u.face=x1>x0?1:-1;u.dir=r<p[j-1][0]?'up':r>p[j-1][0]?'dn':'sd';if(j%2)sfx('step');
+  const f0=1-(j-1)/(n-1),f1=1-j/(n-1);await tween(150*Math.max(1,Math.abs(r-p[j-1][0])+Math.abs(c-p[j-1][1])),q=>{u.x=x0+(x1-x0)*q;u.y=y0+(y1-y0)*q;if(fade)u.fade=f0+(f1-f0)*q;});u.r=r;u.c=c;}
+ u.walk=false;}
+// R-191: a hero with no unit in this battle (m35 Kael, m39 Maris) gets a stand-in for the scene only, with their own class and look
+function introActor(k,at){if(!HERO[k])return [];const own=typeof CAMP!=='undefined'&&CAMP&&(heroBy(k)||(CAMP.gone&&CAMP.gone[k]));
+ const u=mkUnit({rec:JSON.parse(JSON.stringify(own||heroRec(k))),side:'G',r:at[0],c:at[1]});u.actor=1;u.hidden=false;G.units.push(u);return [u];}
 function introFocus(u,force){if(!u||u.off)return Promise.resolve();
  // keep the speaker in the upper part of the view, clear of the dialogue box
  const h=vh/cam.z,w=vw/cam.z,sx=u.x-cam.x,sy=u.y-cam.y;if(!force&&sx>w*.15&&sx<w*.85&&sy>h*.18&&sy<h*.58)return Promise.resolve();
@@ -5189,7 +5201,9 @@ async function playIntro(steps){
   else{const nm=G.units.filter(u=>u.hero===k||u.tag===k);us=nm.length?nm:G.units.filter(u=>u.cls===k&&!u.hero);}
   for(const u of us)if(!u.dead)u.off=1;}
  $('#introSkip').hidden=false;
- const lineOK=l=>!(HERO[l.w]&&!B.has(l.w));   // a hero who wasn't deployed doesn't speak
+ const away=new Set(typeof awayOf==='function'?awayOf(G.m):[]),id0=G.nextId,alt0=G.mapAlt||null,lit0=G.lit?{...G.lit}:null;
+ // a hero who wasn't deployed doesn't speak, unless the story keeps them out (away) or they are here as an enemy (R-192)
+ const lineOK=l=>!HERO[l.w]||B.has(l.w)||away.has(l.w)||G.units.some(u=>u.tag===l.w);
  let i=0;
  while(i<steps.length&&!IN.skip){const s=steps[i];
   if(s.w){const lines=[];while(i<steps.length&&steps[i].w){if(lineOK(steps[i]))lines.push(steps[i]);i++;}
@@ -5202,18 +5216,23 @@ async function playIntro(steps){
   else if(s.enter){const us=introWho(s.enter,true);const ps=[];
    us.forEach((u,k)=>ps.push((async()=>{if(k)await wait(260*k);if(IN.skip)return;await introWalk(u,introPath(u,s.from,s.to||[u.home.r,u.home.c]));})()));
    const all=Promise.all(ps);if(s.bg)IN.bg.push(all);else await all;}
-  else if(s.show){for(const u of introWho(s.show,false)){[u.x,u.y]=tileXY(...s.at);u.r=s.at[0];u.c=s.at[1];u.off=0;u.fade=1;u.introSeen=1;}}   // R-190
-  else if(s.leave){const us=introWho(s.leave,false).filter(u=>!u.off);await Promise.all(us.map(async u=>{const p=introPath(u,[u.r,u.c],s.to),n=p.length;
-    for(let j=1;j<n&&!IN.skip;j++){const [r,c]=p[j],x0=u.x,y0=u.y,[x1,y1]=tileXY(r,c);if(x1!==x0)u.face=x1>x0?1:-1;u.dir=r<p[j-1][0]?'up':r>p[j-1][0]?'dn':'sd';u.walk=true;if(j%2)sfx('step');
-     const f0=1-(j-1)/(n-1),f1=1-j/(n-1);await tween(150,q=>{u.x=x0+(x1-x0)*q;u.y=y0+(y1-y0)*q;u.fade=f0+(f1-f0)*q;});u.r=r;u.c=c;}
-    u.walk=false;u.off=1;u.introSeen=0;}));}
+  else if(s.art){G.mapAlt=s.art==='map'?null:s.art;if(s.lit)G.lit=Object.fromEntries(((G.m&&G.m.unlit)||[]).map(([r,c])=>[r+','+c,1]));else G.lit=lit0;bakeTerrain();}   // R-193
+  else if(s.solo){for(const u of G.units)if(!u.off){u.off=1;u.solo=1;}}   // R-191
+  else if(s.back){const us=G.units.filter(u=>u.solo&&u.off);for(const u of G.units)delete u.solo;for(const u of us){u.r=u.home.r;u.c=u.home.c;place(u);u.off=0;u.fade=0;}
+   await tween(400,p=>{for(const u of us)u.fade=p;});}
+  else if(s.show){let us=introWho(s.show,false);if(!us.length)us=introActor(s.show,s.at);
+   for(const u of us){[u.x,u.y]=tileXY(...s.at);u.r=s.at[0];u.c=s.at[1];u.off=0;u.fade=1;u.introSeen=1;}}   // R-190
+  else if(s.walk)await Promise.all(introWho(s.walk,false).filter(u=>!u.off).map(u=>introMove(u,s.to,false)));
+  else if(s.leave)await Promise.all(introWho(s.leave,false).filter(u=>!u.off).map(async u=>{await introMove(u,s.to,true);u.off=1;u.introSeen=0;if(u.actor)G.units=G.units.filter(x=>x!==u);}));
   else if(s.emote){for(const u of introWho(s.emote,false).filter(u=>!u.off)){ftext(u.x,u.y-62,s.t||'!','#ffd36b',true);}sfx('tick');await wait(420);}
   else if(s.face){for(const u of introWho(s.face,false)){const d=s.d;if(d==='left'||d==='right'){u.face=d==='left'?-1:1;u.dir='sd';}else u.dir=d==='up'?'up':'dn';}}
   else if(s.wait)await wait(s.wait);
   else if(s.sync){await Promise.all(IN.bg);IN.bg=[];}}
  if(!IN.skip)await Promise.all(IN.bg);
  // the battle starts exactly as it always has
- for(const u of G.units){const h=u.home;u.off=0;u.fade=1;u.walk=false;delete u.introSeen;if(h){u.r=h.r;u.c=h.c;u.face=h.face;u.dir=h.dir;delete u.home;}if(!u.dead)place(u);}
+ G.units=G.units.filter(u=>!u.actor);G.nextId=id0;
+ if(steps.some(s=>s.art)){G.mapAlt=alt0;G.lit=lit0;bakeTerrain();}
+ for(const u of G.units){const h=u.home;u.off=0;u.fade=1;u.walk=false;delete u.introSeen;delete u.solo;if(h){u.r=h.r;u.c=h.c;u.face=h.face;u.dir=h.dir;delete u.home;}if(!u.dead)place(u);}
  $('#introSkip').hidden=true;document.body.classList.remove('intro');IN=null;G.busy=false;}
 $('#introSkip').addEventListener('click',e=>{e.stopPropagation();unlockAudio();sfx('tick');introSkipNow();});
 
@@ -6243,6 +6262,14 @@ const MAP_RAW={},MAP_REQ={};
 // Only the current mission's tiles are decoded; the ground is baked again once they are ready.
 const PATCH_RAW={},PATCHIMG={};
 function PATCH_IN(k,d){PATCH_RAW[k]=d;}
+// T-202 R-193: the same map painted at another moment (ALT_IN(mid,{name:src}) in the map's pack). G.mapAlt names the one on
+// show; only the current mission's are decoded. Without the picture the normal painting stays.
+const ALT_RAW={},ALTIMG={};
+function ALT_IN(k,d){ALT_RAW[k]=d;}
+function altLoad(k){for(const o of Object.keys(ALTIMG))if(o!==k)delete ALTIMG[o];
+ const d=ALT_RAW[k];if(!d)return Promise.resolve();if(ALTIMG[k])return ALTIMG[k].p;const A=ALTIMG[k]={};
+ return A.p=Promise.all(Object.entries(d).map(([n,s])=>{const im=new Image();im.decoding='async';im.src=s;A[n]=im;return (im.decode?im.decode():new Promise(r=>{im.onload=r;})).catch(()=>{});}));}
+function mapPic(){const A=typeof G!=='undefined'&&G&&G.mapAlt&&ALTIMG[G.mid],im=A&&A[G.mapAlt];return im&&im.complete&&im.naturalWidth?im:MAPIMG[G.mid];}
 function patchLoad(k){for(const o of Object.keys(PATCHIMG))if(o!==k)delete PATCHIMG[o];
  const d=PATCH_RAW[k];if(!d||PATCHIMG[k])return;const P={s:d.s||{},a:d.a||[]};PATCHIMG[k]=P;
  const ps=Object.entries(d.t||{}).map(([rc,s])=>{const im=new Image();im.decoding='async';im.src=s;P[rc]=im;return (im.decode?im.decode():new Promise(r=>{im.onload=r;})).catch(()=>{});});
@@ -6268,13 +6295,13 @@ function mapLoad(k){const fx=k&&typeof fxReady==='function'?fxReady():null,p=map
  return Promise.all([p,fx]).then(()=>{done=1;clearTimeout(tm);MAP_HOLD=Math.max(0,MAP_HOLD-1);mapCard(false);});}
 function mapLoadPic(k){if(!k)return Promise.resolve();MAP_WANT=k;
  for(const o of Object.keys(MAPIMG))if(o!==k)delete MAPIMG[o];   // keep only this mission's painting
- if(MAPIMG[k]){patchLoad(k);return Promise.resolve();}
+ if(MAPIMG[k]){patchLoad(k);return altLoad(k);}
  const tm=setTimeout(()=>{if(MAP_WANT===k&&!MAPIMG[k])mapCard(true);},150);
  return mapFetch(k).then(()=>{patchLoad(k);const s=MAP_RAW[k];
   if(!s||MAP_WANT!==k){clearTimeout(tm);if(MAP_WANT===k)mapCard(false);return;}   // no painted map for this mission
   if(MAP_REQ[k]){delete MAP_RAW[k];delete MAP_REQ[k];}   // fetched: free the text (fetch again if needed); inline maps stay
   const im=new Image();im.decoding='async';im.src=s;
-  return (im.decode?im.decode():new Promise(r=>{im.onload=r;})).catch(()=>{}).then(()=>{clearTimeout(tm);
+  return (im.decode?im.decode():new Promise(r=>{im.onload=r;})).catch(()=>{}).then(()=>altLoad(k)).then(()=>{clearTimeout(tm);
    if(MAP_WANT!==k)return;MAPIMG[k]=im;mapCard(false);
    if(typeof G!=='undefined'&&G&&G.mid===k&&typeof bakeTerrain==='function')bakeTerrain();});});}
 // face portrait for the dialogue box and unit cards (2026-11-18); null when the unit has none or it isn't decoded yet
@@ -7108,8 +7135,18 @@ MISSIONS.push({
 
  ],
  intro:[
+  {cut:[5,9]},
+  {solo:1},
+  {show:'edric',at:[4,9]},
+  {w:'narr',x:'Fallowmere Keep, near midnight. Everyone is asleep but Sir Edric, who has come out to the yard for air, with ink on his hands.'},
+  {w:'narr',x:'One letter is finished, and packed in his saddlebag. It is Rowan’s. The last line took him longest: I chose you.'},
+  {w:'edric',x:'Eighteen years, and it comes down to three words. Well. That one’s done.'},
+  {w:'narr',x:'The other is still on his desk. Eleven torn drafts, and a twelfth that says Kael, and then nothing.'},
+  {w:'edric',x:'A whole page for the boy I found. Why can’t I find one line for the boy who’s mine?'},
+  {emote:'edric',t:'!'},
+  {w:'narr',x:'Hoofbeats on the south road. Too many, too fast. Edric reaches for his sword. The letter will have to wait.'},
+  {leave:'edric',to:[8,11]},
   {cut:[11,11]},
-  {w:'narr',x:'Midnight. Hoofbeats on the south road. Too many, too fast.'},
   {enter:'sable',from:[13,11],bg:1},
   {wait:300},
   {enter:'blackrider',from:[13,11],bg:1},
@@ -10793,15 +10830,30 @@ ACT4.push({
 
  ],
  intro:[
-  {cut:[2,10]},
+  {cut:[3,10]},
+  {art:'night'},
+  {solo:1},
+  {show:'kael',at:[3,10]},
+  {w:'narr',x:'The night before the coronation. The hall is dark and laid for a feast. Under a cloth on the high table, the Ember Crown is still warm.'},
+  {w:'kael',x:'I could take you now. Throw you in the river. And tomorrow he’d call me a thief, and never know why.'},
+  {w:'narr',x:'The cold candles stir. He knows the whisper by now. It has followed him since the snow: Open the gates, Kael, and he lives.'},
+  {w:'kael',x:'Look after your brother. Swear it, boy. ...I swore, didn’t I?'},
+  {w:'kael',x:'After they crown him, then. In front of everyone. So he hears why.'},
+  {leave:'kael',to:[0,10]},
+  {art:'feast'},
+  {back:1},
   {w:'narr',x:'The coronation feast. Every seat at the high table is full, and the Ember Crown sits on Rowan’s head, warm as a hand.'},
   {w:'narr',x:'The wine has gone round twice. Elowen has stopped drinking. She is very pale.'},
+  {show:'kael',at:[6,10]},
   {w:'narr',x:'Kael stands up with his cup. The hall goes quiet for the king’s brother.'},
   {w:'kael',x:'To the Ember King. To my brother. Who never once asked for anything, and was given everything.'},
+  {walk:'kael',to:[3,10]},
   {w:'narr',x:'He walks to the high table, and takes the Crown off Rowan’s head. Nobody moves. Nobody can.'},
   {w:'kael',x:'It’s burning you, Rowan. It burns whoever wears it, all the way out. The witch knew. She always knew.'},
   {w:'kael',x:'Better me than you. I’m the spare.'},
+  {leave:'kael',to:[0,10]},
   {w:'narr',x:'He walks out through the kitchen door with the Crown, and somewhere below, a gate opens.'},
+  {art:'map'},
   {emote:'ghoul',t:'!'},
   {w:'narr',x:'The south doors burst. The dead of the Hollow come up the great stair, and the servants draw knives.'}
  ],
@@ -11099,7 +11151,7 @@ ACT4.push({
  id:'m39',num:'39',name:"Without the Greywarden",act:4,style:'plains',
  brief:"Maris’s tower at night. She has gone, and the Hollow know it. The braziers she always lit are cold.",
  obj:"Hold the tower for 8 turns. Light the braziers (a hero ends a turn beside one) to see what hides in the dark. No enemy may stand on the beacon.",
- night:true,
+ night:true,mapAlt:'out',
  away:['kael','maelis'],
  unlit:[[5,3],[5,18],[10,7]],
  map:[
@@ -11159,13 +11211,24 @@ ACT4.push({
   {w:'maelis',x:'I saved you from the fire eighteen years ago to wear it once, seal her, and die. That was the plan.'},
   {w:'rowan',x:'Edric knew.'},
   {w:'maelis',x:'Edric knew. He raised you anyway, and hoped I would find another way. I did not. Kael did.'},
-  {w:'maelis',x:'I cannot stay. I have been deciding things for you since you were born. Somebody has to stop.'},
-  {w:'narr',x:'By nightfall Maris is gone. The braziers she lit every evening for three hundred years are cold.'}
+  {w:'maelis',x:'I cannot stay. I have been deciding things for you since you were born. Somebody has to stop.'}
  ],
  intro:[
-  {cut:[3,10]},
-  {w:'narr',x:'Night at the tower. The beacon in the yard is dark, and the braziers in the orchard are cold.'},
+  {cut:[4,10]},
+  {art:'map',lit:1},
+  {solo:1},
+  {show:'maelis',at:[3,9]},
+  {w:'narr',x:'That night, when the others are asleep, Maris stands at the beacon she has lit every evening for three hundred years.'},
+  {w:'maelis',x:'I kept a list of what the boy would need. Courage. A sword. Friends who would follow him.'},
+  {w:'maelis',x:'Eighteen years, and I never once wrote down what he wanted.'},
+  {w:'maelis',x:'You said nobody leaves you, Vesper. I said nobody chooses but me. We were always sisters.'},
+  {w:'maelis',x:'No more deciding, then. Goodnight, Rowan.'},
+  {art:'out'},
+  {w:'narr',x:'The beacon goes out. One by one, so do the braziers in the orchard.'},
+  {leave:'maelis',to:[12,10]},
   {enter:'party',from:[3,10]},
+  {w:'narr',x:'The cold wakes them. The beacon is dark, and Maris is gone.'},
+  {back:1},
   {pan:[6,3]},
   {w:'narr',x:'Out in the dead orchard, the Hollow are moving. They know she has gone.'},
   {emote:'skeleton',t:'!'},
@@ -11504,10 +11567,22 @@ ACT4.push({
 
  ],
  intro:[
-  {cut:[8,10]},
-  {w:'narr',x:'The Blackwater ford. Kael stands in the shallows with the Ember Crown on his head, and the Crown is glowing.'},
+  {cut:[5,5]},
+  {solo:1},
+  {show:'kael',at:[5,4]},
+  {w:'narr',x:'The Blackwater ford, at first light. Kael stands alone in the shallows with the Ember Crown on his head, and the Crown is glowing.'},
+  {w:'narr',x:'His hair has gone grey at the temples in a month. He looks at the man in the water, and it takes him a moment.'},
+  {w:'kael',x:'Are you watching, Father? I’m looking after him. This is what it looks like.'},
+  {w:'narr',x:'Every morning his hands go up to take the Crown off. Every morning they come down again.'},
+  {w:'kael',x:'Better me. Better me. Say it until it stops hurting.'},
+  {w:'narr',x:'The whisper is close now, and kind: Come north, Kael. Nobody there will ever pass you over.'},
   {emote:'kael',t:'!'},
-  {w:'narr',x:'His dead knights wait beside him. His hair has gone grey at the temples in a month.'},
+  {w:'narr',x:'Then, from the south road, a voice he has known all his life, calling his name.'},
+  {w:'narr',x:'The way north is open. He turns back.'},
+  {pan:[8,10]},
+  {walk:'kael',to:[8,10]},
+  {back:1},
+  {w:'narr',x:'His dead knights rise out of the reeds and wait beside him.'},
   {enter:'party',from:[13,10]},
   {w:'rowan',x:'Kael. Take it off. It’s killing you. You said so yourself.'},
   {w:'kael',x:'I said it was killing you. That’s different. I’m the one who’s supposed to pay for things. It’s what I’m for.'},
@@ -13024,7 +13099,7 @@ function tileCard(){const tt=$('#ttip');if(!tt)return;const live=G&&G.started&&!
  tt.style.left=p[0]+'px';tt.style.top=p[1]+'px';tt.style.pointerEvents=S?'none':'';tt.style.opacity=S?'.9':'';}
 (function(){const v=$('#view');if(!v)return;const tt=document.createElement('div');tt.id='ttip';tt.hidden=true;tt.title='Tap to close';v.appendChild(tt);
  tt.addEventListener('pointerdown',e=>e.stopPropagation());tt.addEventListener('click',e=>{e.stopPropagation();if(G)G.inspect=null;ui();});
- const _u=ui;ui=function(){_u.apply(this,arguments);try{tileCard();}catch(e){}try{if(G&&G.started&&!G.over&&!(typeof IN!=='undefined'&&IN))statusTips(G.units.filter(x=>!x.dead&&!x.gone&&!x.carried&&seenByPlayer(x)));}catch(e){}};})();   // R-104 first-time tips
+ const _u=ui;ui=function(){_u.apply(this,arguments);try{tileCard();}catch(e){}try{if(G&&G.started&&!G.over&&!G.preIntro&&!(typeof IN!=='undefined'&&IN))statusTips(G.units.filter(x=>!x.dead&&!x.gone&&!x.carried&&seenByPlayer(x)));}catch(e){}};})();   // R-104 first-time tips
 
 // battle card stats: base value, then in green/red what gear and effects add (weapon might on ATK, or MAG for magic)
 function cardStats(u){const w=W(u),mk=w&&w.wt!=='staff'?(isMagicAtk(u)?'mag':'atk'):null;
